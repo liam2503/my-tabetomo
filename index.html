@@ -46,6 +46,8 @@
 
     <!-- Login / Signup Form START -->
     <div id="login-box" class="login-box transform scale-[0.75] origin-top" v-cloak>
+
+      <!-- Login Form -->
       <form v-if="showLogin" @submit.prevent="submitLogin">
         <h2 class="text-center mb-4 text-white font-bold text-3xl">
           Welcome to Tabetomo!
@@ -69,6 +71,7 @@
         <button id="login-btn" type="submit" class="login-button">Login</button>
       </form>
 
+      <!-- Sign-Up Form -->
       <form v-else @submit.prevent="submitSignup">
         <h2 class="text-center mb-4 text-white text-2xl">
           Let's create a Tabetomo!
@@ -95,6 +98,7 @@
         <button type="submit" class="login-button">Sign Up</button>
       </form>
 
+      <!-- Reactive Login/Sign Up Button -->
       <div class="flex justify-center">
         <button
           id="create-btn"
