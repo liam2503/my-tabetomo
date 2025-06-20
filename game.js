@@ -45,17 +45,9 @@
       });
 
       anime({
-        targets: '#logo',
+        targets: '#logo, #user-icon, #date-display',
         opacity: [0, 1],
         delay: 1500,
-        duration: 800,
-        easing: 'easeOutExpo'
-      });
-
-      anime({
-        targets: '#date-display',
-        opacity: [0, 1],
-        delay: 2000,
         duration: 800,
         easing: 'easeOutExpo'
       });
@@ -64,23 +56,23 @@
         targets: '#info-icon',
         opacity: [0, 1],
         delay: 2500,
-        duration: 100,
+        duration: 150,
         easing: 'easeOutExpo'
       });
 
       anime({
-        targets: '#home-icon',
-        opacity: [0, 1],
-        delay: 2500,
-        duration: 100,
+        targets: '#heart-icon , #icon-shell-1',
+        opacity: [0, 1], 
+        delay: 2600,
+        duration: 150,
         easing: 'easeOutExpo'
       });
 
       anime({
         targets: '#food-icon',
         opacity: [0, 1],
-        delay: 2500,
-        duration: 100,
+        delay: 2700,
+        duration: 150,
         easing: 'easeOutExpo'
       });
     });

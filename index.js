@@ -1,20 +1,3 @@
-(async () => {
-      // Pixi Setup
-      const app = new PIXI.Application();
-
-      await app.init({
-        resizeTo: window,
-        antialias: true,
-        width: window.innerWidth,
-        height: window.innerHeight,
-        backgroundAlpha: 0,
-      });
-
-      document.getElementById('pixi').appendChild(app.view);
-      app.view.style.position = 'absolute';
-    })();
-
-
 //Logo Animation
 const logo = document.getElementById('logo')
 
