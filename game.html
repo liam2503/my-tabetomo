@@ -31,13 +31,6 @@
 
 
     <div class="w-3/4 h-25 bg-white flex items-center justify-between px-8 shadow-md fixed top-5 rounded-xl">
-      <div id="logo-container" class="logo relative top-0 w-[15]">
-          <img
-            id="logo"
-            src="Graphics/logo-compress.png"
-            alt="Logo"
-          />
-        </div>
         Version v0.1
         <a href="index.html">
           <button class="launch px-6 py-1">
@@ -46,12 +39,29 @@
         </a>
     </div>
 
-
+    <!-- Bottom Icons Toolbar START -->
     <div id="icon-toolbar" class="w-4/5 h-[7vh] bg-white flex items-center justify-between px-8 py-5 shadow-md fixed bottom-5 rounded-full">
-      <p id="temp-text">Icon Toolbar</p>
+
+      <div id="logo-container" class="flex w-[10rem]">
+          <img
+            id="logo"
+            src="Graphics/logo-compress.png"
+            alt="Logo"
+          />
+        </div>
+
+      <div class="flex justify-between">
+          <img id="user-icon" src="Graphics/user-icon.jpeg" alt="test-user-icon" class="h-[5vh] object-cover rounded-full">
+          <img id="user-icon" src="Graphics/user-icon.jpeg" alt="test-user-icon" class="h-[5vh] object-cover rounded-full">
+          <img id="user-icon" src="Graphics/user-icon.jpeg" alt="test-user-icon" class="h-[5vh] object-cover rounded-full">
+      </div>
+
       <span id="date-display" class="text-sm text-gray-600"></span>
+
       <img id="user-icon" src="Graphics/user-icon.jpeg" alt="test-user-icon" class="h-[5vh] object-cover rounded-full">
+
     </div>
+    <!-- Bottom Icons Toolbar END -->
 
   </body>
 </html>
