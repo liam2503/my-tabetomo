@@ -61,10 +61,26 @@
       });
 
       anime({
-        targets: '#user-icon',
+        targets: '#info-icon',
         opacity: [0, 1],
         delay: 2500,
-        duration: 800,
+        duration: 100,
+        easing: 'easeOutExpo'
+      });
+
+      anime({
+        targets: '#home-icon',
+        opacity: [0, 1],
+        delay: 2500,
+        duration: 100,
+        easing: 'easeOutExpo'
+      });
+
+      anime({
+        targets: '#food-icon',
+        opacity: [0, 1],
+        delay: 2500,
+        duration: 100,
         easing: 'easeOutExpo'
       });
     });

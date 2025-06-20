@@ -8,6 +8,7 @@ const intro = new Howl({
 const bgm = new Howl({
   src: ["createpet.ogg"],
   loop: true,
+  html5: false,
 });
 
 intro.play();
