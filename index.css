@@ -1,0 +1,90 @@
+/* Style Guide: */
+/* Blue: 2BAAE2*/
+/* Pink: ed2079*/
+/* Orange: fbb03c*/
+/* Green: 31ce78*/
+
+* {
+  outline: none;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  height: 100%;
+}
+
+[v-cloak] {
+  display: none;
+}
+
+body {
+  height: 100%;
+  background: linear-gradient(180deg, #3b82f6 0%, #ec4899 100%);
+  min-height: 100vh;
+  margin: 0;
+}
+
+.input-field {
+  width: 100%;
+  margin-bottom: 1.5rem;
+  padding: 1rem 1rem;
+  border-radius: 1.5rem;
+  background-color: #ffffff; 
+  outline: none;
+  color: rgb(0, 0, 0);
+  font-size: 1.5rem;
+}
+
+.login-box {
+  position: absolute;
+  background-color: #2BAAE2; 
+  padding: 2rem;
+  border-radius: 1.5rem;
+  box-shadow: 0 10px 15px -3px #2BAAE2;
+  width: 35rem;
+  font-size: large;
+}
+
+.login-button, .login2-button {
+  width: 100%;
+  color: white;
+  padding: 0.5rem 0;
+  margin-bottom: 1rem;
+  font-weight: bold;
+  font-size: 1.5rem;
+  border-radius: 1rem;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.login-button:hover {
+  background-color: #31ce78; 
+}
+
+.login-button {
+    background-color: #3b82f6; 
+}
+
+.login2-button {
+  background-color: #ed2079; 
+}
+
+.login2-button:hover {
+  background-color: #fbb03c; 
+}
+
+.launch {
+  width: 100%;
+  background-color: #3b82f6; 
+  color: rgb(255, 255, 255);
+  font-weight: bold;
+  font-size: 1.5rem;
+  border-radius: 1rem;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.launch:hover {
+  background-color: #ed2079; 
+}

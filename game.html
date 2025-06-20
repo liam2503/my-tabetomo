@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>My Tabetomo! - Login</title>
+    
+    <link rel="stylesheet" href="index.css" />
+
+    <script src="https://cdn.jsdelivr.net/npm/vue@2"></script>
+    <!-- Vue.js -->
+    <script src="https://unpkg.com/vue-router@3"></script>
+    <!-- VueRouter.js -->
+    <script src="https://cdn.jsdelivr.net/npm/pixi.js@8/dist/pixi.min.js"></script>
+    <!-- PIXI.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <!-- Anime.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/howler/2.2.3/howler.min.js"></script>
+    <!-- Howler.js -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Tailwind.js -->
+
+    <script defer src="game.js"></script>
+    <script defer src="music.js"></script>
+  </head>
+
+
+  <body class="min-h-screen relative items-center justify-center flex bg-cover bg-center" style="background-image: url('Graphics/temp-bg.jpeg');">
+    <div id="pixi" style="position: absolute; top: 0; left: 0; width: 100vh; height: 100vh"></div>
+    <canvas id="pixi-bg"></canvas>
+
+
+    <div class="w-3/4 h-25 bg-white flex items-center justify-between px-8 shadow-md fixed top-5 rounded-xl">
+      <div id="logo-container" class="logo relative top-0 w-[15]">
+          <img
+            id="logo"
+            src="Graphics/logo-compress.png"
+            alt="Logo"
+          />
+        </div>
+        Version v0.1
+        <a href="index.html">
+          <button class="launch px-6 py-1">
+            Exit
+          </button>
+        </a>
+    </div>
+
+
+    <div id="icon-toolbar" class="w-4/5 h-[7vh] bg-white flex items-center justify-between px-8 py-5 shadow-md fixed bottom-5 rounded-full">
+      <p id="temp-text">Icon Toolbar</p>
+      <span id="date-display" class="text-sm text-gray-600"></span>
+      <img id="user-icon" src="Graphics/user-icon.jpeg" alt="test-user-icon" class="h-[5vh] object-cover rounded-full">
+    </div>
+
+  </body>
+</html>

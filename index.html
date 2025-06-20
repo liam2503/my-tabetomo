@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>My Tabetomo! - Login</title>
+
+    <link rel="stylesheet" href="index.css" />
+
+    <script src="https://cdn.jsdelivr.net/npm/vue@2"></script>
+    <!-- Vue.js -->
+    <script src="https://unpkg.com/vue-router@3"></script>
+    <!-- VueRouter.js -->
+    <script src="https://cdn.jsdelivr.net/npm/pixi.js@8/dist/pixi.min.js"></script>
+    <!-- PIXI.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <!-- Anime.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/howler/2.2.3/howler.min.js"></script>
+    <!-- Howler.js -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Tailwind.js -->
+
+    <script defer src="index.js"></script>
+  </head>
+
+  <body class="min-h-screen relative items-center justify-center flex">
+    <div
+      id="pixi"
+      style="position: absolute; top: 0; left: 0; width: 100vh; height: 100vh"
+    ></div>
+    <canvas id="pixi-bg"></canvas>
+
+    <div
+      id="header"
+      class="w-3/4 h-25 bg-white flex items-center justify-between px-8 shadow-md fixed top-5 rounded-xl"
+    >
+      <div id="logo-container" class="logo relative top-0 w-[15]">
+        <img id="logo" src="Graphics/logo-compress.png" alt="Logo" />
+      </div>
+      Test Game ->
+      <a href="game.html">
+        <button id="launch-btn" class="launch px-6 py-1">Launch</button>
+      </a>
+    </div>
+
+    <div id="login-box" class="login-box" v-cloak>
+      <form v-if="showLogin" @submit.prevent="submitLogin">
+        <h2 class="text-center mb-4 text-white font-bold text-3xl">
+          Welcome back!
+        </h2>
+        <input
+          id="email"
+          type="email"
+          placeholder="Email"
+          class="input-field"
+          required
+          v-model="login.email"
+        />
+        <input
+          id="passw"
+          type="password"
+          placeholder="Password"
+          class="input-field"
+          required
+          v-model="login.password"
+        />
+        <button id="login-btn" type="submit" class="login-button">Login</button>
+      </form>
+
+      <form v-else @submit.prevent="submitSignup">
+        <h2 class="text-center mb-4 text-white text-2xl">
+          Let's create a Tabetomo!
+        </h2>
+        <input
+          type="text"
+          placeholder="Username"
+          class="input-field"
+          required
+        />
+        <input type="email" placeholder="Email" class="input-field" required />
+        <input
+          type="password"
+          placeholder="Password"
+          class="input-field"
+          required
+        />
+        <input
+          type="password"
+          placeholder="Confirm Password"
+          class="input-field mb-6"
+          required
+        />
+        <button type="submit" class="login-button">Sign Up</button>
+      </form>
+
+      <div class="flex justify-center">
+        <button
+          id="create-btn"
+          @click="toggleForm"
+          class="login2-button px-4 py-2 text-white"
+        >
+          {{ showLogin ? 'Create a Tabetomo!' : 'Already signed up?' }}
+        </button>
+      </div>
+    </div>
+  </body>
+</html>
