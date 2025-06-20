@@ -53,84 +53,86 @@
           />
         </div>
 
-      <!-- Info Icon -->
-      <div id="icon-shell-0" class="group w-[6vh] h-[6vh] rounded-full flex items-center justify-center hover:bg-[#2BAAE2] transition">
-        <svg
-          id="info-icon"
-          xmlns="http://www.w3.org/2000/svg"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          class="h-[4vh] text-[#2BAAE2] group-hover:text-[#FFFFFF] duration-150"
-        >
-          <path d="M15.5 3H5a2 2 0 0 0-2 2v14c0 1.1.9 2 2 2h14a2 2 0 0 0 2-2V8.5L15.5 3Z" />
-          <path d="M14 3v4a2 2 0 0 0 2 2h4" />
-          <path d="M8 13h.01" />
-          <path d="M16 13h.01" />
-          <path d="M10 16s.8 1 2 1c1.3 0 2-1 2-1" />
-        </svg>
+      <div id="center-icons" class="flex flex-grow items-center space-x-5 justify-center">
+        <!-- Info Icon -->
+        <div id="icon-shell-0" class="group w-[6vh] h-[6vh] rounded-full flex items-center justify-center hover:bg-[#2BAAE2] transition">
+          <svg
+            id="info-icon"
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            class="h-[4vh] text-[#2BAAE2] group-hover:text-[#FFFFFF] duration-150"
+          >
+            <path d="M15.5 3H5a2 2 0 0 0-2 2v14c0 1.1.9 2 2 2h14a2 2 0 0 0 2-2V8.5L15.5 3Z" />
+            <path d="M14 3v4a2 2 0 0 0 2 2h4" />
+            <path d="M8 13h.01" />
+            <path d="M16 13h.01" />
+            <path d="M10 16s.8 1 2 1c1.3 0 2-1 2-1" />
+          </svg>
+        </div>
+
+        <!-- Heart Icon -->
+        <div id="icon-shell-1" class="group w-[8vh] h-[8vh] rounded-full bg-[#ed2079] flex items-center justify-center hover:bg-[#EEEEEE] transition">
+          <svg
+            id="heart-icon"
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            class="h-[4vh] text-[#FFFFFF] group-hover:text-[#ed2079] duration-150"
+          >
+            <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" />
+          </svg>
+        </div>
+
+        <!-- Food Icon -->
+        <div id="icon-shell-2" class="group w-[6vh] h-[6vh] rounded-full flex items-center justify-center hover:bg-[#fbb03c] transition">
+          <svg
+            id="food-icon"
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            class="h-[4vh] text-[#fbb03c] group-hover:text-[#FFFFFF] duration-150"
+          >
+            <path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2" />
+            <path d="M7 2v20" />
+            <path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Z" />
+            <path d="M21 15v7" />
+          </svg>
+        </div>
       </div>
 
-      <!-- Heart Icon -->
-      <div id="icon-shell-1" class="group w-[8vh] h-[8vh] rounded-full bg-[#ed2079] flex items-center justify-center hover:bg-[#EEEEEE] transition">
-        <svg
-          id="heart-icon"
-          xmlns="http://www.w3.org/2000/svg"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          class="h-[4vh] text-[#FFFFFF] group-hover:text-[#ed2079] duration-150"
-        >
-          <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" />
-        </svg>
-      </div>
+      <span id="date-display" class="text-sm text-gray-600 px-5"></span>
 
-      <!-- Food Icon -->
-      <div id="icon-shell-2" class="group w-[6vh] h-[6vh] rounded-full flex items-center justify-center hover:bg-[#fbb03c] transition">
-        <svg
-          id="food-icon"
-          xmlns="http://www.w3.org/2000/svg"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          class="h-[4vh] text-[#fbb03c] group-hover:text-[#FFFFFF] duration-150"
-        >
-          <path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2" />
-          <path d="M7 2v20" />
-          <path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Z" />
-          <path d="M21 15v7" />
-        </svg>
-      </div>
-
-      <span id="date-display" class="text-sm text-gray-600"></span>
-
-      <!-- User Icon -->
-      <div id="user-shell" class="group w-[6vh] h-[6vh] rounded-full flex items-center justify-center hover:bg-[#444444] transition">
-        <svg
-          id="user-icon"
-          xmlns="http://www.w3.org/2000/svg"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          class="h-[5vh] text-[#000000] group-hover:text-[#FFFFFF] duration-150"
-        >
-          <path d="M18 20a6 6 0 0 0-12 0" />
-          <circle cx="12" cy="10" r="4" />
-          <circle cx="12" cy="12" r="10" />
-        </svg>
-      </div>
+        <!-- User Icon -->
+        <div id="user-shell" class="group w-[6vh] h-[6vh] rounded-full flex items-center justify-center hover:bg-[#444444] transition">
+          <svg
+            id="user-icon"
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            class="h-[5vh] text-[#000000] group-hover:text-[#FFFFFF] duration-150"
+          >
+            <path d="M18 20a6 6 0 0 0-12 0" />
+            <circle cx="12" cy="10" r="4" />
+            <circle cx="12" cy="12" r="10" />
+          </svg>
+        </div>
 
     </div>
     <!-- Bottom Icons Toolbar END -->
