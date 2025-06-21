@@ -1,3 +1,20 @@
+//MUSIC - Start
+const intro = new Howl({
+  src: ["createintro.ogg"],
+  onend: function () {
+    bgm.play();
+  },
+});
+
+const bgm = new Howl({
+  src: ["createpet.ogg"],
+  loop: true,
+  html5: false,
+});
+
+intro.play();
+//MUSIC - End
+
 //Login Box Logic - Start
 new Vue({
   el: '#login-box',
@@ -56,7 +73,7 @@ new Vue({
       easing: 'easeInOutSine'
     });
   }
-  setInterval(wiggleLogo, 3000);
+  setInterval(wiggleLogo, 2666);
 
   //Login Form Animation
   window.addEventListener('DOMContentLoaded', () => {
