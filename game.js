@@ -16,22 +16,6 @@
 
 
 // ANIMATIONS - Start
-    //Logo Wiggle Animation
-    const logo = document.getElementById('logo');
-
-    logo.addEventListener('mouseenter', () => {
-      anime({
-        targets: logo,
-        rotate: [
-          { value: -3, duration: 100 },
-          { value: 3, duration: 100 },
-          { value: -1, duration: 100 },
-          { value: 0, duration: 100 }
-        ],
-        easing: 'easeInOutSine'
-      });
-    });
-
 
     // Toolbar Entrance Animation
     window.addEventListener('DOMContentLoaded', () => {

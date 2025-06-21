@@ -31,15 +31,11 @@
     <!-- Main Page Header START -->
     <div
       id="header"
-      class="w-3/4 h-25 bg-white flex items-center justify-between px-8 shadow-md fixed top-5 rounded-xl"
+      class="h-25 bg-white flex items-center justify-center px-8 shadow-md fixed top-5 rounded-xl"
     >
-      <div id="logo-container" class="logo relative top-0 w-[15]">
+      <div id="logo-container" class="logo top-0 w-[15]">
         <img id="logo" src="Graphics/logo-compress.png" alt="Logo" />
       </div>
-      Test Game ->
-      <a href="game.html">
-        <button id="launch-btn" class="launch px-6 py-1">Launch</button>
-      </a>
     </div>
     <!-- Main Page Header END -->
 
@@ -57,7 +53,7 @@
           type="email"
           placeholder="Email"
           class="input-field"
-          required
+          
           v-model="login.email"
         />
         <input
@@ -65,10 +61,10 @@
           type="password"
           placeholder="Password"
           class="input-field"
-          required
+     
           v-model="login.password"
         />
-        <button id="login-btn" type="submit" class="login-button">Login</button>
+          <button id="login-btn" type="submit" class="login-button">Login</button>
       </form>
 
       <!-- Sign-Up Form -->

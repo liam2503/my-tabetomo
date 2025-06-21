@@ -35,6 +35,7 @@ new Vue({
     },
     submitLogin() {
       console.log('Login submitted:', this.login);
+      window.location.href = "game.html";
     },
     submitSignup() {
       console.log('Signup submitted:', this.signup);
@@ -73,7 +74,9 @@ new Vue({
       easing: 'easeInOutSine'
     });
   }
-  setInterval(wiggleLogo, 2666);
+
+  const mstiming = (60000 / 90) * 4;
+  setInterval(wiggleLogo, mstiming);
 
   //Login Form Animation
   window.addEventListener('DOMContentLoaded', () => {
