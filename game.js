@@ -59,14 +59,44 @@
         duration: 150,
         easing: 'easeOutExpo'
       });
+
+      anime({
+        targets: "#mute-button-img",
+        opacity: [0, 1],
+        delay: 2900, 
+        duration: 150,
+        easing: "easeOutExpo",
+      });
     });
 // ANIMATIONS - End
 
 
 // CURRENT DATE - Start
-const dateElement = document.getElementById('date-display');
-const today = new Date();
-const options = { year: 'numeric', month: 'long', day: 'numeric' };
-dateElement.textContent = today.toLocaleDateString(undefined, options);
+const dateElement = document.querySelector("#left-items #date-display");
+if (dateElement) {
+  const today = new Date();
+  const options = { year: "numeric", month: "long", day: "numeric" };
+  dateElement.textContent = today.toLocaleDateString(undefined, options);
+}
 // CURRENT DATE - end
 
+// MUTE FUNCTIONALITY - Start
+const muteButtonImage = document.getElementById("mute-button-img");
+let isMuted = false;
+const speakerOnSrc = "Graphics/volume-on.png";
+const speakerOffSrc = "Graphics/volume-off.png";
+
+if (muteButtonImage) {
+    muteButtonImage.addEventListener("click", () => {
+        isMuted = !isMuted;
+
+        if (isMuted) {
+            Howler.mute(true);
+            muteButtonImage.src = speakerOffSrc;
+        } else {
+            Howler.mute(false);
+            muteButtonImage.src = speakerOnSrc;
+        }
+    });
+}
+// MUTE FUNCTIONALITY - End
