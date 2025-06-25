@@ -21,28 +21,48 @@
 
     <!-- Tailwind.js -->
     <script src="https://cdn.tailwindcss.com"></script>
-    
+
     <!-- Local JavaScript -->
     <script defer src="index.js"></script>
   </head>
 
-  <body class="min-h-screen relative items-center justify-center flex">
-
+  <body class="flex items-center justify-center">
     <!-- Main Page Header START -->
-    <div
-      id="header"
-      class="h-25 bg-white flex items-center justify-center px-8 shadow-md fixed top-5 rounded-xl"
-    >
-      <div id="logo-container" class="logo top-0 w-[15]">
-        <img id="logo" src="Graphics/logo-compress.png" alt="Logo" />
-      </div>
+    <div id="logo-container" class="fixed top-0">
+      <img id="logo" src="Graphics/logo-compress.png" alt="Logo" />
     </div>
+
+    <nav class="fixed w-1/2">
+      <div id="header" class="">
+        <div class="relative justify-center">
+          <ul class="justify-between flex gap-[5vh] text-white text-[3vh]">
+            <li>
+              <a href="index.html"><b>Play</b></a>
+            </li>
+            <li>
+              <a href="about.html">About</a>
+            </li>
+            <li>
+              <a href="updates.html">Updates</a>
+            </li>
+            <li>
+              <a href="credits.html">Credits</a>
+            </li>
+            <li>
+              <a href="contact.html">Contact</a>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </nav>
     <!-- Main Page Header END -->
 
-
     <!-- Login / Signup Form START -->
-    <div id="login-box" class="login-box transform scale-[0.75] origin-top" v-cloak>
-
+    <div
+      id="login-box"
+      class="login-box transform scale-[0.75] origin-top"
+      v-cloak
+    >
       <!-- Login Form -->
       <form v-if="showLogin" @submit.prevent="submitLogin">
         <h2 class="text-center mb-4 text-white font-bold text-3xl">
@@ -53,7 +73,6 @@
           type="email"
           placeholder="Email"
           class="input-field"
-          
           v-model="login.email"
         />
         <input
@@ -61,10 +80,9 @@
           type="password"
           placeholder="Password"
           class="input-field"
-     
           v-model="login.password"
         />
-          <button id="login-btn" type="submit" class="login-button">Login</button>
+        <button id="login-btn" type="submit" class="login-button">Login</button>
       </form>
 
       <!-- Sign-Up Form -->
@@ -106,6 +124,5 @@
       </div>
     </div>
     <!-- Login / Signup Form END -->
-
   </body>
 </html>
