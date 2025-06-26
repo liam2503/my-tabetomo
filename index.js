@@ -45,12 +45,14 @@ new Vue({
 //Login Box Logic - End
 
 //Login Form Animation
+let initdelay = 500;
+
 window.addEventListener("DOMContentLoaded", () => {
   anime({
     targets: "#login-box",
     translateY: [50, 0],
     opacity: [0, 1],
-    delay: 1000,
+    delay: initdelay,
     duration: 800,
     easing: "easeOutExpo",
   });
@@ -58,7 +60,7 @@ window.addEventListener("DOMContentLoaded", () => {
   anime({
     targets: "#email",
     opacity: [0, 1],
-    delay: 1200,
+    delay: initdelay+200,
     duration: 800,
     easing: "easeOutExpo",
   });
@@ -66,7 +68,7 @@ window.addEventListener("DOMContentLoaded", () => {
   anime({
     targets: "#passw",
     opacity: [0, 1],
-    delay: 1400,
+    delay: initdelay+400,
     duration: 800,
     easing: "easeOutExpo",
   });
@@ -74,7 +76,7 @@ window.addEventListener("DOMContentLoaded", () => {
   anime({
     targets: "#login-btn",
     opacity: [0, 1],
-    delay: 1600,
+    delay: initdelay+600,
     duration: 800,
     easing: "easeOutExpo",
   });
@@ -82,7 +84,7 @@ window.addEventListener("DOMContentLoaded", () => {
   anime({
     targets: "#create-btn",
     opacity: [0, 1],
-    delay: 1800,
+    delay: initdelay+800,
     duration: 800,
     easing: "easeOutExpo",
   });

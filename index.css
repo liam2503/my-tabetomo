@@ -9,6 +9,7 @@
   outline: none;
   margin: 0;
   padding: 0;
+  overflow: hidden;
 }
 
 html {
@@ -23,7 +24,6 @@ body {
 }
 
 .login-box {
-  position: absolute;
   background-color: #2baae2;
   padding: 1.5rem;
   border-radius: 1.125rem;
