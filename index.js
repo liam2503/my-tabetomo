@@ -9,31 +9,16 @@ const intro = new Howl({
 const bgm = new Howl({
   src: ["createpet.ogg"],
   loop: true,
-  html5: false,
 });
 
 intro.play();
+
+const click = new Howl({
+  src: ["click.mp3"],
+});
 //MUSIC - End
 
 //Login Box Logic - Start
-document.addEventListener('DOMContentLoaded', () => {
-  const createBtn = document.getElementById('login-btn');
-  if (createBtn) {
-    createBtn.addEventListener('click', () => {
-      window.location.href = 'game.html'; 
-    });
-  }
-});
-
-document.addEventListener('turbo:frame-load', () => {
-  const createBtn = document.getElementById('login-btn');
-  if (createBtn) {
-    createBtn.addEventListener('click', () => {
-      window.location.href = 'game.html'; 
-    });
-  }
-});
-
 document.addEventListener('DOMContentLoaded', () => {
   const createBtn = document.getElementById('create-btn');
   createBtn.addEventListener('click', () => {
@@ -56,6 +41,8 @@ document.addEventListener('turbo:frame-load', () => {
 });
 //Login Box Logic - End
 
+
+
 // ANIMATIONS - Start
 //Page Transitions
 document.addEventListener('turbo:before-fetch-request', (event) => {
@@ -68,6 +55,7 @@ document.addEventListener('turbo:before-fetch-request', (event) => {
       duration: 300,
       easing: 'easeInOutQuad',
     });
+    click.play();
   }
 });
 
@@ -117,7 +105,7 @@ const mstiming = (60000 / 90) * 4;
 setInterval(wiggleLogo, mstiming);
 
 //Login Form Animation
-let initdelay = 200;
+let initdelay = 167;
 
 window.addEventListener("DOMContentLoaded", () => {
   anime({
@@ -130,17 +118,17 @@ window.addEventListener("DOMContentLoaded", () => {
   });
 
   anime({
-    targets: "#email",
+    targets: "#login-email",
     opacity: [0, 1],
-    delay: initdelay+200,
+    delay: initdelay+167,
     duration: 800,
     easing: "easeOutExpo",
   });
 
   anime({
-    targets: "#passw",
+    targets: "#login-password",
     opacity: [0, 1],
-    delay: initdelay+400,
+    delay: initdelay+(167+333),
     duration: 800,
     easing: "easeOutExpo",
   });
@@ -148,7 +136,7 @@ window.addEventListener("DOMContentLoaded", () => {
   anime({
     targets: "#login-btn",
     opacity: [0, 1],
-    delay: initdelay+600,
+    delay: initdelay+(333+333+167),
     duration: 800,
     easing: "easeOutExpo",
   });
@@ -156,7 +144,7 @@ window.addEventListener("DOMContentLoaded", () => {
   anime({
     targets: "#create-btn",
     opacity: [0, 1],
-    delay: initdelay+800,
+    delay: initdelay+(333+333+167+50),
     duration: 800,
     easing: "easeOutExpo",
   });

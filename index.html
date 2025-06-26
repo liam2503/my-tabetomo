@@ -27,6 +27,12 @@
 
     <!-- Hotwire Turbo -->
     <script src="https://cdn.jsdelivr.net/npm/@hotwired/turbo@8.0.4/dist/turbo.es2017-umd.js"></script>
+
+    <!-- Google Firebase -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-analytics-compat.js"></script>
   </head>
 
   <body class="pt-52">
@@ -39,7 +45,7 @@
 
         <div class="w-auto bg-white flex justify-center items-center px-8 py-1 shadow-md rounded-xl">
           <nav>
-            <ul class="justify-between flex px-5 gap-[5vh] text-black text-[2.7vh]">
+            <ul class="justify-between flex px-5 gap-[5vh] text-black text-[2vh]">
               <li>
                 <a href="index.html" data-turbo-frame="page">Play</a>
               </li>
@@ -60,30 +66,33 @@
       <div class="flex items-center justify-center">
         <div id="login-box" class="login-box">
           <!-- Login Form -->
-          <form>
+          <form id="login-form">
             <h2 class="text-center mb-4 text-white font-bold text-3xl">
               Welcome to Tabetomo!
             </h2>
             <input
-              id="email"
               type="email"
+              id="login-email"
               placeholder="Email"
               class="input-field"
-              v-model="login.email"
+              required
             />
             <input
-              id="passw"
               type="password"
+              id="login-password"
               placeholder="Password"
               class="input-field"
-              v-model="login.password"
+              required
             />
+
+            <div id="login-error" class="text-red-500 text-center mb-4 font-bold"></div>
+            
             <button id="login-btn" type="submit" class="login-button">
               Login
             </button>
           </form>
 
-        <button id="create-btn" class="login2-button">Create a Tabetomo!</button>
+        <button id="create-btn" class="login2-button">Create a Tabetomo Account!</button>
 
         </div>
       </div>
@@ -92,6 +101,6 @@
 
   </body>
   <!-- Local JavaScript -->
+  <script src="firebase.js"></script>
   <script src="index.js"></script>
-
 </html>
