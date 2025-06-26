@@ -31,7 +31,7 @@ new Vue({
   },
   methods: {
     toggleForm() {
-      this.showLogin = !this.showLogin;
+      
     },
     submitLogin() {
       console.log("Login submitted:", this.login);
@@ -42,14 +42,70 @@ new Vue({
     },
   },
 });
+
+document.addEventListener('DOMContentLoaded', () => {
+  const createBtn = document.getElementById('create-btn');
+  createBtn.addEventListener('click', () => {
+    Turbo.visit('signup.html', { frame: 'page' });
+  });
+});
+
+document.addEventListener('turbo:frame-load', () => {
+  const createBtn = document.getElementById('create-btn');
+  createBtn.addEventListener('click', () => {
+    Turbo.visit('signup.html', { frame: 'page' });
+  });
+});
+
+document.addEventListener('turbo:frame-load', () => {
+  const createBtn = document.getElementById('login-rtr-btn');
+  createBtn.addEventListener('click', () => {
+    Turbo.visit('index.html', { frame: 'page' });
+  });
+});
+
+
 //Login Box Logic - End
+
+// ANIMATIONS - Start
+//Logo Animation
+const logo = document.getElementById("logo");
+
+logo.addEventListener("mouseenter", () => {
+  anime({
+    targets: logo,
+    rotate: [
+      { value: -3, duration: 100 },
+      { value: 3, duration: 100 },
+      { value: -1, duration: 100 },
+      { value: 0, duration: 100 },
+    ],
+    easing: "easeInOutSine",
+  });
+});
+
+function wiggleLogo() {
+  anime({
+    targets: logo,
+    rotate: [
+      { value: -3, duration: 100 },
+      { value: 3, duration: 100 },
+      { value: -1, duration: 100 },
+      { value: 0, duration: 100 },
+    ],
+    easing: "easeInOutSine",
+  });
+}
+
+const mstiming = (60000 / 90) * 4;
+setInterval(wiggleLogo, mstiming);
 
 //Login Form Animation
 let initdelay = 500;
 
 window.addEventListener("DOMContentLoaded", () => {
   anime({
-    targets: "#login-box",
+    targets: "#login-box, #info",
     translateY: [50, 0],
     opacity: [0, 1],
     delay: initdelay,
@@ -90,3 +146,5 @@ window.addEventListener("DOMContentLoaded", () => {
   });
 });
 // ANIMATIONS - End
+
+

@@ -25,91 +25,73 @@
     <!-- JQuery -->
     <script src="https://code.jquery.com/jquery-3.3.1.js"></script>
 
-    <!-- Loading Header -->
-    <script>
-      $(function () {
-        $("#header").load("header.html");
-      });
-    </script>
+    <!-- Hotwire Turbo -->
+    <script src="https://cdn.jsdelivr.net/npm/@hotwired/turbo@8.0.4/dist/turbo.es2017-umd.js"></script>
   </head>
 
   <body class="pt-60">
-    <div id="header"></div>
 
-    <!-- Login / Signup Form START -->
-    <div class="flex items-center justify-center pb-40">
-      <div id="login-box" class="login-box">
-        <!-- Login Form -->
-        <form v-if="showLogin" @submit.prevent="submitLogin">
-          <h2 class="text-center mb-4 text-white font-bold text-3xl">
-            Welcome to Tabetomo!
-          </h2>
-          <input
-            id="email"
-            type="email"
-            placeholder="Email"
-            class="input-field"
-            v-model="login.email"
-          />
-          <input
-            id="passw"
-            type="password"
-            placeholder="Password"
-            class="input-field"
-            v-model="login.password"
-          />
-          <button id="login-btn" type="submit" class="login-button">
-            Login
-          </button>
-        </form>
+    <!-- Main Page Header START -->
+      <div class="w-full fixed top-0 left-0 flex flex-col items-center">
+        <div id="logo-container" class="">
+          <img id="logo" src="Graphics/logo-compress.png" alt="Logo" class="w-[20rem]"/>
+        </div>
 
-        <!-- Sign-Up Form -->
-        <form v-else @submit.prevent="submitSignup">
-          <h2 class="text-center mb-4 text-white text-2xl">
-            Let's create a Tabetomo!
-          </h2>
-          <input
-            type="text"
-            placeholder="Username"
-            class="input-field"
-            required
-          />
-          <input
-            type="email"
-            placeholder="Email"
-            class="input-field"
-            required
-          />
-          <input
-            type="password"
-            placeholder="Password"
-            class="input-field"
-            required
-          />
-          <input
-            type="password"
-            placeholder="Confirm Password"
-            class="input-field mb-6"
-            required
-          />
-          <button type="submit" class="login-button">Sign Up</button>
-        </form>
-
-        <!-- Reactive Login/Sign Up Button -->
-        <div class="flex justify-center">
-          <button
-            id="create-btn"
-            @click="toggleForm"
-            class="login2-button px-4 py-2 text-white"
-          >
-            {{ showLogin ? 'Create a Tabetomo!' : 'Already signed up?' }}
-          </button>
+        <div class="w-auto bg-white flex justify-center items-center px-8 py-1 shadow-md rounded-xl">
+          <nav>
+            <ul class="justify-between flex px-5 gap-[5vh] text-black text-[2.7vh]">
+              <li>
+                <a href="index.html" data-turbo-frame="page">Play</a>
+              </li>
+              <li>
+                <a href="about.html" data-turbo-frame="page">About</a>
+              </li>
+              <li>
+                <a href="contact.html" data-turbo-frame="page">Contact</a>
+              </li>
+            </ul>
+          </nav>
         </div>
       </div>
-    </div>
-    <!-- Login / Signup Form END -->
+    <!-- Main Page Header END -->
 
-    <!-- Local JavaScript -->
-    <script src="index.js"></script>
+    <!-- Turbo Frame START -->
+    <turbo-frame id="page">
+      <div class="flex items-center justify-center pb-40" v-cloak>
+        <div id="login-box" class="login-box">
+          <!-- Login Form -->
+          <form>
+            <h2 class="text-center mb-4 text-white font-bold text-3xl">
+              Welcome to Tabetomo!
+            </h2>
+            <input
+              id="email"
+              type="email"
+              placeholder="Email"
+              class="input-field"
+              v-model="login.email"
+            />
+            <input
+              id="passw"
+              type="password"
+              placeholder="Password"
+              class="input-field"
+              v-model="login.password"
+            />
+            <button id="login-btn" type="submit" class="login-button">
+              Login
+            </button>
+          </form>
+
+        <button id="create-btn" class="login2-button">Create a Tabetomo!</button>
+
+        </div>
+      </div>
+    </turbo-frame>
+    <!-- Turbo Frame END -->
+
   </body>
+  <!-- Local JavaScript -->
+  <script src="index.js"></script>
+  
 </html>
