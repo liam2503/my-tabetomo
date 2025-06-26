@@ -16,31 +16,22 @@ intro.play();
 //MUSIC - End
 
 //Login Box Logic - Start
-new Vue({
-  el: "#login-box",
-  data: {
-    showLogin: true,
-    login: {
-      email: "",
-      password: "",
-    },
-    signup: {
-      email: "",
-      password: "",
-    },
-  },
-  methods: {
-    toggleForm() {
-      
-    },
-    submitLogin() {
-      console.log("Login submitted:", this.login);
-      window.location.href = "game.html";
-    },
-    submitSignup() {
-      console.log("Signup submitted:", this.signup);
-    },
-  },
+document.addEventListener('DOMContentLoaded', () => {
+  const createBtn = document.getElementById('login-btn');
+  if (createBtn) {
+    createBtn.addEventListener('click', () => {
+      window.location.href = 'game.html'; 
+    });
+  }
+});
+
+document.addEventListener('turbo:frame-load', () => {
+  const createBtn = document.getElementById('login-btn');
+  if (createBtn) {
+    createBtn.addEventListener('click', () => {
+      window.location.href = 'game.html'; 
+    });
+  }
 });
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -63,11 +54,36 @@ document.addEventListener('turbo:frame-load', () => {
     Turbo.visit('index.html', { frame: 'page' });
   });
 });
-
-
 //Login Box Logic - End
 
 // ANIMATIONS - Start
+//Page Transitions
+document.addEventListener('turbo:before-fetch-request', (event) => {
+  const frame = event.target;
+  if (frame.tagName.toLowerCase() === 'turbo-frame') {
+    frame.style.opacity = 0;
+    anime({
+      targets: frame,
+      opacity: 0,
+      duration: 300,
+      easing: 'easeInOutQuad',
+    });
+  }
+});
+
+document.addEventListener('turbo:frame-load', (event) => {
+  const frame = event.target;
+  if (frame.tagName.toLowerCase() === 'turbo-frame') {
+    frame.style.opacity = 0;
+    anime({
+      targets: frame,
+      opacity: [0, 1],
+      duration: 300,
+      easing: 'easeInOutQuad',
+    });
+  }
+});
+
 //Logo Animation
 const logo = document.getElementById("logo");
 
@@ -101,7 +117,7 @@ const mstiming = (60000 / 90) * 4;
 setInterval(wiggleLogo, mstiming);
 
 //Login Form Animation
-let initdelay = 500;
+let initdelay = 200;
 
 window.addEventListener("DOMContentLoaded", () => {
   anime({
