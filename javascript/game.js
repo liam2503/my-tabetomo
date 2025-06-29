@@ -1,102 +1,83 @@
-// PIXI Canvas - Start
-  (async () => {     
-      let app = new PIXI.Application();
-
-      await app.init({
-        resizeTo: window,
-        antialias: true,
-        width: window.innerWidth,
-        height: window.innerHeight,
-        backgroundAlpha: 0,
-      });
-      document.getElementById('pixi').appendChild(app.view);
-      app.view.style.position = 'absolute';
-  })();
-// PIXI Canvas - End
-
-
 // ANIMATIONS - Start
 
-    // Toolbar Entrance Animation
-    window.addEventListener('DOMContentLoaded', () => {
-      anime({
-        targets: '#icon-toolbar',
-        translateY: [50, 0], 
-        opacity: [0, 1],
-        delay: 1000,
-        duration: 800,
-        easing: 'easeOutExpo'
-      });
+// Toolbar Entrance Animation
+window.addEventListener('DOMContentLoaded', function () {
+  anime({
+    targets: '#icon-toolbar',
+    translateY: [50, 0],
+    opacity: [0, 1],
+    delay: 1000,
+    duration: 800,
+    easing: 'easeOutExpo'
+  });
 
-      anime({
-        targets: '#logo, #user-icon, #date-display',
-        opacity: [0, 1],
-        delay: 1500,
-        duration: 800,
-        easing: 'easeOutExpo'
-      });
+  anime({
+    targets: '#logo, #user-icon, #date-display',
+    opacity: [0, 1],
+    delay: 1500,
+    duration: 800,
+    easing: 'easeOutExpo'
+  });
 
-      anime({
-        targets: '#info-icon',
-        opacity: [0, 1],
-        delay: 2500,
-        duration: 150,
-        easing: 'easeOutExpo'
-      });
+  anime({
+    targets: '#info-icon',
+    opacity: [0, 1],
+    delay: 2500,
+    duration: 150,
+    easing: 'easeOutExpo'
+  });
 
-      anime({
-        targets: '#heart-icon , #icon-shell-1',
-        opacity: [0, 1], 
-        delay: 2600,
-        duration: 150,
-        easing: 'easeOutExpo'
-      });
+  anime({
+    targets: '#heart-icon , #icon-shell-1',
+    opacity: [0, 1],
+    delay: 2600,
+    duration: 150,
+    easing: 'easeOutExpo'
+  });
 
-      anime({
-        targets: '#food-icon',
-        opacity: [0, 1],
-        delay: 2700,
-        duration: 150,
-        easing: 'easeOutExpo'
-      });
+  anime({
+    targets: '#food-icon',
+    opacity: [0, 1],
+    delay: 2700,
+    duration: 150,
+    easing: 'easeOutExpo'
+  });
 
-      anime({
-        targets: "#mute-button-img",
-        opacity: [0, 1],
-        delay: 2900, 
-        duration: 150,
-        easing: "easeOutExpo",
-      });
-    });
+  anime({
+    targets: "#volume-icon",
+    opacity: [0, 1],
+    delay: 2900,
+    duration: 150,
+    easing: "easeOutExpo",
+  });
+});
 // ANIMATIONS - End
 
 
 // CURRENT DATE - Start
-let dateElement = document.querySelector("#left-items #date-display");
-if (dateElement) {
-  let today = new Date();
-  let options = { year: "numeric", month: "long", day: "numeric" };
-  dateElement.textContent = today.toLocaleDateString(undefined, options);
-}
-// CURRENT DATE - end
+let datetext = document.getElementById("date-display");
+let date = new Date();
+datetext.textContent = date.toLocaleDateString();
+// CURRENT DATE - End
+
 
 // MUTE FUNCTIONALITY - Start
-let muteButtonImage = document.getElementById("mute-button-img");
+let muteButtonSVG = document.getElementById("volume-icon");
 let isMuted = false;
-let speakerOnSrc = "Graphics/volume-on.png";
-let speakerOffSrc = "Graphics/volume-off.png";
 
-if (muteButtonImage) {
-    muteButtonImage.addEventListener("click", () => {
-        isMuted = !isMuted;
+let notMuted = '<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-volume2-icon lucide-volume-2"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.364 18.364a9 9 0 0 0 0-12.728"/></svg>';
 
-        if (isMuted) {
-            Howler.mute(true);
-            muteButtonImage.src = speakerOffSrc;
-        } else {
-            Howler.mute(false);
-            muteButtonImage.src = speakerOnSrc;
-        }
-    });
-}
+let muted = '<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-volume-off-icon lucide-volume-off"><path d="M16 9a5 5 0 0 1 .95 2.293"/><path d="M19.364 5.636a9 9 0 0 1 1.889 9.96"/><path d="m2 2 20 20"/><path d="m7 7-.587.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298V11"/><path d="M9.828 4.172A.686.686 0 0 1 11 4.657v.686"/></svg>';
+
+muteButtonSVG.addEventListener("click", function () {
+  isMuted = !isMuted;
+
+  if (isMuted) {
+    Howler.mute(true);
+    muteButtonSVG.innerHTML = muted;
+  } else {
+    Howler.mute(false);
+    muteButtonSVG.innerHTML = notMuted;
+  }
+});
 // MUTE FUNCTIONALITY - End

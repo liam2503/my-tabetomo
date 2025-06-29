@@ -27,16 +27,6 @@
     class="min-h-screen relative items-center justify-center flex bg-cover bg-center"
     style="background-image: url('Graphics/temp-bg.jpeg')"
   >
-    <!-- PIXI Canvas START -->
-    <div
-     
-      id="pixi"
-     
-      style="position: absolute; top: 0; left: 0; width: 100vh; height: 100vh"
-    
-    ></div>
-    <canvas id="pixi-bg"></canvas>
-    <!-- PIXI Canvas END -->
 
     <!-- Main Page Header START -->
     <div
@@ -149,9 +139,7 @@
             class="h-[4.5vh] text-[#FFFFFF] group-hover:text-[#ed2079] duration-150"
           >
             <path
-             
               d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"
-           
             />
           </svg>
         </div>
@@ -184,19 +172,28 @@
       </div>
 
       <div id="right-items" class="absolute flex items-center right-4">
-        <span id="date-display" class="text-sm text-gray-600 px-5"></span>
+        <div id="date-display" class="text-sm text-gray-600 px-5"></div>
 
         <!-- Mute Icon -->
         <div
-          id="volume-shell"
-          class="group w-[5vh] h-[5vh] rounded-full flex items-center justify-center hover:bg-[#444444] transition"
+          id="volume-icon"
+          class="group w-[5vh] h-[5vh] rounded-full mx-3 flex items-center justify-center"
         >
-          <img
-            id="mute-button-img"
-            src="Graphics/volume-on.png"
-            alt="volume-on"
-            class="h-[4vh] object-cover cursor-pointer group-hover:invert duration-150"
-          />
+          <svg 
+            xmlns="http://www.w3.org/2000/svg" 
+            viewBox="0 0 24 24" 
+            fill="none"
+            stroke="currentColor" 
+            stroke-width="2" 
+            stroke-linecap="round" 
+            stroke-linejoin="round" 
+            class="h-[4vh] text-[#000000]">
+            <path d="M16 9a5 5 0 0 1 .95 2.293"/>
+            <path d="M19.364 5.636a9 9 0 0 1 1.889 9.96"/>
+            <path d="m2 2 20 20"/>
+            <path d="m7 7-.587.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298V11"/>
+            <path d="M9.828 4.172A.686.686 0 0 1 11 4.657v.686"/>
+          </svg>
         </div>
 
         <!-- User Icon -->
