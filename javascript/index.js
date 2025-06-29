@@ -1,40 +1,41 @@
 //MUSIC - Start
-const intro = new Howl({
-  src: ["createintro.ogg"],
+let intro = new Howl({
+  src: ["sounds/createintro.ogg"],
   onend: function () {
     bgm.play();
   },
 });
 
-const bgm = new Howl({
-  src: ["createpet.ogg"],
+let bgm = new Howl({
+  src: ["sounds/createpet.ogg"],
   loop: true,
 });
 
 intro.play();
 
-const click = new Howl({
-  src: ["click.mp3"],
+let click = new Howl({
+  src: ["sounds/click.mp3"],
 });
 //MUSIC - End
 
+
 //Login Box Logic - Start
 document.addEventListener('DOMContentLoaded', () => {
-  const createBtn = document.getElementById('create-btn');
+  let createBtn = document.getElementById('create-btn');
   createBtn.addEventListener('click', () => {
     Turbo.visit('signup.html', { frame: 'page' });
   });
 });
 
 document.addEventListener('turbo:frame-load', () => {
-  const createBtn = document.getElementById('create-btn');
+  let createBtn = document.getElementById('create-btn');
   createBtn.addEventListener('click', () => {
     Turbo.visit('signup.html', { frame: 'page' });
   });
 });
 
 document.addEventListener('turbo:frame-load', () => {
-  const createBtn = document.getElementById('login-rtr-btn');
+  let createBtn = document.getElementById('login-rtr-btn');
   createBtn.addEventListener('click', () => {
     Turbo.visit('index.html', { frame: 'page' });
   });
@@ -46,7 +47,7 @@ document.addEventListener('turbo:frame-load', () => {
 // ANIMATIONS - Start
 //Page Transitions
 document.addEventListener('turbo:before-fetch-request', (event) => {
-  const frame = event.target;
+  let frame = event.target;
   if (frame.tagName.toLowerCase() === 'turbo-frame') {
     frame.style.opacity = 0;
     anime({
@@ -60,7 +61,7 @@ document.addEventListener('turbo:before-fetch-request', (event) => {
 });
 
 document.addEventListener('turbo:frame-load', (event) => {
-  const frame = event.target;
+  let frame = event.target;
   if (frame.tagName.toLowerCase() === 'turbo-frame') {
     frame.style.opacity = 0;
     anime({
@@ -73,7 +74,7 @@ document.addEventListener('turbo:frame-load', (event) => {
 });
 
 //Logo Animation
-const logo = document.getElementById("logo");
+let logo = document.getElementById("logo");
 
 logo.addEventListener("mouseenter", () => {
   anime({
@@ -101,7 +102,7 @@ function wiggleLogo() {
   });
 }
 
-const mstiming = (60000 / 90) * 4;
+let mstiming = (60000 / 90) * 4;
 setInterval(wiggleLogo, mstiming);
 
 //Login Form Animation

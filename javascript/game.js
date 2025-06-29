@@ -1,6 +1,6 @@
 // PIXI Canvas - Start
   (async () => {     
-      const app = new PIXI.Application();
+      let app = new PIXI.Application();
 
       await app.init({
         resizeTo: window,
@@ -72,19 +72,19 @@
 
 
 // CURRENT DATE - Start
-const dateElement = document.querySelector("#left-items #date-display");
+let dateElement = document.querySelector("#left-items #date-display");
 if (dateElement) {
-  const today = new Date();
-  const options = { year: "numeric", month: "long", day: "numeric" };
+  let today = new Date();
+  let options = { year: "numeric", month: "long", day: "numeric" };
   dateElement.textContent = today.toLocaleDateString(undefined, options);
 }
 // CURRENT DATE - end
 
 // MUTE FUNCTIONALITY - Start
-const muteButtonImage = document.getElementById("mute-button-img");
+let muteButtonImage = document.getElementById("mute-button-img");
 let isMuted = false;
-const speakerOnSrc = "Graphics/volume-on.png";
-const speakerOffSrc = "Graphics/volume-off.png";
+let speakerOnSrc = "Graphics/volume-on.png";
+let speakerOffSrc = "Graphics/volume-off.png";
 
 if (muteButtonImage) {
     muteButtonImage.addEventListener("click", () => {

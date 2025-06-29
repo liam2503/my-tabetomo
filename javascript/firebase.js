@@ -1,5 +1,5 @@
 // Firebase Initialzation
-const firebaseConfig = {
+let firebaseConfig = {
     apiKey: "AIzaSyCPDgySQE3Oqu3IXgxbWXLQhjZPhbCNvQY",
     authDomain: "my-tabetomo.firebaseapp.com",
     projectId: "my-tabetomo",
@@ -9,22 +9,22 @@ const firebaseConfig = {
     measurementId: "G-NSGBD8ZKQ0"
   };
 
-const app = firebase.initializeApp(firebaseConfig);
-const analytics = firebase.analytics(app); 
-const auth = firebase.auth();
-const db = firebase.firestore();
+let app = firebase.initializeApp(firebaseConfig);
+let analytics = firebase.analytics(app); 
+let auth = firebase.auth();
+let db = firebase.firestore();
 
 // LOG IN FORM - Start
 document.addEventListener('DOMContentLoaded', () => {  
-    const loginForm = document.getElementById('login-form');
-    const errorMsg = document.getElementById('login-error');
+    let loginForm = document.getElementById('login-form');
+    let errorMsg = document.getElementById('login-error');
 
     if (loginForm) {
     loginForm.addEventListener('submit', (event) => {
             event.preventDefault();
 
-            const loginemail = document.getElementById('login-email').value.trim();
-            const loginpassword = document.getElementById('login-password').value;
+            let loginemail = document.getElementById('login-email').value.trim();
+            let loginpassword = document.getElementById('login-password').value;
 
             errorMsg.textContent = '';
 
@@ -48,15 +48,15 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 document.addEventListener('turbo:frame-load', () => {  
-    const loginForm = document.getElementById('login-form');
-    const errorMsg = document.getElementById('login-error');
+    let loginForm = document.getElementById('login-form');
+    let errorMsg = document.getElementById('login-error');
 
     if (loginForm) {
     loginForm.addEventListener('submit', (event) => {
             event.preventDefault();
 
-            const loginemail = document.getElementById('login-email').value.trim();
-            const loginpassword = document.getElementById('login-password').value;
+            let loginemail = document.getElementById('login-email').value.trim();
+            let loginpassword = document.getElementById('login-password').value;
 
             errorMsg.textContent = '';
 
@@ -83,17 +83,17 @@ document.addEventListener('turbo:frame-load', () => {
 
 // SIGN UP FORM - Start
 document.addEventListener('turbo:frame-load', () => {  
-    const signupForm = document.getElementById('signup-form');
-    const errorMsg = document.getElementById('signup-error');
+    let signupForm = document.getElementById('signup-form');
+    let errorMsg = document.getElementById('signup-error');
 
     if (signupForm) {
     signupForm.addEventListener('submit', (event) => {
             event.preventDefault();
 
-            const nickname = document.getElementById('nickname').value.trim();
-            const email = document.getElementById('email').value.trim();
-            const password = document.getElementById('password').value;
-            const confirmPassword = document.getElementById('confirm-password').value;
+            let nickname = document.getElementById('nickname').value.trim();
+            let email = document.getElementById('email').value.trim();
+            let password = document.getElementById('password').value;
+            let confirmPassword = document.getElementById('confirm-password').value;
 
             if (password !== confirmPassword) {
                 error.textContent = 'Passwords do not match.';
@@ -103,7 +103,7 @@ document.addEventListener('turbo:frame-load', () => {
 
             auth.createUserWithEmailAndPassword(email, password)
                 .then((userCredential) => {
-                const user = userCredential.user;
+                let user = userCredential.user;
 
             return db.collection('users').doc(user.uid).set({
                 nickname: nickname,
