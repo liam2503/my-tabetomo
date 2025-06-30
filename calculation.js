@@ -4,7 +4,7 @@ let inputHeight = document.getElementById("height");
 let inputWeight = document.getElementById("weight");
 let inputAge = document.getElementById("age");
 let inputLevel = document.getElementById("exercise - leve");
-
+let inputSelection = document.getElementById("selection");
 let inputFt = document.getElementById("ft");
 
 
@@ -21,7 +21,8 @@ function calculate()
         
     let kcal = calculateTdee(bmr);
     let estimatedCaloriesConsumed = kcal;
-    let estimatedCaloriesBurned; 
+    let estimatedCaloriesBurned = caloriesBurned(kcal, inputSelection); 
+    
 
 }
 
@@ -41,6 +42,23 @@ function calculateTdee(bmr, inputLevel) {
 
 function calculateFt(ft){
     ft * 30.48;
+}
+
+function caloriesBurned(kcal, inputSelection){
+    if(inputSelection = "loose")
+    {
+        kcal - 300;
+    }
+    else if(inputSelection = "keep")
+    {
+        kcal;
+    }
+
+    else
+    {
+        kcal + 300;
+    }
+        
 }
 
 
