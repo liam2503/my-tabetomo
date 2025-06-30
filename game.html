@@ -224,6 +224,63 @@
     </div>
     <!-- Bottom Icons Toolbar END -->
 
+    <!-- Log overlay -->
+    <div id="info-overlay" class="info-overlay hidden">
+      <div class="info-box">
+        <button class="close-button" onclick="hideOverlay()">×</button>
+        <h2>Food log</h2>
+        <br>
+        <p>McDonald's: 10,000KCal</p>
+        <p>Yokohama Ramen: 8,000KCal</p>
+        <p>Bamiyan: 11,000KCal</p>
+        <p>Frozen meal (naporitan): 5,000KCal</p>
+        <p>Onigiri: 1,000KCal</p>
+      </div>
+    </div>
+    <!-- info overlay -->
+<script>
+  const overlay = document.getElementById("info-overlay");
+  const icon = document.getElementById("info-icon");
+
+  icon.addEventListener("click", () => {
+    overlay.classList.remove("hidden");
+  });
+
+  function hideOverlay() {
+    overlay.classList.add("hidden");
+  }
+</script>
+
+<!-- Meal entry overlay -->
+<div id="meal-overlay" class="meal-overlay hidden">
+  <div class="meal-box">
+    <button class="close-button" onclick="hideMealOverlay()">×</button>
+    <h2>Meal Entry</h2>
+    <form id="meal-form">
+      <label for="meal-title">Meal Title:</label>
+      <input type="text" id="meal-title" name="meal-title" required /><br /><br />
+
+      <label for="meal-calories">Calories:</label>
+      <input type="text" id="meal-calories" name="meal-calories" required /> kcal<br /><br />
+
+      <button class="submit" type="submit">Submit</button>
+    </form>
+  </div>
+</div>
+<!-- Meal entry overlay -->
+<script>
+const mealOverlay = document.getElementById("meal-overlay");
+const foodIcon = document.getElementById("food-icon");
+
+foodIcon.addEventListener("click", () => {
+mealOverlay.classList.remove("hidden");
+});
+
+function hideMealOverlay() {
+mealOverlay.classList.add("hidden");
+}
+</script>
+
     <!-- Local JavaScript -->
     <script  src="javascript/game.js"></script>
     <script  src="javascript/music.js"></script>
