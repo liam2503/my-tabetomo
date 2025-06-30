@@ -40,20 +40,6 @@ document.addEventListener('turbo:frame-load', function () {
     Turbo.visit('index.html', { frame: 'page' });
   });
 });
-
-document.addEventListener('DOMContentLoaded', function () {
-  let createBtn = document.getElementById('login-btn');
-  createBtn.addEventListener('click', function () {
-    window.location.href = "game.html";
-  });
-});
-
-document.addEventListener('turbo:frame-load', function () {
-  let createBtn = document.getElementById('login-btn');
-  createBtn.addEventListener('click', function () {
-    window.location.href = "game.html";;
-  });
-});
 // Login Box Logic - End
 
 

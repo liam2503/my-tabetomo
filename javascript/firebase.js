@@ -1,5 +1,5 @@
 // Firebase Initialzation
-let firebaseConfig = {
+const firebaseConfig = {
   apiKey: "AIzaSyCPDgySQE3Oqu3IXgxbWXLQhjZPhbCNvQY",
   authDomain: "my-tabetomo.firebaseapp.com",
   projectId: "my-tabetomo",
@@ -9,33 +9,79 @@ let firebaseConfig = {
   measurementId: "G-NSGBD8ZKQ0",
 };
 
-firebase.initializeApp(firebaseConfig);
+//Firebase Auth
+const app = firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth();
 
-document.addEventListener("turbo:frame-load", function () {
-  document
-    .getElementById("signup-form")
-    .addEventListener("submit", signupsubmit);
+//Firestore
+const db = firebase.firestore();
+
+// Sign Up Form / Login Form Finders
+document.addEventListener("DOMContentLoaded", function () {
+  let liform = document.getElementById("login-form");
+  if (liform) {
+    liform.addEventListener("submit", loginsubmit);
+  }
 });
 
+document.addEventListener("turbo:frame-load", function () {
+  const suform = document.getElementById("signup-form");
+  if (suform) {
+    suform.addEventListener("submit", signupsubmit);
+  };
+  
+  liform = document.getElementById("login-form");
+  if (liform) {
+    liform.addEventListener("submit", loginsubmit);
+  }
+});
+
+// Firebase Sign Up Processing
 function signupsubmit(event) {
   event.preventDefault();
-  let su_nickname = document.getElementById("nickname").value.trim();
-  let su_email = document.getElementById("email").value.trim();
-  let su_pass = document.getElementById("password").value.trim();
-  let su_confirm = document.getElementById("confirm-password").value.trim();
 
-  if (su_confirm != su_pass) {
-    document.getElementById("signup-error").textContent =
-      "Your passwords do not match. Please try again.";
-  } else {
-    firebase
-      .auth()
-      .createUserWithEmailAndPassword(su_email, su_pass)
+  const su_nickname = document.getElementById("nickname").value.trim();
+  const su_email = document.getElementById("email").value.trim();
+  const su_pass = document.getElementById("password").value.trim();
+  const su_confirm = document.getElementById("confirm-password").value.trim();
+  const su_errorMsg = document.getElementById("signup-error");
+
+  if (su_confirm !== su_pass) {
+    su_errorMsg.textContent = "Your passwords do not match. Please try again.";
+    return;
+  }
+
+  auth.createUserWithEmailAndPassword(su_email, su_pass)
+    .then((userCredential) => {
+      const user = userCredential.user;
+      su_errorMsg.textContent = "";
+
+      window.location.href = "/game.html";
+    })
+    .catch((error) => {
+      su_errorMsg.textContent = error.message;
+    });
+}
+
+
+// Firebase Log In Processing
+function loginsubmit(event) {
+  event.preventDefault();
+
+  const li_email = document.getElementById("login-email").value.trim();
+  const li_pass = document.getElementById("login-password").value.trim();
+  const li_errorMsg = document.getElementById("login-error");
+
+  auth.signInWithEmailAndPassword(li_email, li_pass)
       .then((userCredential) => {
-        var user = userCredential.user;
+        const user = userCredential.user;
+        li_errorMsg.textContent = "";
+
+        window.location.href = "/game.html";
       })
       .catch((error) => {
-        var errorCode = error.code;
+        const errorMessage = error.message;
+        li_errorMsg.textContent = errorMessage;
+        console.log(errorMessage);
       });
-  }
 }
