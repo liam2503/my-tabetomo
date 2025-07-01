@@ -87,3 +87,79 @@ document.addEventListener("DOMContentLoaded", function () {
   });
 });
 // MUTE FUNCTIONALITY - End
+
+// OVERLAY LOGIC - Start
+
+// Log Overlay
+let log_active = 0;
+
+document.addEventListener("DOMContentLoaded", function () {
+  const icon = document.getElementById("info-icon");
+
+  icon.addEventListener("click", () => {
+    if (log_active == 0) {
+      Turbo.visit("log.html", { frame: "overlay" });
+      log_active = 1;
+    }
+  });
+});
+
+document.addEventListener("turbo:frame-load", function () {
+  const icon = document.getElementById("info-icon");
+
+  icon.addEventListener("click", () => {
+    if (log_active == 0) {
+      Turbo.visit("log.html", { frame: "overlay" });
+      log_active = 1;
+    }
+  });
+
+  if (log_active == 1) {
+    const close = document.getElementById("close-button");
+    icon.addEventListener("click", () => {
+      Turbo.visit("game.html", { frame: "overlay" });
+      log_active = 0;
+    });
+    close.addEventListener("click", () => {
+      Turbo.visit("game.html", { frame: "overlay" });
+      log_active = 0;
+    });
+  }
+});
+
+// Food Overlay
+let food_active = 0;
+
+document.addEventListener("DOMContentLoaded", function () {
+  const icon = document.getElementById("food-icon");
+
+  icon.addEventListener("click", () => {
+    if (food_active == 0) {
+      Turbo.visit("food.html", { frame: "overlay" });
+      food_active = 1;
+    }
+  });
+});
+
+document.addEventListener("turbo:frame-load", function () {
+  const icon = document.getElementById("food-icon");
+
+  icon.addEventListener("click", () => {
+    if (food_active == 0) {
+      Turbo.visit("food.html", { frame: "overlay" });
+      food_active = 1;
+    }
+  });
+
+  if (food_active == 1) {
+    const close = document.getElementById("close-button");
+    icon.addEventListener("click", () => {
+      Turbo.visit("game.html", { frame: "overlay" });
+      food_active = 0;
+    });
+    close.addEventListener("click", () => {
+      Turbo.visit("game.html", { frame: "overlay" });
+      food_active = 0;
+    });
+  }
+});

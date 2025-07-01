@@ -1,0 +1,23 @@
+<turbo-frame id="overlay">
+  <div id="meal-overlay" class="meal-overlay">
+    <div class="meal-box">
+      <button id="close-button" class="close-button">×</button>
+      <h2>Meal Entry</h2>
+      <form id="meal-form">
+        <label for="meal-title">Meal Title:</label>
+        <input
+          type="text"
+          id="meal-title"
+          name="meal-title"
+          required
+        /><br /><br />
+
+        <label for="meal-calories">Calories:</label>
+        <input type="text" id="meal-calories" name="meal-calories" required />
+        kcal<br /><br />
+
+        <button class="submit" type="submit">Submit</button>
+      </form>
+    </div>
+  </div>
+</turbo-frame>

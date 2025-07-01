@@ -7,20 +7,33 @@
 
     <link rel="stylesheet" href="index.css" />
 
-    <!-- Vue.js -->
-    <script src="https://cdn.jsdelivr.net/npm/vue@2"></script>
+       <!-- Vue.js -->
+       <script src="https://cdn.jsdelivr.net/npm/vue@2"></script>
 
-    <!-- PIXI.js -->
-    <script src="https://cdn.jsdelivr.net/npm/pixi.js@8/dist/pixi.min.js"></script>
-
-    <!-- Anime.js -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
-
-    <!-- Howler.js -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/howler/2.2.3/howler.min.js"></script>
-
-    <!-- Tailwind.js -->
-    <script src="https://cdn.tailwindcss.com"></script>
+       <!-- PIXI.js -->
+       <script src="https://cdn.jsdelivr.net/npm/pixi.js@8/dist/pixi.min.js"></script>
+   
+       <!-- Anime.js -->
+       <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+   
+       <!-- Howler.js -->
+       <script src="https://cdnjs.cloudflare.com/ajax/libs/howler/2.2.3/howler.min.js"></script>
+   
+       <!-- Tailwind.js -->
+       <script src="https://cdn.tailwindcss.com"></script>
+   
+       <!-- JQuery -->
+       <script src="https://code.jquery.com/jquery-3.3.1.js"></script>
+   
+       <!-- Hotwire Turbo -->
+       <script src="https://cdn.jsdelivr.net/npm/@hotwired/turbo@8.0.4/dist/turbo.es2017-umd.js"></script>
+   
+       <!-- Google Firebase -->
+       <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
+       <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-firestore-compat.js"></script>
+       <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-auth-compat.js"></script>
+       <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-analytics-compat.js"></script>
+     </head>
   </head>
 
   <body
@@ -224,62 +237,8 @@
     </div>
     <!-- Bottom Icons Toolbar END -->
 
-    <!-- Log overlay -->
-    <div id="info-overlay" class="info-overlay hidden">
-      <div class="info-box">
-        <button class="close-button" onclick="hideOverlay()">×</button>
-        <h2>Food log</h2>
-        <br>
-        <p>McDonald's: 10,000KCal</p>
-        <p>Yokohama Ramen: 8,000KCal</p>
-        <p>Bamiyan: 11,000KCal</p>
-        <p>Frozen meal (naporitan): 5,000KCal</p>
-        <p>Onigiri: 1,000KCal</p>
-      </div>
-    </div>
-    <!-- info overlay -->
-<script>
-  const overlay = document.getElementById("info-overlay");
-  const icon = document.getElementById("info-icon");
-
-  icon.addEventListener("click", () => {
-    overlay.classList.remove("hidden");
-  });
-
-  function hideOverlay() {
-    overlay.classList.add("hidden");
-  }
-</script>
-
-<!-- Meal entry overlay -->
-<div id="meal-overlay" class="meal-overlay hidden">
-  <div class="meal-box">
-    <button class="close-button" onclick="hideMealOverlay()">×</button>
-    <h2>Meal Entry</h2>
-    <form id="meal-form">
-      <label for="meal-title">Meal Title:</label>
-      <input type="text" id="meal-title" name="meal-title" required /><br /><br />
-
-      <label for="meal-calories">Calories:</label>
-      <input type="text" id="meal-calories" name="meal-calories" required /> kcal<br /><br />
-
-      <button class="submit" type="submit">Submit</button>
-    </form>
-  </div>
-</div>
-<!-- Meal entry overlay -->
-<script>
-const mealOverlay = document.getElementById("meal-overlay");
-const foodIcon = document.getElementById("food-icon");
-
-foodIcon.addEventListener("click", () => {
-mealOverlay.classList.remove("hidden");
-});
-
-function hideMealOverlay() {
-mealOverlay.classList.add("hidden");
-}
-</script>
+    <!-- Overlay Space -->
+    <turbo-frame id="overlay"></turbo-frame>
 
     <!-- Local JavaScript -->
     <script  src="javascript/game.js"></script>
