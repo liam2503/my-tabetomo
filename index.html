@@ -35,9 +35,9 @@
     <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-analytics-compat.js"></script>
   </head>
 
-  <body class="pt-52">
+  <body class="pt-52" style="background-image: url('Graphics/bg-main.jpeg')">
     <!-- Main Page Header START -->
-    <div class="w-full fixed top-0 left-0 flex flex-col items-center">
+    <div class="w-full fixed top-0 left-0 flex flex-col items-center z-10">
       <div id="logo-container" class="">
         <img
           id="logo"
@@ -48,7 +48,7 @@
       </div>
 
       <div
-        class="w-1/3 bg-white flex justify-center items-center px-8 py-1 shadow-md rounded-xl z-10"
+        class="w-1/3 bg-white flex justify-center items-center px-8 py-1 shadow-md rounded-xl"
       >
         <nav>
           <ul
@@ -107,6 +107,44 @@
             Create a Tabetomo Account!
           </button>
         </div>
+      </div>
+
+      <div
+        id="info"
+        class="mx-auto w-[50rem] bg-white px-8 py-5 mt-16 shadow-md rounded-xl text-center"
+      >
+        <h1 class="font-bold text-[2vh]">What is "My Tabetomo?"</h1>
+        <p class="text-black leading-loose text-[1.7vh] py-5">
+          "My Tabetomo!" is a web app that analyses the food you eat to help you
+          maintain a healthier lifestyle! <br />
+          Create a virtual pet, called a "tabetomo", that you'll take care of
+          through the foods you eat! Try to feed your tabetomo (and yourself) a
+          healthy well-balanced diet!
+        </p>
+        <br />
+        <h1 class="font-bold text-[2vh]">
+          Developed by: Liam Persad, Soraha Ebara and Nathan Davis
+        </h1>
+        <p class="text-black leading-loose text-[1.7vh] py-5">
+          This project was developed as a Final Project for "CIS-3308 - Web
+          Application Programming" class. <br />
+          The official repository for this project is available on
+          <a
+            class="ext-link"
+            href="https://github.com/liam2503/my-tabetomo"
+            target="_blank"
+            >GitHub</a
+          >.
+        </p>
+
+        <h1 class="font-bold text-[2vh]">DISCLAIMER:</h1>
+        <p class="text-black leading-loose text-[1.7vh] py-5">
+          The information in "My Tabetomo" is for informational reference and
+          educational purposes only. It is not intended as a substitute for
+          professional medical or nutritional advice, diagnosis, or treatment.
+          Always consult a qualified healthcare provider with any health
+          concerns. Use of this app is at your own risk.
+        </p>
       </div>
     </turbo-frame>
     <!-- Turbo Frame END -->

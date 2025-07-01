@@ -158,6 +158,7 @@ document.addEventListener("DOMContentLoaded", function () {
     if (menustatus !== 2) {
       activateHeart();
       popup.play();
+      Turbo.visit("heart.html", { frame: "overlay" });
       menustatus = 2;
     } else {
       resetAllIcons();

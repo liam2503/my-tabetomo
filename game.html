@@ -38,7 +38,7 @@
 
   <body
     class="min-h-screen relative items-center justify-center flex bg-cover bg-center select-none"
-    style="background-image: url('Graphics/temp-bg.jpeg')"
+    style="background-image: url('Graphics/game-bg1.jpeg')"
   >
 
     <!-- Main Page Header START -->
@@ -47,20 +47,21 @@
     >
       Version v0.3
       <a href="tutorial.html" data-turbo-frame="tutorial">
-        <button class="launch px-6 py-1">Tutorial</button>
+        <button id="tutorial-btn" class="launch px-6 py-1">Test Tutorial</button>
       </a>
       <a href="index.html" data-turbo="false">
-        <button class="launch px-6 py-1">Exit</button>
+        <button class="launch px-6 py-1">Log Out</button>
       </a>
     </div>
     <!-- Main Page Header END -->
 
     <div id="pixi-container"></div>
+    <turbo-frame id="tutorial"></turbo-frame>
 
     <!-- Bottom Icons Toolbar START -->
     <div
       id="icon-toolbar"
-      class="w-4/5 h-[6vh] bg-white flex items-center justify-center px-8 py-5 shadow-md fixed bottom-5 rounded-full"
+      class="w-4/5 h-[6vh] bg-white flex items-center justify-center px-8 py-5 shadow-md fixed bottom-5 rounded-full z-10 hidden"
     >
       <div id="left-items" class="absolute flex items-center left-4">
         <div
@@ -236,7 +237,6 @@
 
     <!-- Overlay Space -->
     <turbo-frame id="overlay"></turbo-frame>
-    <turbo-frame id="tutorial"></turbo-frame>
 
     <!-- Local JavaScript -->
     <script  src="javascript/game.js"></script>

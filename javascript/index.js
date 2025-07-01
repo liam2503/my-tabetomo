@@ -16,58 +16,58 @@ intro.play();
 let click = new Howl({
   src: ["sounds/click.mp3"],
 });
+click.volume(0.5);
+
 // MUSIC - End
 
-
 // Login Box Logic - Start
-document.addEventListener('DOMContentLoaded', function () {
-  let createBtn = document.getElementById('create-btn');
-  createBtn.addEventListener('click', function () {
-    Turbo.visit('signup.html', { frame: 'page' });
+document.addEventListener("DOMContentLoaded", function () {
+  let createBtn = document.getElementById("create-btn");
+  createBtn.addEventListener("click", function () {
+    Turbo.visit("signup.html", { frame: "page" });
   });
 });
 
-document.addEventListener('turbo:frame-load', function () {
-  let createBtn = document.getElementById('create-btn');
-  createBtn.addEventListener('click', function () {
-    Turbo.visit('signup.html', { frame: 'page' });
+document.addEventListener("turbo:frame-load", function () {
+  let createBtn = document.getElementById("create-btn");
+  createBtn.addEventListener("click", function () {
+    Turbo.visit("signup.html", { frame: "page" });
   });
 });
 
-document.addEventListener('turbo:frame-load', function () {
-  let createBtn = document.getElementById('login-rtr-btn');
-  createBtn.addEventListener('click', function () {
-    Turbo.visit('index.html', { frame: 'page' });
+document.addEventListener("turbo:frame-load", function () {
+  let createBtn = document.getElementById("login-rtr-btn");
+  createBtn.addEventListener("click", function () {
+    Turbo.visit("index.html", { frame: "page" });
   });
 });
 // Login Box Logic - End
 
-
 // ANIMATIONS - Start
 // Page Transitions
-document.addEventListener('turbo:before-fetch-request', function (event) {
+document.addEventListener("turbo:before-fetch-request", function (event) {
   let frame = event.target;
-  if (frame.tagName.toLowerCase() === 'turbo-frame') {
+  if (frame.tagName.toLowerCase() === "turbo-frame") {
     frame.style.opacity = 0;
     anime({
       targets: frame,
       opacity: 0,
       duration: 300,
-      easing: 'easeInOutQuad',
+      easing: "easeInOutQuad",
     });
     click.play();
   }
 });
 
-document.addEventListener('turbo:frame-load', function (event) {
+document.addEventListener("turbo:frame-load", function (event) {
   let frame = event.target;
-  if (frame.tagName.toLowerCase() === 'turbo-frame') {
+  if (frame.tagName.toLowerCase() === "turbo-frame") {
     frame.style.opacity = 0;
     anime({
       targets: frame,
       opacity: [0, 1],
       duration: 300,
-      easing: 'easeInOutQuad',
+      easing: "easeInOutQuad",
     });
   }
 });

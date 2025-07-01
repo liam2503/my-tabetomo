@@ -1,4 +1,4 @@
-//Turbo.visit("tutorial.html", { frame: "tutorial" });
+Turbo.visit("tutorial.html", { frame: "tutorial" });
 //REMOVE LATER
 
 let tutorialstage = 0;
@@ -6,46 +6,46 @@ let activeStageId = null;
 let typingTimeouts = [];
 
 const tutorialStages = [
-  { contentId: 'stage-1' },
-  { contentId: 'stage-2' },
-  { contentId: 'stage-3' },
+  { contentId: "stage-1" },
+  { contentId: "stage-2" },
+  { contentId: "stage-3" },
 ];
 
 // Typing Sound Effect
 const typing = new Howl({
-  src: ['/sounds/pop.mp3']
+  src: ["/sounds/pop.mp3"],
 });
 typing.volume(0.15);
 
 // Button Sound Effect
 const button = new Howl({
-  src: ['/sounds/bloop.mp3']
+  src: ["/sounds/bloop.mp3"],
 });
 button.volume(0.8);
 
 // TEXT ANIMATION - Start
 // Adapted from Tobias Ahlin's Text Animations - see resources document
 function animateTextInStage(stageElement) {
-  typingTimeouts.forEach(timeoutId => clearTimeout(timeoutId));
+  typingTimeouts.forEach((timeoutId) => clearTimeout(timeoutId));
   typingTimeouts = [];
 
-  const textElements = stageElement.querySelectorAll('.animated-text');
+  const textElements = stageElement.querySelectorAll(".animated-text");
 
-  textElements.forEach(textEl => {
+  textElements.forEach((textEl) => {
     const text = textEl.textContent;
     const lettersHTML = text.replace(/\S/g, "<span class='letter'>$&</span>");
     textEl.innerHTML = lettersHTML;
   });
 
-  const letters = stageElement.querySelectorAll('.letter');
+  const letters = stageElement.querySelectorAll(".letter");
 
   anime({
     targets: letters,
     opacity: [0, 1],
     translateY: [10, 0],
-    easing: 'easeOutExpo',
+    easing: "easeOutExpo",
     duration: 600,
-    delay: anime.stagger(50)
+    delay: anime.stagger(50),
   });
 
   letters.forEach((letter, index) => {
@@ -62,15 +62,15 @@ function showStage(stageId) {
   const nextStage = document.getElementById(stageId);
 
   function showNextStage() {
-    nextStage.classList.remove('hidden');
-    
+    nextStage.classList.remove("hidden");
+
     animateTextInStage(nextStage);
 
     anime({
       targets: nextStage,
       opacity: [0, 1],
       duration: 400,
-      easing: 'easeOutExpo'
+      easing: "easeOutExpo",
     });
 
     activeStageId = stageId;
@@ -82,11 +82,11 @@ function showStage(stageId) {
       targets: prevStage,
       opacity: [1, 0],
       duration: 300,
-      easing: 'easeInExpo',
+      easing: "easeInExpo",
       complete: function () {
-        prevStage.classList.add('hidden');
+        prevStage.classList.add("hidden");
         showNextStage();
-      }
+      },
     });
   } else {
     showNextStage();
@@ -96,12 +96,12 @@ function showStage(stageId) {
 
 // Message Box Progression Logic - START
 document.addEventListener("turbo:frame-load", function () {
-  const container = document.getElementById('tutorial-content-container');
+  const container = document.getElementById("tutorial-content-container");
 
   showStage(tutorialStages[tutorialstage].contentId);
 
-  container.addEventListener('click', function (event) {
-    if (event.target.classList.contains('launch')) {
+  container.addEventListener("click", function (event) {
+    if (event.target.classList.contains("launch")) {
       button.play();
       tutorialstage++;
 
@@ -112,20 +112,75 @@ document.addEventListener("turbo:frame-load", function () {
           targets: "#tutorial-content-container",
           opacity: [1, 0],
           duration: 400,
-          easing: 'easeInExpo'
+          easing: "easeInExpo",
+        });
+
+        const toolbar = document.getElementById("icon-toolbar");
+        toolbar.classList.remove("hidden");
+
+        const tutorialbtn = document.getElementById("tutorial-btn");
+        tutorialbtn.classList.add("hidden");
+
+        anime({
+          targets: "#icon-toolbar",
+          translateY: [50, 0],
+          opacity: [0, 1],
+          delay: 1000,
+          duration: 800,
+          easing: "easeOutExpo",
+        });
+
+        anime({
+          targets: "#logo, #user-icon, #date-display",
+          opacity: [0, 1],
+          delay: 1500,
+          duration: 800,
+          easing: "easeOutExpo",
+        });
+
+        anime({
+          targets: "#info-icon",
+          opacity: [0, 1],
+          delay: 2500,
+          duration: 150,
+          easing: "easeOutExpo",
+        });
+
+        anime({
+          targets: "#heart-icon , #icon-shell-1",
+          opacity: [0, 1],
+          delay: 2600,
+          duration: 150,
+          easing: "easeOutExpo",
+        });
+
+        anime({
+          targets: "#food-icon",
+          opacity: [0, 1],
+          delay: 2700,
+          duration: 150,
+          easing: "easeOutExpo",
+        });
+
+        anime({
+          targets: "#volume-icon",
+          opacity: [0, 1],
+          delay: 2900,
+          duration: 150,
+          easing: "easeOutExpo",
         });
 
         anime({
           targets: "#pet",
           opacity: [0, 1],
           duration: 400,
-          easing: 'easeInExpo',
-          complete: function() {
-            const turboFrame = document.getElementById('tutorial');
+          easing: "easeInExpo",
+          complete: function () {
+            const turboFrame = document.getElementById("tutorial");
             if (turboFrame) {
               turboFrame.innerHTML = "";
             }
-          }
+          },
         });
       }
     }
