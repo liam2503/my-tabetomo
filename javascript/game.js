@@ -52,13 +52,13 @@ window.addEventListener("DOMContentLoaded", function () {
 });
 
 document.addEventListener("turbo:frame-load", function () {
-    anime({
-      targets: "#overlay-content",
-      opacity: [0, 1],
-      translateY: [30, 0],
-      duration: 500,
-      easing: "easeOutExpo"
-    });
+  anime({
+    targets: "#overlay-content",
+    opacity: [0, 1],
+    translateY: [30, 0],
+    duration: 500,
+    easing: "easeOutExpo",
+  });
 });
 // ANIMATIONS - End
 
@@ -79,7 +79,7 @@ let muted =
   '<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-volume-off-icon lucide-volume-off"><path d="M16 9a5 5 0 0 1 .95 2.293"/><path d="M19.364 5.636a9 9 0 0 1 1.889 9.96"/><path d="m2 2 20 20"/><path d="m7 7-.587.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298V11"/><path d="M9.828 4.172A.686.686 0 0 1 11 4.657v.686"/></svg>';
 
 const mute = new Howl({
-  src: ['/sounds/mute.mp3']
+  src: ["/sounds/mute.mp3"],
 });
 
 document.addEventListener("DOMContentLoaded", function () {
@@ -104,15 +104,14 @@ document.addEventListener("DOMContentLoaded", function () {
 
 // Toolbar Recoloring Logic - Start
 const popup = new Howl({
-  src: ['/sounds/popup.mp3']
+  src: ["/sounds/popup.mp3"],
 });
-popup.volume(0.7);
+popup.volume(0.6);
 
 const popdown = new Howl({
-  src: ['/sounds/popdown.mp3']
+  src: ["/sounds/popdown.mp3"],
 });
-popdown.volume(0.7);
-
+popdown.volume(0.6);
 
 let menustatus = -1;
 
@@ -188,28 +187,38 @@ document.addEventListener("DOMContentLoaded", function () {
       menustatus = -1;
     }
   });
-}
-
-);
+});
 
 function activateUser() {
   usericon.setAttribute("class", "h-[4vh] text-[#FFFFFF]");
   usershell.className =
     "group bg-[#444444] w-[5vh] h-[5vh] rounded-full flex items-center justify-center select-none scale-110 shadow-md transition-transform duration-200";
 
-  foodicon.setAttribute("class", "h-[3vh] text-[#fbb03c] group-hover:text-[#FFFFFF] duration-150");
+  foodicon.setAttribute(
+    "class",
+    "h-[3vh] text-[#fbb03c] group-hover:text-[#FFFFFF] duration-150"
+  );
   foodshell.className =
     "group w-[5vh] h-[5vh] rounded-full flex items-center justify-center hover:bg-[#fbb03c] transition select-none";
 
-  hearticon.setAttribute("class", "h-[4.5vh] text-[#FFFFFF] group-hover:text-[#ed2079] duration-150");
+  hearticon.setAttribute(
+    "class",
+    "h-[4.5vh] text-[#FFFFFF] group-hover:text-[#ed2079] duration-150"
+  );
   heartshell.className =
     "group w-[7vh] h-[7vh] rounded-full bg-[#ed2079] flex items-center justify-center hover:bg-[#EEEEEE] transition select-none";
 
-  logicon.setAttribute("class", "h-[4vh] text-[#2BAAE2] group-hover:text-[#FFFFFF] duration-150");
+  logicon.setAttribute(
+    "class",
+    "h-[4vh] text-[#2BAAE2] group-hover:text-[#FFFFFF] duration-150"
+  );
   logshell.className =
     "group w-[5vh] h-[5vh] rounded-full flex items-center justify-center hover:bg-[#2BAAE2] transition select-none";
 
-  settingicon.setAttribute("class", "h-[4vh] text-[#444444] group-hover:text-[#FFFFFF] duration-150");
+  settingicon.setAttribute(
+    "class",
+    "h-[4vh] text-[#444444] group-hover:text-[#FFFFFF] duration-150"
+  );
   settingshell.className =
     "group w-[5vh] h-[5vh] rounded-full flex items-center justify-center hover:bg-[#444444] transition select-none";
 }
@@ -219,19 +228,31 @@ function activateFood() {
   foodshell.className =
     "group bg-[#fbb03c] w-[5vh] h-[5vh] rounded-full flex items-center justify-center select-none scale-110 shadow-md transition-transform duration-200";
 
-  usericon.setAttribute("class", "h-[4vh] text-[#000000] group-hover:text-[#FFFFFF] duration-150");
+  usericon.setAttribute(
+    "class",
+    "h-[4vh] text-[#000000] group-hover:text-[#FFFFFF] duration-150"
+  );
   usershell.className =
     "group w-[5vh] h-[5vh] rounded-full flex items-center justify-center hover:bg-[#444444] transition select-none";
 
-  hearticon.setAttribute("class", "h-[4.5vh] text-[#FFFFFF] group-hover:text-[#ed2079] duration-150");
+  hearticon.setAttribute(
+    "class",
+    "h-[4.5vh] text-[#FFFFFF] group-hover:text-[#ed2079] duration-150"
+  );
   heartshell.className =
     "group w-[7vh] h-[7vh] rounded-full bg-[#ed2079] flex items-center justify-center hover:bg-[#EEEEEE] transition select-none";
 
-  logicon.setAttribute("class", "h-[4vh] text-[#2BAAE2] group-hover:text-[#FFFFFF] duration-150");
+  logicon.setAttribute(
+    "class",
+    "h-[4vh] text-[#2BAAE2] group-hover:text-[#FFFFFF] duration-150"
+  );
   logshell.className =
     "group w-[5vh] h-[5vh] rounded-full flex items-center justify-center hover:bg-[#2BAAE2] transition select-none";
 
-  settingicon.setAttribute("class", "h-[4vh] text-[#444444] group-hover:text-[#FFFFFF] duration-150");
+  settingicon.setAttribute(
+    "class",
+    "h-[4vh] text-[#444444] group-hover:text-[#FFFFFF] duration-150"
+  );
   settingshell.className =
     "group w-[5vh] h-[5vh] rounded-full flex items-center justify-center hover:bg-[#444444] transition select-none";
 }
@@ -241,19 +262,31 @@ function activateHeart() {
   heartshell.className =
     "group bg-[#EEEEEE] w-[7vh] h-[7vh] rounded-full flex items-center justify-center select-none scale-110 shadow-md transition-transform duration-200";
 
-  usericon.setAttribute("class", "h-[4vh] text-[#000000] group-hover:text-[#FFFFFF] duration-150");
+  usericon.setAttribute(
+    "class",
+    "h-[4vh] text-[#000000] group-hover:text-[#FFFFFF] duration-150"
+  );
   usershell.className =
     "group w-[5vh] h-[5vh] rounded-full flex items-center justify-center hover:bg-[#444444] transition select-none";
 
-  foodicon.setAttribute("class", "h-[3vh] text-[#fbb03c] group-hover:text-[#FFFFFF] duration-150");
+  foodicon.setAttribute(
+    "class",
+    "h-[3vh] text-[#fbb03c] group-hover:text-[#FFFFFF] duration-150"
+  );
   foodshell.className =
     "group w-[5vh] h-[5vh] rounded-full flex items-center justify-center hover:bg-[#fbb03c] transition select-none";
 
-  logicon.setAttribute("class", "h-[4vh] text-[#2BAAE2] group-hover:text-[#FFFFFF] duration-150");
+  logicon.setAttribute(
+    "class",
+    "h-[4vh] text-[#2BAAE2] group-hover:text-[#FFFFFF] duration-150"
+  );
   logshell.className =
     "group w-[5vh] h-[5vh] rounded-full flex items-center justify-center hover:bg-[#2BAAE2] transition select-none";
 
-  settingicon.setAttribute("class", "h-[4vh] text-[#444444] group-hover:text-[#FFFFFF] duration-150");
+  settingicon.setAttribute(
+    "class",
+    "h-[4vh] text-[#444444] group-hover:text-[#FFFFFF] duration-150"
+  );
   settingshell.className =
     "group w-[5vh] h-[5vh] rounded-full flex items-center justify-center hover:bg-[#444444] transition select-none";
 }
@@ -263,19 +296,31 @@ function activateInfo() {
   logshell.className =
     "group bg-[#2BAAE2] w-[5vh] h-[5vh] rounded-full flex items-center justify-center select-none scale-110 shadow-md transition-transform duration-200";
 
-  usericon.setAttribute("class", "h-[4vh] text-[#000000] group-hover:text-[#FFFFFF] duration-150");
+  usericon.setAttribute(
+    "class",
+    "h-[4vh] text-[#000000] group-hover:text-[#FFFFFF] duration-150"
+  );
   usershell.className =
     "group w-[5vh] h-[5vh] rounded-full flex items-center justify-center hover:bg-[#444444] transition select-none";
 
-  foodicon.setAttribute("class", "h-[3vh] text-[#fbb03c] group-hover:text-[#FFFFFF] duration-150");
+  foodicon.setAttribute(
+    "class",
+    "h-[3vh] text-[#fbb03c] group-hover:text-[#FFFFFF] duration-150"
+  );
   foodshell.className =
     "group w-[5vh] h-[5vh] rounded-full flex items-center justify-center hover:bg-[#fbb03c] transition select-none";
 
-  hearticon.setAttribute("class", "h-[4.5vh] text-[#FFFFFF] group-hover:text-[#ed2079] duration-150");
+  hearticon.setAttribute(
+    "class",
+    "h-[4.5vh] text-[#FFFFFF] group-hover:text-[#ed2079] duration-150"
+  );
   heartshell.className =
     "group w-[7vh] h-[7vh] rounded-full bg-[#ed2079] flex items-center justify-center hover:bg-[#EEEEEE] transition select-none";
 
-  settingicon.setAttribute("class", "h-[4vh] text-[#444444] group-hover:text-[#FFFFFF] duration-150");
+  settingicon.setAttribute(
+    "class",
+    "h-[4vh] text-[#444444] group-hover:text-[#FFFFFF] duration-150"
+  );
   settingshell.className =
     "group w-[5vh] h-[5vh] rounded-full flex items-center justify-center hover:bg-[#444444] transition select-none";
 }
@@ -285,19 +330,31 @@ function activateSetting() {
   settingshell.className =
     "group bg-[#444444] w-[5vh] h-[5vh] rounded-full flex items-center justify-center select-none scale-110 shadow-md transition-transform duration-200";
 
-  usericon.setAttribute("class", "h-[4vh] text-[#000000] group-hover:text-[#FFFFFF] duration-150");
+  usericon.setAttribute(
+    "class",
+    "h-[4vh] text-[#000000] group-hover:text-[#FFFFFF] duration-150"
+  );
   usershell.className =
     "group w-[5vh] h-[5vh] rounded-full flex items-center justify-center hover:bg-[#444444] transition select-none";
 
-  foodicon.setAttribute("class", "h-[3vh] text-[#fbb03c] group-hover:text-[#FFFFFF] duration-150");
+  foodicon.setAttribute(
+    "class",
+    "h-[3vh] text-[#fbb03c] group-hover:text-[#FFFFFF] duration-150"
+  );
   foodshell.className =
     "group w-[5vh] h-[5vh] rounded-full flex items-center justify-center hover:bg-[#fbb03c] transition select-none";
 
-  hearticon.setAttribute("class", "h-[4.5vh] text-[#FFFFFF] group-hover:text-[#ed2079] duration-150");
+  hearticon.setAttribute(
+    "class",
+    "h-[4.5vh] text-[#FFFFFF] group-hover:text-[#ed2079] duration-150"
+  );
   heartshell.className =
     "group w-[7vh] h-[7vh] rounded-full bg-[#ed2079] flex items-center justify-center hover:bg-[#EEEEEE] transition select-none";
 
-  logicon.setAttribute("class", "h-[4vh] text-[#2BAAE2] group-hover:text-[#FFFFFF] duration-150");
+  logicon.setAttribute(
+    "class",
+    "h-[4vh] text-[#2BAAE2] group-hover:text-[#FFFFFF] duration-150"
+  );
   logshell.className =
     "group w-[5vh] h-[5vh] rounded-full flex items-center justify-center hover:bg-[#2BAAE2] transition select-none";
 }
@@ -314,23 +371,38 @@ async function resetAllIcons() {
 
   Turbo.visit("game.html", { frame: "overlay" });
 
-  usericon.setAttribute("class", "h-[4vh] text-[#000000] group-hover:text-[#FFFFFF] duration-150");
+  usericon.setAttribute(
+    "class",
+    "h-[4vh] text-[#000000] group-hover:text-[#FFFFFF] duration-150"
+  );
   usershell.className =
     "group w-[5vh] h-[5vh] rounded-full flex items-center justify-center hover:bg-[#444444] transition select-none";
 
-  foodicon.setAttribute("class", "h-[3vh] text-[#fbb03c] group-hover:text-[#FFFFFF] duration-150");
+  foodicon.setAttribute(
+    "class",
+    "h-[3vh] text-[#fbb03c] group-hover:text-[#FFFFFF] duration-150"
+  );
   foodshell.className =
     "group w-[5vh] h-[5vh] rounded-full flex items-center justify-center hover:bg-[#fbb03c] transition select-none";
 
-  hearticon.setAttribute("class", "h-[4.5vh] text-[#FFFFFF] group-hover:text-[#ed2079] duration-150");
+  hearticon.setAttribute(
+    "class",
+    "h-[4.5vh] text-[#FFFFFF] group-hover:text-[#ed2079] duration-150"
+  );
   heartshell.className =
     "group w-[7vh] h-[7vh] rounded-full bg-[#ed2079] flex items-center justify-center hover:bg-[#EEEEEE] transition select-none";
 
-  logicon.setAttribute("class", "h-[4vh] text-[#2BAAE2] group-hover:text-[#FFFFFF] duration-150");
+  logicon.setAttribute(
+    "class",
+    "h-[4vh] text-[#2BAAE2] group-hover:text-[#FFFFFF] duration-150"
+  );
   logshell.className =
     "group w-[5vh] h-[5vh] rounded-full flex items-center justify-center hover:bg-[#2BAAE2] transition select-none";
 
-  settingicon.setAttribute("class", "h-[4vh] text-[#444444] group-hover:text-[#FFFFFF] duration-150");
+  settingicon.setAttribute(
+    "class",
+    "h-[4vh] text-[#444444] group-hover:text-[#FFFFFF] duration-150"
+  );
   settingshell.className =
     "group w-[5vh] h-[5vh] rounded-full flex items-center justify-center hover:bg-[#444444] transition select-none";
 }
