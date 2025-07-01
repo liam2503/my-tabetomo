@@ -49,15 +49,13 @@
       <a href="tutorial.html" data-turbo-frame="tutorial">
         <button class="launch px-6 py-1">Tutorial</button>
       </a>
-      <a href="index.html">
+      <a href="index.html" data-turbo="false">
         <button class="launch px-6 py-1">Exit</button>
       </a>
     </div>
     <!-- Main Page Header END -->
 
-    <div class="absolute bottom-[0]">
-      <img id="pet" src="Graphics/cat-gif2.gif" alt="Animated Item" class="w-128 h-128 object-contain select-none opacity-0">
-    </div>
+    <div id="pixi-container"></div>
 
     <!-- Bottom Icons Toolbar START -->
     <div
@@ -242,6 +240,7 @@
 
     <!-- Local JavaScript -->
     <script  src="javascript/game.js"></script>
+    <script  src="javascript/pixi.js"></script>
     <script  src="javascript/tutorial.js"></script>
     <script  src="javascript/music.js"></script>
   </body>

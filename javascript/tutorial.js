@@ -1,4 +1,4 @@
-Turbo.visit("tutorial.html", { frame: "tutorial" });
+//Turbo.visit("tutorial.html", { frame: "tutorial" });
 //REMOVE LATER
 
 let tutorialstage = 0;
@@ -16,6 +16,12 @@ const typing = new Howl({
   src: ['/sounds/pop.mp3']
 });
 typing.volume(0.15);
+
+// Button Sound Effect
+const button = new Howl({
+  src: ['/sounds/bloop.mp3']
+});
+button.volume(0.8);
 
 // TEXT ANIMATION - Start
 // Adapted from Tobias Ahlin's Text Animations - see resources document
@@ -96,6 +102,7 @@ document.addEventListener("turbo:frame-load", function () {
 
   container.addEventListener('click', function (event) {
     if (event.target.classList.contains('launch')) {
+      button.play();
       tutorialstage++;
 
       if (tutorialstage < tutorialStages.length) {
@@ -112,7 +119,13 @@ document.addEventListener("turbo:frame-load", function () {
           targets: "#pet",
           opacity: [0, 1],
           duration: 400,
-          easing: 'easeInExpo'
+          easing: 'easeInExpo',
+          complete: function() {
+            const turboFrame = document.getElementById('tutorial');
+            if (turboFrame) {
+              turboFrame.innerHTML = "";
+            }
+          }
         });
       }
     }
