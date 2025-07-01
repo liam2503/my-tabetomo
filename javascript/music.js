@@ -21,15 +21,15 @@ window.addEventListener("DOMContentLoaded", function () {
 })
 
 window.addEventListener("turbo:frame-load", function () {
-  let nextBtn = document.getElementById("next");
-    nextBtn.addEventListener("click", function () {
-        if (nextBtn.textContent == "Finish")
-        {
-          nextBtn.addEventListener("click", function () {
-            tutorial.fade(tutorial.volume(), 0, 2000);
-            bgm.play();
-            bgm.fade(0, 1, 2000);
-            }); 
-        }
-    }); 
-})
+  const launchButtons = document.querySelectorAll("button.launch");
+
+  launchButtons.forEach(button => {
+    button.addEventListener("click", function () {
+      if (button.textContent.trim() === "Finish") {
+        tutorial.fade(tutorial.volume(), 0, 2000);
+        bgm.play();
+        bgm.fade(0, 1, 2000);
+      }
+    });
+  });
+});

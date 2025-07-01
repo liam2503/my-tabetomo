@@ -1,81 +1,121 @@
 Turbo.visit("tutorial.html", { frame: "tutorial" });
+//REMOVE LATER
 
 let tutorialstage = 0;
+let activeStageId = null;
 let typingTimeouts = [];
 
-const tutorialMessages = [
-  "Welcome to MyTabetomo, USER!\nFirst, let's select a pet for you to take care of!",
-  "Okay, I didn't add that many pets yet..",
-  "Please enjoy my cat.",
-  "Have fun with your Tabetomo!"
+const tutorialStages = [
+  { contentId: 'stage-1' },
+  { contentId: 'stage-2' },
+  { contentId: 'stage-3' },
 ];
 
+// Typing Sound Effect
 const typing = new Howl({
-  src: ['/sounds/pop.mp3'],
-  sprite: {
-    pop: [0, 500]
-  }
+  src: ['/sounds/pop.mp3']
 });
 typing.volume(0.15);
 
-
-function animateMessage(message) {
+// TEXT ANIMATION - Start
+// Adapted from Tobias Ahlin's Text Animations - see resources document
+function animateTextInStage(stageElement) {
   typingTimeouts.forEach(timeoutId => clearTimeout(timeoutId));
   typingTimeouts = [];
-  const textEl = document.querySelector('#text');
-  const initialDelay = 1100;
-  const staggerAmount = 50;
-  textEl.textContent = message;
-  textEl.innerHTML = textEl.textContent.replace(/\S/g, "<span class='letter'>$&</span>");
+
+  const textElements = stageElement.querySelectorAll('.animated-text');
+
+  textElements.forEach(textEl => {
+    const text = textEl.textContent;
+    const lettersHTML = text.replace(/\S/g, "<span class='letter'>$&</span>");
+    textEl.innerHTML = lettersHTML;
+  });
+
+  const letters = stageElement.querySelectorAll('.letter');
 
   anime({
-    targets: '#text .letter',
+    targets: letters,
     opacity: [0, 1],
     translateY: [10, 0],
     easing: 'easeOutExpo',
     duration: 600,
-    delay: anime.stagger(staggerAmount, { start: initialDelay })
+    delay: anime.stagger(50)
   });
 
-  document.querySelectorAll('#text .letter').forEach((letter, index) => {
+  letters.forEach((letter, index) => {
     const timeoutId = setTimeout(() => {
-      typing.play('pop');
-    }, initialDelay + (index * staggerAmount));
+      typing.play();
+    }, index * 50);
     typingTimeouts.push(timeoutId);
   });
 }
+// TEXT ANIMATION - End
 
-document.addEventListener("turbo:frame-load", function () {
-  const nextButton = document.querySelector('#next');
-  anime({
-    targets: "#tutorial-content",
-    opacity: [0, 1],
-    translateY: [30, 0],
-    duration: 500,
-    easing: "easeOutExpo",
-  });
-  
-  animateMessage(tutorialMessages[tutorialstage]);
-  nextButton.addEventListener('click', () => {
-    tutorialstage++;
-    if (tutorialstage < tutorialMessages.length) {
-      animateMessage(tutorialMessages[tutorialstage]);
-      if (tutorialstage === tutorialMessages.length - 1) {
-        nextButton.textContent = "Finish";
+// Display Message Box Logic - START
+function showStage(stageId) {
+  const nextStage = document.getElementById(stageId);
+
+  function showNextStage() {
+    nextStage.classList.remove('hidden');
+    
+    animateTextInStage(nextStage);
+
+    anime({
+      targets: nextStage,
+      opacity: [0, 1],
+      duration: 400,
+      easing: 'easeOutExpo'
+    });
+
+    activeStageId = stageId;
+  }
+
+  if (activeStageId != null && activeStageId !== stageId) {
+    const prevStage = document.getElementById(activeStageId);
+    anime({
+      targets: prevStage,
+      opacity: [1, 0],
+      duration: 300,
+      easing: 'easeInExpo',
+      complete: function () {
+        prevStage.classList.add('hidden');
+        showNextStage();
       }
-    } else {
-      anime({
-        targets: "#tutorial-content",
-        opacity: [1, 0],
-        duration: 400,
-        easing: 'easeInExpo'
-      });
-      anime({
-        targets: "#pet",
-        opacity: [0, 1],
-        duration: 400,
-        easing: 'easeInExpo'
-      });
+    });
+  } else {
+    showNextStage();
+  }
+}
+// Display Message Box Logic - END
+
+// Message Box Progression Logic - START
+document.addEventListener("turbo:frame-load", function () {
+  const container = document.getElementById('tutorial-content-container');
+
+  showStage(tutorialStages[tutorialstage].contentId);
+
+  container.addEventListener('click', function (event) {
+    if (event.target.classList.contains('launch')) {
+      tutorialstage++;
+
+      if (tutorialstage < tutorialStages.length) {
+        showStage(tutorialStages[tutorialstage].contentId);
+      } else {
+        anime({
+          targets: "#tutorial-content-container",
+          opacity: [1, 0],
+          duration: 400,
+          easing: 'easeInExpo'
+        });
+
+        anime({
+          targets: "#pet",
+          opacity: [0, 1],
+          duration: 400,
+          easing: 'easeInExpo'
+        });
+      }
     }
   });
 });
+// Message Box Progression Logic - END
