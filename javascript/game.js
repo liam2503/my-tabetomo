@@ -1,5 +1,4 @@
 // ANIMATIONS - Start
-
 // Toolbar Entrance Animation
 window.addEventListener("DOMContentLoaded", function () {
   anime({
@@ -51,6 +50,16 @@ window.addEventListener("DOMContentLoaded", function () {
     easing: "easeOutExpo",
   });
 });
+
+document.addEventListener("turbo:frame-load", function () {
+    anime({
+      targets: "#overlay-content",
+      opacity: [0, 1],
+      translateY: [30, 0],
+      duration: 500,
+      easing: "easeOutExpo"
+    });
+});
 // ANIMATIONS - End
 
 // CURRENT DATE - Start
@@ -77,89 +86,228 @@ document.addEventListener("DOMContentLoaded", function () {
       Howler.mute(true);
       muteButtonSVG.innerHTML = muted;
       muteButtonSVG.className =
-        "group w-[4vh] h-[4vh] mx-3 flex items-center justify-center";
+        "w-[4vh] h-[4vh] mx-3 flex items-center justify-center";
     } else {
       Howler.mute(false);
       muteButtonSVG.innerHTML = notMuted;
       muteButtonSVG.className =
-        "group w-[4vh] h-[4vh] mx-3 flex items-center justify-center";
+        "w-[4vh] h-[4vh] mx-3 flex items-center justify-center";
     }
   });
 });
 // MUTE FUNCTIONALITY - End
 
 // OVERLAY LOGIC - Start
+// Toolbar Recoloring Logic
+let menustatus = -1;
 
-// Log Overlay
-let log_active = 0;
+let usericon = document.getElementById("user-icon");
+let usershell = document.getElementById("user-shell");
 
-document.addEventListener("DOMContentLoaded", function () {
-  const icon = document.getElementById("info-icon");
+let foodicon = document.getElementById("food-icon");
+let foodshell = document.getElementById("icon-shell-2");
 
-  icon.addEventListener("click", () => {
-    if (log_active == 0) {
-      Turbo.visit("log.html", { frame: "overlay" });
-      log_active = 1;
-    }
-  });
-});
+let hearticon = document.getElementById("heart-icon");
+let heartshell = document.getElementById("icon-shell-1");
 
-document.addEventListener("turbo:frame-load", function () {
-  const icon = document.getElementById("info-icon");
+let logicon = document.getElementById("info-icon");
+let logshell = document.getElementById("icon-shell-0");
 
-  icon.addEventListener("click", () => {
-    if (log_active == 0) {
-      Turbo.visit("log.html", { frame: "overlay" });
-      log_active = 1;
-    }
-  });
-
-  if (log_active == 1) {
-    const close = document.getElementById("close-button");
-    icon.addEventListener("click", () => {
-      Turbo.visit("game.html", { frame: "overlay" });
-      log_active = 0;
-    });
-    close.addEventListener("click", () => {
-      Turbo.visit("game.html", { frame: "overlay" });
-      log_active = 0;
-    });
-  }
-});
-
-// Food Overlay
-let food_active = 0;
+let settingicon = document.getElementById("setting-icon");
+let settingshell = document.getElementById("icon-shell-s");
 
 document.addEventListener("DOMContentLoaded", function () {
-  const icon = document.getElementById("food-icon");
+  usershell.addEventListener("click", function () {
+    if (menustatus !== 0) {
+      activateUser();
+      menustatus = 0;
+    } else {
+      resetAllIcons();
+      menustatus = -1;
+    }
+  });
 
-  icon.addEventListener("click", () => {
-    if (food_active == 0) {
+  foodshell.addEventListener("click", function () {
+    if (menustatus !== 1) {
+      activateFood();
       Turbo.visit("food.html", { frame: "overlay" });
-      food_active = 1;
+      menustatus = 1;
+    } else {
+      resetAllIcons();
+      menustatus = -1;
+    }
+  });
+
+  heartshell.addEventListener("click", function () {
+    if (menustatus !== 2) {
+      activateHeart();
+      menustatus = 2;
+    } else {
+      resetAllIcons();
+      menustatus = -1;
+    }
+  });
+
+  logshell.addEventListener("click", function () {
+    if (menustatus !== 3) {
+      activateInfo();
+      Turbo.visit("log.html", { frame: "overlay" });
+      menustatus = 3;
+    } else {
+      resetAllIcons();
+      menustatus = -1;
+    }
+  });
+
+  settingshell.addEventListener("click", function () {
+    if (menustatus !== 4) {
+      activateSetting();
+      menustatus = 4;
+    } else {
+      resetAllIcons();
+      menustatus = -1;
     }
   });
 });
 
-document.addEventListener("turbo:frame-load", function () {
-  const icon = document.getElementById("food-icon");
+function activateUser() {
+  usericon.setAttribute("class", "h-[4vh] text-[#FFFFFF]");
+  usershell.className =
+    "group bg-[#444444] w-[5vh] h-[5vh] rounded-full flex items-center justify-center select-none";
 
-  icon.addEventListener("click", () => {
-    if (food_active == 0) {
-      Turbo.visit("food.html", { frame: "overlay" });
-      food_active = 1;
-    }
-  });
+  foodicon.setAttribute("class", "h-[3vh] text-[#fbb03c] group-hover:text-[#FFFFFF] duration-150");
+  foodshell.className =
+    "group w-[5vh] h-[5vh] rounded-full flex items-center justify-center hover:bg-[#fbb03c] transition select-none";
 
-  if (food_active == 1) {
-    const close = document.getElementById("close-button");
-    icon.addEventListener("click", () => {
-      Turbo.visit("game.html", { frame: "overlay" });
-      food_active = 0;
-    });
-    close.addEventListener("click", () => {
-      Turbo.visit("game.html", { frame: "overlay" });
-      food_active = 0;
-    });
-  }
-});
+  hearticon.setAttribute("class", "h-[4.5vh] text-[#FFFFFF] group-hover:text-[#ed2079] duration-150");
+  heartshell.className =
+    "group w-[7vh] h-[7vh] rounded-full bg-[#ed2079] flex items-center justify-center hover:bg-[#EEEEEE] transition select-none";
+
+  logicon.setAttribute("class", "h-[4vh] text-[#2BAAE2] group-hover:text-[#FFFFFF] duration-150");
+  logshell.className =
+    "group w-[5vh] h-[5vh] rounded-full flex items-center justify-center hover:bg-[#2BAAE2] transition select-none";
+
+  settingicon.setAttribute("class", "h-[4vh] text-[#444444] group-hover:text-[#FFFFFF] duration-150");
+  settingshell.className =
+    "group w-[5vh] h-[5vh] rounded-full flex items-center justify-center hover:bg-[#444444] transition select-none";
+}
+
+function activateFood() {
+  foodicon.setAttribute("class", "h-[3vh] text-[#FFFFFF]");
+  foodshell.className =
+    "group bg-[#fbb03c] w-[5vh] h-[5vh] rounded-full flex items-center justify-center select-none";
+
+  usericon.setAttribute("class", "h-[4vh] text-[#000000] group-hover:text-[#FFFFFF] duration-150");
+  usershell.className =
+    "group w-[5vh] h-[5vh] rounded-full flex items-center justify-center hover:bg-[#444444] transition select-none";
+
+  hearticon.setAttribute("class", "h-[4.5vh] text-[#FFFFFF] group-hover:text-[#ed2079] duration-150");
+  heartshell.className =
+    "group w-[7vh] h-[7vh] rounded-full bg-[#ed2079] flex items-center justify-center hover:bg-[#EEEEEE] transition select-none";
+
+  logicon.setAttribute("class", "h-[4vh] text-[#2BAAE2] group-hover:text-[#FFFFFF] duration-150");
+  logshell.className =
+    "group w-[5vh] h-[5vh] rounded-full flex items-center justify-center hover:bg-[#2BAAE2] transition select-none";
+
+  settingicon.setAttribute("class", "h-[4vh] text-[#444444] group-hover:text-[#FFFFFF] duration-150");
+  settingshell.className =
+    "group w-[5vh] h-[5vh] rounded-full flex items-center justify-center hover:bg-[#444444] transition select-none";
+}
+
+function activateHeart() {
+  hearticon.setAttribute("class", "h-[4.5vh] text-[#ed2079]");
+  heartshell.className =
+    "group bg-[#EEEEEE] w-[7vh] h-[7vh] rounded-full flex items-center justify-center select-none";
+
+  usericon.setAttribute("class", "h-[4vh] text-[#000000] group-hover:text-[#FFFFFF] duration-150");
+  usershell.className =
+    "group w-[5vh] h-[5vh] rounded-full flex items-center justify-center hover:bg-[#444444] transition select-none";
+
+  foodicon.setAttribute("class", "h-[3vh] text-[#fbb03c] group-hover:text-[#FFFFFF] duration-150");
+  foodshell.className =
+    "group w-[5vh] h-[5vh] rounded-full flex items-center justify-center hover:bg-[#fbb03c] transition select-none";
+
+  logicon.setAttribute("class", "h-[4vh] text-[#2BAAE2] group-hover:text-[#FFFFFF] duration-150");
+  logshell.className =
+    "group w-[5vh] h-[5vh] rounded-full flex items-center justify-center hover:bg-[#2BAAE2] transition select-none";
+
+  settingicon.setAttribute("class", "h-[4vh] text-[#444444] group-hover:text-[#FFFFFF] duration-150");
+  settingshell.className =
+    "group w-[5vh] h-[5vh] rounded-full flex items-center justify-center hover:bg-[#444444] transition select-none";
+}
+
+function activateInfo() {
+  logicon.setAttribute("class", "h-[4vh] text-[#FFFFFF]");
+  logshell.className =
+    "group bg-[#2BAAE2] w-[5vh] h-[5vh] rounded-full flex items-center justify-center select-none";
+
+  usericon.setAttribute("class", "h-[4vh] text-[#000000] group-hover:text-[#FFFFFF] duration-150");
+  usershell.className =
+    "group w-[5vh] h-[5vh] rounded-full flex items-center justify-center hover:bg-[#444444] transition select-none";
+
+  foodicon.setAttribute("class", "h-[3vh] text-[#fbb03c] group-hover:text-[#FFFFFF] duration-150");
+  foodshell.className =
+    "group w-[5vh] h-[5vh] rounded-full flex items-center justify-center hover:bg-[#fbb03c] transition select-none";
+
+  hearticon.setAttribute("class", "h-[4.5vh] text-[#FFFFFF] group-hover:text-[#ed2079] duration-150");
+  heartshell.className =
+    "group w-[7vh] h-[7vh] rounded-full bg-[#ed2079] flex items-center justify-center hover:bg-[#EEEEEE] transition select-none";
+
+  settingicon.setAttribute("class", "h-[4vh] text-[#444444] group-hover:text-[#FFFFFF] duration-150");
+  settingshell.className =
+    "group w-[5vh] h-[5vh] rounded-full flex items-center justify-center hover:bg-[#444444] transition select-none";
+}
+
+function activateSetting() {
+  settingicon.setAttribute("class", "h-[4vh] text-[#FFFFFF]");
+  settingshell.className =
+    "group bg-[#444444] w-[5vh] h-[5vh] rounded-full flex items-center justify-center select-none";
+
+  usericon.setAttribute("class", "h-[4vh] text-[#000000] group-hover:text-[#FFFFFF] duration-150");
+  usershell.className =
+    "group w-[5vh] h-[5vh] rounded-full flex items-center justify-center hover:bg-[#444444] transition select-none";
+
+  foodicon.setAttribute("class", "h-[3vh] text-[#fbb03c] group-hover:text-[#FFFFFF] duration-150");
+  foodshell.className =
+    "group w-[5vh] h-[5vh] rounded-full flex items-center justify-center hover:bg-[#fbb03c] transition select-none";
+
+  hearticon.setAttribute("class", "h-[4.5vh] text-[#FFFFFF] group-hover:text-[#ed2079] duration-150");
+  heartshell.className =
+    "group w-[7vh] h-[7vh] rounded-full bg-[#ed2079] flex items-center justify-center hover:bg-[#EEEEEE] transition select-none";
+
+  logicon.setAttribute("class", "h-[4vh] text-[#2BAAE2] group-hover:text-[#FFFFFF] duration-150");
+  logshell.className =
+    "group w-[5vh] h-[5vh] rounded-full flex items-center justify-center hover:bg-[#2BAAE2] transition select-none";
+}
+
+async function resetAllIcons() {
+  await anime({
+      targets: "#overlay-content",
+      opacity: [1, 0],
+      translateY: [0, 30],
+      duration: 500,
+      easing: "easeOutExpo"
+    }).finished;
+
+  Turbo.visit("game.html", { frame: "overlay" });
+
+  usericon.setAttribute("class", "h-[4vh] text-[#000000] group-hover:text-[#FFFFFF] duration-150");
+  usershell.className =
+    "group w-[5vh] h-[5vh] rounded-full flex items-center justify-center hover:bg-[#444444] transition select-none";
+
+  foodicon.setAttribute("class", "h-[3vh] text-[#fbb03c] group-hover:text-[#FFFFFF] duration-150");
+  foodshell.className =
+    "group w-[5vh] h-[5vh] rounded-full flex items-center justify-center hover:bg-[#fbb03c] transition select-none";
+
+  hearticon.setAttribute("class", "h-[4.5vh] text-[#FFFFFF] group-hover:text-[#ed2079] duration-150");
+  heartshell.className =
+    "group w-[7vh] h-[7vh] rounded-full bg-[#ed2079] flex items-center justify-center hover:bg-[#EEEEEE] transition select-none";
+
+  logicon.setAttribute("class", "h-[4vh] text-[#2BAAE2] group-hover:text-[#FFFFFF] duration-150");
+  logshell.className =
+    "group w-[5vh] h-[5vh] rounded-full flex items-center justify-center hover:bg-[#2BAAE2] transition select-none";
+
+  settingicon.setAttribute("class", "h-[4vh] text-[#444444] group-hover:text-[#FFFFFF] duration-150");
+  settingshell.className =
+    "group w-[5vh] h-[5vh] rounded-full flex items-center justify-center hover:bg-[#444444] transition select-none";
+}

@@ -69,7 +69,7 @@ body {
 }
 
 .launch {
-  width: 100%;
+  width: auto;
   background-color: #3b82f6;
   color: #ffffff;
   font-weight: bold;
@@ -84,19 +84,6 @@ body {
 }
 
 /* overlay styling */
-
-.info-overlay {
-  position: absolute;
-  bottom: 45vh;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background-color: rgba(0, 0, 0, 0);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 1000;
-}
 
 .info-box {
   background: white;
@@ -125,7 +112,7 @@ body {
 }
 
 /* meal overlay styling */
-.meal-overlay {
+.overlay {
   position: absolute;
   bottom: 45vh;
   left: 0;
@@ -137,6 +124,7 @@ body {
   justify-content: center;
   z-index: 1000;
 }
+
 
 .meal-box {
   background: white;

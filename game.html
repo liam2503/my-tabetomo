@@ -37,7 +37,7 @@
   </head>
 
   <body
-    class="min-h-screen relative items-center justify-center flex bg-cover bg-center"
+    class="min-h-screen relative items-center justify-center flex bg-cover bg-center select-none"
     style="background-image: url('Graphics/temp-bg.jpeg')"
   >
 
@@ -45,7 +45,10 @@
     <div
       class="w-3/4 h-25 bg-white flex items-center justify-between px-8 shadow-md fixed top-5 rounded-xl"
     >
-      Version v0.2
+      Version v0.3
+      <a href="tutorial.html" data-turbo-frame="tutorial">
+        <button class="launch px-6 py-1">Tutorial</button>
+      </a>
       <a href="index.html">
         <button class="launch px-6 py-1">Exit</button>
       </a>
@@ -53,7 +56,7 @@
     <!-- Main Page Header END -->
 
     <div class="absolute bottom-[0]">
-      <img src="Graphics/cat-gif2.gif" alt="Animated Item" class="w-128 h-128 object-contain select-none">
+      <img id="pet" src="Graphics/cat-gif2.gif" alt="Animated Item" class="w-128 h-128 object-contain select-none opacity-0">
     </div>
 
     <!-- Bottom Icons Toolbar START -->
@@ -106,7 +109,7 @@
          
           id="icon-shell-0"
          
-          class="group w-[5vh] h-[5vh] rounded-full flex items-center justify-center hover:bg-[#2BAAE2] transition"
+          class="group w-[5vh] h-[5vh] rounded-full flex items-center justify-center hover:bg-[#2BAAE2] transition select-none"
         
         >
           <svg
@@ -137,7 +140,7 @@
          
           id="icon-shell-1"
          
-          class="group w-[7vh] h-[7vh] rounded-full bg-[#ed2079] flex items-center justify-center hover:bg-[#EEEEEE] transition"
+          class="group w-[7vh] h-[7vh] rounded-full bg-[#ed2079] flex items-center justify-center hover:bg-[#EEEEEE] transition select-none"
         
         >
           <svg
@@ -162,7 +165,7 @@
          
           id="icon-shell-2"
          
-          class="group w-[5vh] h-[5vh] rounded-full flex items-center justify-center hover:bg-[#fbb03c] transition"
+          class="group w-[5vh] h-[5vh] rounded-full flex items-center justify-center hover:bg-[#fbb03c] transition select-none"
         
         >
           <svg
@@ -190,7 +193,7 @@
         <!-- Mute Icon -->
         <div
           id="volume-icon"
-          class="w-[4vh] h-[4vh] mx-3 flex items-center justify-center"
+          class="w-[4vh] h-[4vh] mx-3 flex items-center justify-center select-none"
         >
           <svg xmlns="http://www.w3.org/2000/svg" 
           width="48" 
@@ -211,11 +214,7 @@
         <!-- User Icon -->
         <div
           id="user-shell"
-          class="group w-[5vh] h-[5vh] rounded-full flex items-center justify-center hover:bg-[#444444] transition"
-        >
-        <div
-          id="user-shell"
-          class="group w-[5vh] h-[5vh] rounded-full flex items-center justify-center hover:bg-[#444444] transition"
+          class="group w-[5vh] h-[5vh] rounded-full flex items-center justify-center hover:bg-[#444444] transition select-none"
         >
           <svg
             id="user-icon"
@@ -239,9 +238,11 @@
 
     <!-- Overlay Space -->
     <turbo-frame id="overlay"></turbo-frame>
+    <turbo-frame id="tutorial"></turbo-frame>
 
     <!-- Local JavaScript -->
     <script  src="javascript/game.js"></script>
+    <script  src="javascript/tutorial.js"></script>
     <script  src="javascript/music.js"></script>
   </body>
 </html>
