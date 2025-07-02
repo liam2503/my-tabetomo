@@ -11,7 +11,7 @@ window.addEventListener("DOMContentLoaded", function () {
   });
 
   anime({
-    targets: "#logo, #user-icon, #date-display",
+    targets: "#logo, #user-icon, #date-display, #volume-icon",
     opacity: [0, 1],
     delay: 1500,
     duration: 800,
@@ -21,6 +21,7 @@ window.addEventListener("DOMContentLoaded", function () {
   anime({
     targets: "#info-icon",
     opacity: [0, 1],
+    scale: [0, 1],
     delay: 2500,
     duration: 150,
     easing: "easeOutExpo",
@@ -29,6 +30,7 @@ window.addEventListener("DOMContentLoaded", function () {
   anime({
     targets: "#heart-icon , #icon-shell-1",
     opacity: [0, 1],
+    scale: [0, 1],
     delay: 2600,
     duration: 150,
     easing: "easeOutExpo",
@@ -37,15 +39,8 @@ window.addEventListener("DOMContentLoaded", function () {
   anime({
     targets: "#food-icon",
     opacity: [0, 1],
+    scale: [0, 1],
     delay: 2700,
-    duration: 150,
-    easing: "easeOutExpo",
-  });
-
-  anime({
-    targets: "#volume-icon",
-    opacity: [0, 1],
-    delay: 2900,
     duration: 150,
     easing: "easeOutExpo",
   });
@@ -55,6 +50,7 @@ document.addEventListener("turbo:frame-load", function () {
   anime({
     targets: "#overlay-content",
     opacity: [0, 1],
+    scale: [0, 1],
     translateY: [30, 0],
     duration: 500,
     easing: "easeOutExpo",
@@ -106,12 +102,12 @@ document.addEventListener("DOMContentLoaded", function () {
 const popup = new Howl({
   src: ["/sounds/popup.mp3"],
 });
-popup.volume(0.6);
+popup.volume(0.5);
 
 const popdown = new Howl({
   src: ["/sounds/popdown.mp3"],
 });
-popdown.volume(0.6);
+popdown.volume(0.5);
 
 let menustatus = -1;
 
@@ -134,10 +130,22 @@ document.addEventListener("DOMContentLoaded", function () {
   usershell.addEventListener("click", function () {
     if (menustatus !== 0) {
       activateUser();
+      anime({
+        targets: "#user-shell",
+        scale: [1, 1.3],
+        duration: 100,
+        easing: "easeInExpo",
+      });
       popup.play();
       menustatus = 0;
     } else {
       resetAllIcons();
+      anime({
+        targets: "#user-shell",
+        scale: [1.3, 1],
+        duration: 100,
+        easing: "easeOutExpo",
+      });
       menustatus = -1;
     }
   });
@@ -145,11 +153,23 @@ document.addEventListener("DOMContentLoaded", function () {
   foodshell.addEventListener("click", function () {
     if (menustatus !== 1) {
       activateFood();
+      anime({
+        targets: "#icon-shell-2",
+        scale: [1, 1.3],
+        duration: 100,
+        easing: "easeInExpo",
+      });
       popup.play();
       Turbo.visit("food.html", { frame: "overlay" });
       menustatus = 1;
     } else {
       resetAllIcons();
+      anime({
+        targets: "#icon-shell-2",
+        scale: [1.3, 1],
+        duration: 100,
+        easing: "easeOutExpo",
+      });
       menustatus = -1;
     }
   });
@@ -157,11 +177,23 @@ document.addEventListener("DOMContentLoaded", function () {
   heartshell.addEventListener("click", function () {
     if (menustatus !== 2) {
       activateHeart();
+      anime({
+        targets: "#icon-shell-1",
+        scale: [1, 1.3],
+        duration: 100,
+        easing: "easeInExpo",
+      });
       popup.play();
       Turbo.visit("heart.html", { frame: "overlay" });
       menustatus = 2;
     } else {
       resetAllIcons();
+      anime({
+        targets: "#icon-shell-1",
+        scale: [1.3, 1],
+        duration: 100,
+        easing: "easeOutExpo",
+      });
       menustatus = -1;
     }
   });
@@ -169,11 +201,23 @@ document.addEventListener("DOMContentLoaded", function () {
   logshell.addEventListener("click", function () {
     if (menustatus !== 3) {
       activateInfo();
+      anime({
+        targets: "#icon-shell-0",
+        scale: [1, 1.3],
+        duration: 100,
+        easing: "easeInExpo",
+      });
       popup.play();
       Turbo.visit("log.html", { frame: "overlay" });
       menustatus = 3;
     } else {
       resetAllIcons();
+      anime({
+        targets: "#icon-shell-0",
+        scale: [1.3, 1],
+        duration: 100,
+        easing: "easeOutExpo",
+      });
       menustatus = -1;
     }
   });
@@ -181,10 +225,22 @@ document.addEventListener("DOMContentLoaded", function () {
   settingshell.addEventListener("click", function () {
     if (menustatus !== 4) {
       activateSetting();
+      anime({
+        targets: "#icon-shell-s",
+        scale: [1, 1.3],
+        duration: 100,
+        easing: "easeInExpo",
+      });
       popup.play();
       menustatus = 4;
     } else {
       resetAllIcons();
+      anime({
+        targets: "#icon-shell-s",
+        scale: [1.3, 1],
+        duration: 100,
+        easing: "easeOutExpo",
+      });
       menustatus = -1;
     }
   });

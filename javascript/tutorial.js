@@ -69,6 +69,7 @@ function showStage(stageId) {
     anime({
       targets: nextStage,
       opacity: [0, 1],
+      scale: [0.5, 1],
       duration: 400,
       easing: "easeOutExpo",
     });
@@ -81,6 +82,7 @@ function showStage(stageId) {
     anime({
       targets: prevStage,
       opacity: [1, 0],
+      scale: [1, 0.5],
       duration: 300,
       easing: "easeInExpo",
       complete: function () {
@@ -131,7 +133,7 @@ document.addEventListener("turbo:frame-load", function () {
         });
 
         anime({
-          targets: "#logo, #user-icon, #date-display",
+          targets: "#logo, #user-icon, #date-display, #volume-icon",
           opacity: [0, 1],
           delay: 1500,
           duration: 800,
@@ -141,6 +143,7 @@ document.addEventListener("turbo:frame-load", function () {
         anime({
           targets: "#info-icon",
           opacity: [0, 1],
+          scale: [0, 1],
           delay: 2500,
           duration: 150,
           easing: "easeOutExpo",
@@ -149,6 +152,7 @@ document.addEventListener("turbo:frame-load", function () {
         anime({
           targets: "#heart-icon , #icon-shell-1",
           opacity: [0, 1],
+          scale: [0, 1],
           delay: 2600,
           duration: 150,
           easing: "easeOutExpo",
@@ -157,19 +161,13 @@ document.addEventListener("turbo:frame-load", function () {
         anime({
           targets: "#food-icon",
           opacity: [0, 1],
+          scale: [0, 1],
           delay: 2700,
           duration: 150,
           easing: "easeOutExpo",
         });
 
-        anime({
-          targets: "#volume-icon",
-          opacity: [0, 1],
-          delay: 2900,
-          duration: 150,
-          easing: "easeOutExpo",
-        });
-
+        // NOT WORKING - update to pixi sprite
         anime({
           targets: "#pet",
           opacity: [0, 1],
