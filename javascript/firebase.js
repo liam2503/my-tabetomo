@@ -52,16 +52,23 @@ function signupsubmit(event) {
   }
 
   auth.createUserWithEmailAndPassword(su_email, su_pass)
-    .then((userCredential) => {
+    .then(function(userCredential) {
       const user = userCredential.user;
       su_errorMsg.textContent = "";
 
-      window.location.href = "/game.html";
+      db.collection("users").doc(user.uid).set({
+        tutorialCompleted: false
+      }).then(function() {
+        window.location.href = "/game.html";
+      }).catch(function(error) {
+        su_errorMsg.textContent = error.message;
+      });
     })
-    .catch((error) => {
+    .catch(function(error) {
       su_errorMsg.textContent = error.message;
     });
 }
+
 
 
 // Firebase Log In Processing
@@ -85,3 +92,12 @@ function loginsubmit(event) {
         console.log(errorMessage);
       });
 }
+
+// Globally Available Firebase
+window.firebaseAuth = auth;
+window.firebaseDB = db;
+window.user = null;
+
+auth.onAuthStateChanged(function(u) {
+  window.user = u;
+});

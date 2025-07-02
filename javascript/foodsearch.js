@@ -167,18 +167,49 @@ document.addEventListener('turbo:frame-load', function () {
 
     var submitMealButton = document.getElementById('submitMealButton');
 
-    submitMealButton.addEventListener('click', function () {
-    nutrientTotals = updateTotalNutrients();
-    
-    resetAllIcons();
-        anime({
-        targets: "#icon-shell-2",
-        scale: [1.3, 1],
-        duration: 100,
-        easing: "easeOutExpo",
-        });
-        menustatus = -1;
-    Turbo.visit("foodreport.html", { frame: "overlay" });
+    const submit = new Howl({
+        src: ['sounds/ding.mp3'],
+        volume: 0.5,
     });
-    
+
+submitMealButton.addEventListener('click', function () {
+    const nutrientTotals = updateTotalNutrients();
+
+    resetAllIcons();
+    anime({
+      targets: "#icon-shell-2",
+      scale: [1.3, 1],
+      duration: 100,
+      easing: "easeOutExpo",
+    });
+    menustatus = -1;
+
+    if (Object.keys(nutrientTotals).length !== 0) {
+      submit.play();
+
+      var auth = window.firebaseAuth;
+      var db = window.firebaseDB;
+      var user = auth.currentUser;
+
+      var mealItemNames = [];
+      for (var i = 0; i < mealItemsData.length; i++) {
+        mealItemNames.push(mealItemsData[i].description);
+      }
+
+      db.collection("users")
+        .doc(user.uid)
+        .collection("meals")
+        .add({
+          nutrients: nutrientTotals,
+          items: mealItemNames,
+          date: new Date().toISOString().split('T')[0]
+        })
+        .then(function (docRef) {
+          console.log("Meal saved with ID:", docRef.id);
+        })
+        .catch(function (error) {
+          console.error("Error saving meal:", error);
+        });
+    }
+  });
 });

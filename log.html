@@ -4,15 +4,10 @@
     class="w-full absolute bottom-[10vh] left-0 xsh-full bg-transparent flex items-center justify-center z-0 opacity-0 translate-y-4"
   >
     <div
-      class="bg-white p-8 rounded-2xl h-80 w-3/5 max-w-xl relative text-center shadow-lg"
+      class="bg-white font-sans m-5 p-8 rounded-2xl min-h-100 w-3/5 max-w-xl relative text-center shadow-lg flex flex-col border-4 border-[#fbb03c]"
     >
-      <h2>Food log</h2>
-      <br />
-      <p>McDonald's: 10,000KCal</p>
-      <p>Yokohama Ramen: 8,000KCal</p>
-      <p>Bamiyan: 11,000KCal</p>
-      <p>Frozen meal (naporitan): 5,000KCal</p>
-      <p>Onigiri: 1,000KCal</p>
+      <p id="text-error" class="text-red-500 text-sm font-semibold">No foods added to the meal. No nutrient data available.</p>
+      <div id="progressBars" class="mt-6"></div>
     </div>
   </div>
 </turbo-frame>

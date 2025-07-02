@@ -1,3 +1,12 @@
+auth.onAuthStateChanged(function (user) {
+  if (!user) {
+      window.location.href = '/index.html';
+  }
+  else {
+    console.log(user.uid);
+  }
+});
+
 // ANIMATIONS - Start
 // Toolbar Entrance Animation
 window.addEventListener("DOMContentLoaded", function () {
@@ -5,15 +14,15 @@ window.addEventListener("DOMContentLoaded", function () {
     targets: "#icon-toolbar",
     translateY: [50, 0],
     opacity: [0, 1],
-    delay: 1000,
-    duration: 800,
+    delay: 200,
+    duration: 500,
     easing: "easeOutExpo",
   });
 
   anime({
-    targets: "#logo, #user-icon, #date-display, #volume-icon",
+    targets: "#user-icon, #date-display, #volume-icon, #setting-icon",
     opacity: [0, 1],
-    delay: 1500,
+    delay: 500,
     duration: 800,
     easing: "easeOutExpo",
   });
@@ -22,16 +31,16 @@ window.addEventListener("DOMContentLoaded", function () {
     targets: "#info-icon",
     opacity: [0, 1],
     scale: [0, 1],
-    delay: 2500,
+    delay: 700,
     duration: 150,
     easing: "easeOutExpo",
   });
 
   anime({
-    targets: "#heart-icon , #icon-shell-1",
+    targets: "#heart-icon, #icon-shell-1",
     opacity: [0, 1],
     scale: [0, 1],
-    delay: 2600,
+    delay: 800,
     duration: 150,
     easing: "easeOutExpo",
   });
@@ -40,7 +49,7 @@ window.addEventListener("DOMContentLoaded", function () {
     targets: "#food-icon",
     opacity: [0, 1],
     scale: [0, 1],
-    delay: 2700,
+    delay: 900,
     duration: 150,
     easing: "easeOutExpo",
   });

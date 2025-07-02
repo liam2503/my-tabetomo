@@ -1,5 +1,17 @@
-//Turbo.visit("tutorial.html", { frame: "tutorial" });
-//REMOVE LATER
+auth.onAuthStateChanged(function(user) {
+  if (user) {
+    db.collection("users").doc(user.uid).get().then(function(doc) {
+      if (doc.data().tutorialCompleted !== true) {
+        Turbo.visit("tutorial.html", { frame: "tutorial" });
+      }
+      // else do nothing, user has completed tutorial
+    });
+  } else {
+    Turbo.visit("tutorial.html", { frame: "tutorial" });
+  }
+});
+
+
 const toolbar = document.getElementById("icon-toolbar");
 toolbar.classList.remove("hidden");
 
@@ -125,6 +137,10 @@ document.addEventListener("turbo:frame-load", function () {
         const tutorialbtn = document.getElementById("tutorial-btn");
         tutorialbtn.classList.add("hidden");
 
+        db.collection("users").doc(user.uid).set({
+          tutorialCompleted: true
+        });
+
         anime({
           targets: "#icon-toolbar",
           translateY: [50, 0],
@@ -135,7 +151,7 @@ document.addEventListener("turbo:frame-load", function () {
         });
 
         anime({
-          targets: "#logo, #user-icon, #date-display, #volume-icon",
+          targets: "#logo, #user-icon, #date-display, #volume-icon, #setting-icon",
           opacity: [0, 1],
           delay: 1500,
           duration: 800,
