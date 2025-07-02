@@ -1,5 +1,7 @@
-Turbo.visit("tutorial.html", { frame: "tutorial" });
+//Turbo.visit("tutorial.html", { frame: "tutorial" });
 //REMOVE LATER
+const toolbar = document.getElementById("icon-toolbar");
+toolbar.classList.remove("hidden");
 
 let tutorialstage = 0;
 let activeStageId = null;
