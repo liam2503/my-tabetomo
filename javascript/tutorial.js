@@ -1,19 +1,19 @@
+const toolbar = document.getElementById("icon-toolbar");
+toolbar.classList.add("hidden");
+
 auth.onAuthStateChanged(function(user) {
   if (user) {
     db.collection("users").doc(user.uid).get().then(function(doc) {
       if (doc.data().tutorialCompleted !== true) {
         Turbo.visit("tutorial.html", { frame: "tutorial" });
+      } else {
+        toolbar.classList.remove("hidden");
       }
-      // else do nothing, user has completed tutorial
     });
   } else {
-    Turbo.visit("tutorial.html", { frame: "tutorial" });
+    toolbar.classList.remove("hidden");
   }
 });
-
-
-const toolbar = document.getElementById("icon-toolbar");
-toolbar.classList.remove("hidden");
 
 let tutorialstage = 0;
 let activeStageId = null;
@@ -133,9 +133,6 @@ document.addEventListener("turbo:frame-load", function () {
 
         const toolbar = document.getElementById("icon-toolbar");
         toolbar.classList.remove("hidden");
-
-        const tutorialbtn = document.getElementById("tutorial-btn");
-        tutorialbtn.classList.add("hidden");
 
         db.collection("users").doc(user.uid).set({
           tutorialCompleted: true

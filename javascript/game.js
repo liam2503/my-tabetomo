@@ -7,6 +7,25 @@ auth.onAuthStateChanged(function (user) {
   }
 });
 
+let logoutBtn = document.getElementById('logout');
+
+logoutBtn.addEventListener('click', function() {
+  auth.signOut().then(function() {
+    window.location.href = '/index.html';
+  })
+});
+
+let tutorialBtn = document.getElementById('tutorial-btn');
+
+tutorialBtn.addEventListener('click', function() {
+  db.collection("users").doc(user.uid).set({
+    tutorialCompleted: false
+  }).then(function() {
+    window.location.href = '/game.html';
+  });
+});
+
+
 // ANIMATIONS - Start
 // Toolbar Entrance Animation
 window.addEventListener("DOMContentLoaded", function () {
