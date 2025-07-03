@@ -1,7 +1,5 @@
-
 document.addEventListener('turbo:frame-load', function () {
 auth.onAuthStateChanged(function(user) {
-    if (user) {
     var mealsRef = db.collection("users").doc(user.uid).collection("meals");
     mealsRef.orderBy("date", "desc").limit(1).get().then(function(querySnapshot) {
         if (querySnapshot.empty) {
@@ -12,9 +10,6 @@ auth.onAuthStateChanged(function(user) {
         window.handleNutrientTotals(latestMealData.nutrients);
         }
     });
-    } else {
-    window.handleNutrientTotals({});
-    }
 });
 
 window.handleNutrientTotals = function(totals) {

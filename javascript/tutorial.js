@@ -5,7 +5,7 @@ auth.onAuthStateChanged(function(user) {
   if (user) {
     db.collection("users").doc(user.uid).get().then(function(doc) {
       if (doc.data().tutorialCompleted !== true) {
-        Turbo.visit("tutorial.html", { frame: "tutorial" });
+        Turbo.visit("overlays/tutorial.html", { frame: "tutorial" });
       } else {
         toolbar.classList.remove("hidden");
       }

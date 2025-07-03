@@ -188,7 +188,7 @@ document.addEventListener("DOMContentLoaded", function () {
         easing: "easeInExpo",
       });
       popup.play();
-      Turbo.visit("food.html", { frame: "overlay" });
+      Turbo.visit("overlays/food.html", { frame: "overlay" });
       menustatus = 1;
     } else {
       resetAllIcons();
@@ -212,7 +212,7 @@ document.addEventListener("DOMContentLoaded", function () {
         easing: "easeInExpo",
       });
       popup.play();
-      Turbo.visit("heart.html", { frame: "overlay" });
+      Turbo.visit("overlays/heart.html", { frame: "overlay" });
       menustatus = 2;
     } else {
       resetAllIcons();
@@ -236,7 +236,7 @@ document.addEventListener("DOMContentLoaded", function () {
         easing: "easeInExpo",
       });
       popup.play();
-      Turbo.visit("log.html", { frame: "overlay" });
+      Turbo.visit("overlays/log.html", { frame: "overlay" });
       menustatus = 3;
     } else {
       resetAllIcons();
