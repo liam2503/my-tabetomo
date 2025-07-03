@@ -24,6 +24,10 @@ const tutorialStages = [
   { contentId: "stage-1" },
   { contentId: "stage-2" },
   { contentId: "stage-3" },
+  { contentId: "stage-4" },
+  { contentId: "stage-5" },
+  { contentId: "stage-6" },
+  { contentId: "stage-7" },
 ];
 
 // Typing Sound Effect
@@ -122,7 +126,7 @@ document.addEventListener("turbo:frame-load", function () {
       button.play();
       tutorialstage++;
 
-      if (tutorialstage < tutorialStages.length) {
+      if (tutorialstage < 7) {
         showStage(tutorialStages[tutorialstage].contentId);
       } else {
         anime({
@@ -137,7 +141,7 @@ document.addEventListener("turbo:frame-load", function () {
 
         db.collection("users").doc(user.uid).set({
           tutorialCompleted: true
-        });
+        }, { merge: true });
 
         anime({
           targets: "#icon-toolbar",

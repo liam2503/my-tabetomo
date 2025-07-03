@@ -96,3 +96,13 @@ body {
   align-items: center;
   justify-content: center;
 }
+
+.selected-button {
+  background-color: #fbb03c;
+  color: white; 
+  border: 2px solid #2BAAE2; 
+  box-shadow: 0 0 8px rgba(43, 170, 226, 0.7); 
+  font-weight: bold; 
+}
+
+

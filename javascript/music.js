@@ -31,7 +31,7 @@ auth.onAuthStateChanged(function (user) {
 });
 
 window.addEventListener("turbo:frame-load", function () {
-  const launchButtons = document.querySelectorAll("button.launch");
+  const launchButtons = document.querySelectorAll("go-to-game");
 
   launchButtons.forEach((button) => {
     button.addEventListener("click", function () {

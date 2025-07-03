@@ -10,19 +10,19 @@
   document.getElementById("pixi-container").appendChild(app.canvas);
 
   const frames = [];
-  for (let i = 1; i <= 5; i++) {
+  for (let i = 0; i <= 7; i++) {
     let val = i.toString();
-    frames.push(`graphics/cat/cat-n${val}.png`);
+    frames.push(`graphics/cat/sprite_${val}.png`);
   }
 
-    const interactTextureLoc = "graphics/cat/cat-h1.png"; 
+    const interactTextureLoc = "graphics/cat/sprite_heart.png"; 
     const allTextures = await PIXI.Assets.load([...frames, interactTextureLoc]);
 
     const animationFrames = frames.map((frame) => allTextures[frame]);
     const interactTexture = allTextures[interactTextureLoc];
 
     const pet = new PIXI.AnimatedSprite(animationFrames);
-    pet.animationSpeed = 0.02;
+    pet.animationSpeed = 0.07;
     pet.loop = true;
     pet.play();
 
@@ -35,9 +35,9 @@
 
     const scale = Math.min(scaleX, scaleY);
 
-    pet.scale.set(scale*0.2);
+    pet.scale.set(scale*0.4);
     pet.x = app.screen.width / 2;
-    pet.y = (app.screen.height / 2)+160;
+    pet.y = (app.screen.height / 2)+70;
     pet.anchor.set(0.5);
     }
 

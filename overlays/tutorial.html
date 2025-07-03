@@ -1,43 +1,73 @@
 <turbo-frame id="tutorial">
+  <link rel="stylesheet" href="index.css" />
   <div id="tutorial-content-container" class="tutorial-message z-20 flex-col">
-    <div
-      id="stage-1"
-      class="w-auto h-auto bg-white flex flex-col items-center justify-center px-[15%] py-[5%] shadow-md rounded-3xl"
-    >
-      <p class="text-2xl text-center animated-text">Welcome to MyTabetomo!</p>
-      <p class="mt-2 text-center animated-text">
-        First, let's select a pet for you to take care of!
-      </p>
-      <button id="next-stage-1" class="relative launch bg-[#3b82f6] text-white font-bold text-sm sm:text-lg rounded-xl px-4 py-1 hover:brightness-110 transition duration-150 px-6 py-1 mt-5">
-        Next
-      </button>
+
+    <div id="stage-1" class="w-auto h-auto bg-white flex flex-col items-center justify-center px-[15%] py-[5%] shadow-md rounded-3xl">
+      <p class="text-lg font-semibold mb-2 animated-text">What's your gender?</p>
+      <div id="gender">
+        <button type="button" data-value="1" class="px-6 py-2 mr-2 bg-gray-200 rounded-md transition-colors">Male</button>
+        <button type="button" data-value="2" class="px-6 py-2 bg-gray-200 rounded-md transition-colors">Female</button>
+        <button type="button" data-value="3" class="px-6 py-2 bg-gray-200 rounded-md transition-colors">Other</button>
+      </div>
+      <button id="next-stage-1" class="launch bg-blue-500 text-white font-bold rounded-xl px-6 py-2 mt-5 hover:brightness-110 transition">Next</button>
     </div>
 
-    <div
-      id="stage-2"
-      class="hidden w-auto h-auto bg-white flex flex-col items-center justify-center px-[15%] py-[5%] shadow-md rounded-3xl"
-    >
-      <p class="text-2xl animated-text">Actually, I didn't make that many pets yet...</p>
-      <img
-        src="graphics/cat-gif.gif"
-        alt="A cat"
-        class="w-32 h-32 my-4 rounded-full"
-      />
-      <p class="animated-text">Please enjoy my cat.</p>
-      <button id="next-stage-2" class="relative launch bg-[#3b82f6] text-white font-bold text-sm sm:text-lg rounded-xl px-4 py-1 hover:brightness-110 transition duration-150 px-6 py-1 mt-5">
-        Next
-      </button>
+    <div id="stage-2" class="hidden w-auto h-auto bg-white flex flex-col items-center justify-center px-[15%] py-[5%] shadow-md rounded-3xl">
+      <label for="age" class="block text-lg mb-1 font-semibold animated-text">Enter your age:</label>
+      <input type="number" id="age" class="border p-2 rounded-md w-full max-w-sm focus:ring-blue-500 focus:border-blue-500">
+      <button id="next-stage-2" class="launch bg-blue-500 text-white font-bold rounded-xl px-6 py-2 mt-5 hover:brightness-110 transition">Next</button>
     </div>
 
-    <div
-      id="stage-3"
-      class="hidden w-auto h-auto bg-white flex flex-col items-center justify-center px-[15%] py-[5%] shadow-md rounded-3xl"
-    >
-      <h2 class="text-3xl font-bold animated-text">You're all set!</h2>
-      <p class="mt-2 animated-text">Have fun with your Tabetomo!</p>
-      <button id="next-stage-3" class="relative launch bg-[#3b82f6] text-white font-bold text-sm sm:text-lg rounded-xl px-4 py-1 hover:brightness-110 transition duration-150 px-6 py-1 mt-5">
-        Finish
-      </button>
+    <div id="stage-3" class="hidden w-auto h-auto bg-white flex flex-col items-center justify-center px-[10%] py-[5%] shadow-md rounded-3xl">
+      <p class="block text-lg mb-2 font-semibold animated-text">Select Height Unit:</p>
+      <div class="flex justify-center space-x-4 mb-4" id="height-unit-selection">
+        <button type="button" data-unit="cm" class="px-6 py-2 bg-blue-500 text-white rounded-md hover:bg-blue-600 transition-colors selected-unit-button">CM</button>
+        <button type="button" data-unit="ft" class="px-6 py-2 bg-gray-200 text-gray-800 rounded-md hover:bg-gray-300 transition-colors">FT</button>
+      </div>
+      <div id="cm-input-container">
+        <label for="height" class="animated-text block text-lg mb-1 font-semibold">Enter your height (cm):</label>
+        <input type="number" id="height" class="border p-2 rounded-md w-full max-w-sm focus:ring-blue-500 focus:border-blue-500">
+      </div>
+      <div id="ft-input-container" class="hidden">
+        <label for="ft" class="block text-lg mb-1 font-semibold">Enter your height (feet):</label>
+        <input type="number" id="ft" class="border p-2 rounded-md w-full max-w-sm focus:ring-blue-500 focus:border-blue-500">
+      </div>
+      <button id="next-stage-3" class="launch bg-blue-500 text-white font-bold rounded-xl px-6 py-2 mt-5 hover:brightness-110 transition">Next</button>
     </div>
+
+    <div id="stage-4" class="hidden w-auto h-auto bg-white flex flex-col items-center justify-center px-[15%] py-[5%] shadow-md rounded-3xl">
+      <label for="weight" class="block text-lg mb-1 font-semibold animated-text">Enter your weight (kg):</label>
+      <input type="number" id="weight" class="border p-2 rounded-md w-full max-w-sm focus:ring-blue-500 focus:border-blue-500">
+      <button id="next-stage-4" class="launch bg-blue-500 text-white font-bold rounded-xl px-6 py-2 mt-5 hover:brightness-110 transition">Next</button>
+    </div>
+
+    <div id="stage-5" class="hidden w-auto h-auto bg-white flex flex-col items-center justify-center px-[15%] py-[5%] shadow-md rounded-3xl text-center">
+      <p class="text-lg font-semibold mb-2 animated-text">How often do you exercise?</p>
+      <div id="exercise-level">
+        <button type="button" data-value="1" class="px-6 py-2 mr-2 bg-gray-200 rounded-md transition-colors">A little</button>
+        <button type="button" data-value="2" class="px-6 py-2 mr-2 bg-gray-200 rounded-md transition-colors">Normally</button>
+        <button type="button" data-value="3" class="px-6 py-2 bg-gray-200 rounded-md transition-colors">A lot</button>
+      </div>
+      <button id="next-stage-5" class="launch bg-blue-500 text-white font-bold rounded-xl px-6 py-2 mt-5 hover:brightness-110 transition">Next</button>
+    </div>
+
+    <div id="stage-7" class="hidden w-auto h-auto bg-white flex flex-col items-center justify-center px-[15%] py-[5%] shadow-md rounded-3xl text-center">
+      <div id="results">
+        <h2 class="text-2xl font-bold mb-4 animated-text">Your Daily Calorie Goals</h2>
+        <p class="text-lg animated-text">Target Intake: <span id="targetCaloriesDisplay" class="font-semibold">-- kcal</span></p>
+      </div>
+      <button id="go-to-game" class="launch bg-green-500 text-white font-bold rounded-xl px-8 py-3 mt-6 hover:bg-green-600 shadow-lg text-xl transition">Go to Game with Calories</button>
+    </div>
+
+    <div id="stage-6" class="hidden w-auto h-auto bg-white flex flex-col items-center justify-center px-[15%] py-[5%] shadow-md rounded-3xl text-center">
+      <p class="text-lg font-semibold mb-2 animated-text">What's your goal?</p>
+      <div id="selection">
+        <button type="button" data-value="1" class="px-6 py-2 mr-2 bg-gray-200 rounded-md transition-colors">Lose weight</button>
+        <button type="button" data-value="2" class="px-6 py-2 mr-2 bg-gray-200 rounded-md transition-colors">Maintain weight</button>
+        <button type="button" data-value="3" class="px-6 py-2 bg-gray-200 rounded-md transition-colors">Gain weight</button>
+      </div>
+      <button id="next-stage-5" class="launch bg-blue-500 text-white font-bold rounded-xl px-6 py-2 mt-5 hover:brightness-110 transition">Next</button>
+    </div>
+
   </div>
 </turbo-frame>
