@@ -37,7 +37,10 @@
 
   <body class="pt-52" style="background-image: url('Graphics/bg-main.jpeg')">
     <!-- Main Page Header START -->
-    <div id="main-header" class="w-full fixed top-0 left-0 flex flex-col items-center z-10 hidden select-none">
+    <div
+      id="main-header"
+      class="w-full fixed top-0 left-0 flex flex-col items-center z-10 hidden select-none"
+    >
       <div id="logo-container" class="">
         <img
           id="logo"
@@ -69,9 +72,27 @@
     </div>
     <!-- Main Page Header END -->
 
-    <div id="click-screen" class="fixed inset-0 bg-black bg-opacity-60 flex items-center justify-center z-50 cursor-pointer select-none">
-          <p class="text-white text-[3rem] font-semibold transition-transform duration-300 ease-out hover:scale-110">Click to Play!</p>
+    <div
+      id="click-screen"
+      class="fixed inset-0 bg-black bg-opacity-60 flex items-center justify-center z-50 cursor-pointer select-none"
+    >
+      <div
+        id="click-screen-inner"
+        class="flex flex-col items-center select-none hover:scale-110 ease-out duration-300"
+      >
+        <div id="logo2-container" class="">
+          <img
+            id="logo2"
+            src="Graphics/logo-compress.png"
+            alt="Logo"
+            class="w-[20rem]"
+          />
+          <p class="px-3 relative text-white text-[3rem] font-semibold">
+            Click to Enter!
+          </p>
         </div>
+      </div>
+    </div>
 
     <!-- Turbo Frame START -->
     <turbo-frame id="page" class="hidden">
