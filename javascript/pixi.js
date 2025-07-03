@@ -37,7 +37,7 @@
 
     pet.scale.set(scale*0.2);
     pet.x = app.screen.width / 2;
-    pet.y = (app.screen.height / 2)-40;
+    pet.y = (app.screen.height / 2)+160;
     pet.anchor.set(0.5);
     }
 

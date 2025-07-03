@@ -5,10 +5,11 @@ auth.onAuthStateChanged(function(user) {
   if (user) {
     db.collection("users").doc(user.uid).get().then(function(doc) {
       if (doc.data().tutorialCompleted !== true) {
-        Turbo.visit("overlays/tutorial.html", { frame: "tutorial" });
-      } else {
-        toolbar.classList.remove("hidden");
-      }
+        document.getElementById("click-screen").addEventListener("click", function() {
+          toolbar.classList.add("hidden");
+Turbo.visit("overlays/tutorial.html", { frame: "tutorial" });
+});    
+      } 
     });
   } else {
     toolbar.classList.remove("hidden");

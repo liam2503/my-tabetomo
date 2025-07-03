@@ -1,10 +1,10 @@
 let tutorial = new Howl({
-  src: ["sounds/tutorial.ogg"],
+  src: ["sounds/tutorial.mp3"],
   loop: true,
 });
 
 let bgm = new Howl({
-  src: ["sounds/bgm1.ogg"],
+  src: ["sounds/bgm1.mp3"],
   loop: true,
 });
 
@@ -12,13 +12,21 @@ let petsound = new Howl({
   src: ["sounds/meow.mp3"],
 });
 
+let gamestart = new Howl({
+  src: ["sounds/start.mp3"],
+});
+gamestart.volume(0.5);
+
 auth.onAuthStateChanged(function (user) {
   db.collection("users").doc(user.uid).get().then(function (doc) {
+    document.getElementById("click-screen").addEventListener("click", function() {
+      gamestart.play();
     if (doc.data().tutorialCompleted !== true) {
       tutorial.play();
     } else {
       bgm.play();
     }
+    });
   });
 });
 

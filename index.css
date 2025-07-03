@@ -4,6 +4,9 @@
 /* Orange: fbb03c*/
 /* Green: 31ce78*/
 /* Grey: 444444*/
+html {
+  overflow-x: hidden;
+}
 
 * {
   outline: none;
@@ -17,6 +20,7 @@ body {
   background-size: cover;
   min-height: 100vh;
   margin: 0;
+  overflow-x: hidden;
 }
 
 .hidden {
@@ -75,17 +79,6 @@ body {
 
 .login2-button:hover {
   background-color: #fbb03c;
-}
-
-.launch {
-  width: auto;
-  background-color: #3b82f6;
-  color: #ffffff;
-  font-weight: bold;
-  font-size: 1.125rem;
-  border-radius: 0.75rem;
-  cursor: pointer;
-  transition: background-color 0.2s;
 }
 
 .launch:hover {

@@ -1,17 +1,15 @@
 // MUSIC - Start
 let intro = new Howl({
-  src: ["sounds/createintro.ogg"],
+  src: ["sounds/createintro.mp3"],
   onend: function () {
     bgm.play();
   },
 });
 
 let bgm = new Howl({
-  src: ["sounds/createpet.ogg"],
+  src: ["sounds/createpet.mp3"],
   loop: true,
 });
-
-intro.play();
 
 let click = new Howl({
   src: ["sounds/click.mp3"],
@@ -19,6 +17,21 @@ let click = new Howl({
 click.volume(0.5);
 
 // MUSIC - End
+
+document.getElementById("click-screen").addEventListener("click", function() {
+    anime({
+      targets: document.getElementById("click-screen"),
+      opacity: [1, 0],
+      duration: 200,
+      easing: 'easeOutQuad',
+      complete: function () {
+        document.getElementById("click-screen").remove();
+      }
+    });
+    document.getElementById("page").classList.remove("hidden");
+    document.getElementById("main-header").classList.remove("hidden");
+    intro.play();
+});  
 
 // Login Box Logic - Start
 document.addEventListener("DOMContentLoaded", function () {
@@ -88,7 +101,8 @@ logo.addEventListener("mouseenter", function () {
   });
 });
 
-function wiggleLogo() {
+document.getElementById("click-screen").addEventListener("click", function() {
+    function wiggleLogo() {
   anime({
     targets: logo,
     rotate: [
@@ -103,11 +117,12 @@ function wiggleLogo() {
 
 let mstiming = (60000 / 90) * 4;
 setInterval(wiggleLogo, mstiming);
+});  
 
 // Login Form Animation
 let initdelay = 167;
 
-window.addEventListener("DOMContentLoaded", function () {
+document.getElementById("click-screen").addEventListener("click", function() {
   anime({
     targets: "#login-box, #info",
     translateY: [50, 0],

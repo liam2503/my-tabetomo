@@ -4,6 +4,17 @@ auth.onAuthStateChanged(function (user) {
   }
   else {
     console.log(user.uid);
+    document.getElementById("click-screen").addEventListener("click", function() {
+    anime({
+      targets: document.getElementById("click-screen"),
+      opacity: [1, 0],
+      duration: 200,
+      easing: 'easeOutQuad',
+      complete: function () {
+        document.getElementById("click-screen").remove();
+      }
+    });
+});  
   }
 });
 
@@ -28,7 +39,8 @@ tutorialBtn.addEventListener('click', function() {
 
 // ANIMATIONS - Start
 // Toolbar Entrance Animation
-window.addEventListener("DOMContentLoaded", function () {
+document.getElementById("click-screen").addEventListener("click", function() {
+  document.getElementById('icon-toolbar').classList.remove("hidden");
   anime({
     targets: "#icon-toolbar",
     translateY: [50, 0],
@@ -105,6 +117,7 @@ let muted =
 const mute = new Howl({
   src: ["/sounds/mute.mp3"],
 });
+mute.volume(0.5);
 
 document.addEventListener("DOMContentLoaded", function () {
   muteButtonSVG.addEventListener("click", function () {
