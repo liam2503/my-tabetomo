@@ -1,16 +1,33 @@
+const click = new Howl({
+  src: ["/sounds/start.mp3"],
+});
+
+document.addEventListener("turbo:frame-load", function () {
+  document.querySelectorAll("button").forEach(function (button) {
+    button.addEventListener("click", function () {
+      click.play();
+    });
+  });
+});
+
 const toolbar = document.getElementById("icon-toolbar");
 toolbar.classList.add("hidden");
 
-auth.onAuthStateChanged(function(user) {
+auth.onAuthStateChanged(function (user) {
   if (user) {
-    db.collection("users").doc(user.uid).get().then(function(doc) {
-      if (doc.data().tutorialCompleted !== true) {
-        document.getElementById("click-screen").addEventListener("click", function() {
-          toolbar.classList.add("hidden");
-Turbo.visit("overlays/tutorial.html", { frame: "tutorial" });
-});    
-      } 
-    });
+    db.collection("users")
+      .doc(user.uid)
+      .get()
+      .then(function (doc) {
+        if (doc.data().tutorialCompleted !== true) {
+          document
+            .getElementById("click-screen")
+            .addEventListener("click", function () {
+              toolbar.classList.add("hidden");
+              Turbo.visit("overlays/tutorial.html", { frame: "tutorial" });
+            });
+        }
+      });
   } else {
     toolbar.classList.remove("hidden");
   }
@@ -139,9 +156,12 @@ document.addEventListener("turbo:frame-load", function () {
         const toolbar = document.getElementById("icon-toolbar");
         toolbar.classList.remove("hidden");
 
-        db.collection("users").doc(user.uid).set({
-          tutorialCompleted: true
-        }, { merge: true });
+        db.collection("users").doc(user.uid).set(
+          {
+            tutorialCompleted: true,
+          },
+          { merge: true }
+        );
 
         anime({
           targets: "#icon-toolbar",
@@ -153,7 +173,8 @@ document.addEventListener("turbo:frame-load", function () {
         });
 
         anime({
-          targets: "#logo, #user-icon, #date-display, #volume-icon, #setting-icon",
+          targets:
+            "#logo, #user-icon, #date-display, #volume-icon, #setting-icon",
           opacity: [0, 1],
           delay: 1500,
           duration: 800,

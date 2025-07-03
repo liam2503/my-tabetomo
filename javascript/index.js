@@ -18,20 +18,21 @@ click.volume(0.5);
 
 // MUSIC - End
 
-document.getElementById("click-screen").addEventListener("click", function() {
-    anime({
-      targets: document.getElementById("click-screen"),
-      opacity: [1, 0],
-      duration: 200,
-      easing: 'easeOutQuad',
-      complete: function () {
-        document.getElementById("click-screen").remove();
-      }
-    });
-    document.getElementById("page").classList.remove("hidden");
-    document.getElementById("main-header").classList.remove("hidden");
-    intro.play();
-});  
+document.getElementById("click-screen").addEventListener("click", function () {
+  anime({
+    targets: document.getElementById("click-screen"),
+    opacity: [1, 0],
+    duration: 200,
+    easing: "easeOutQuad",
+    complete: function () {
+      document.getElementById("click-screen").remove();
+    },
+  });
+  document.getElementById("page").classList.remove("hidden");
+  document.getElementById("main-header").classList.remove("hidden");
+  document.getElementById("main-footer").classList.remove("hidden");
+  intro.play();
+});
 
 // Login Box Logic - Start
 document.addEventListener("DOMContentLoaded", function () {
@@ -101,28 +102,28 @@ logo.addEventListener("mouseenter", function () {
   });
 });
 
-document.getElementById("click-screen").addEventListener("click", function() {
-    function wiggleLogo() {
-  anime({
-    targets: logo,
-    rotate: [
-      { value: -3, duration: 100 },
-      { value: 3, duration: 100 },
-      { value: -1, duration: 100 },
-      { value: 0, duration: 100 },
-    ],
-    easing: "easeInOutSine",
-  });
-}
+document.getElementById("click-screen").addEventListener("click", function () {
+  function wiggleLogo() {
+    anime({
+      targets: logo,
+      rotate: [
+        { value: -3, duration: 100 },
+        { value: 3, duration: 100 },
+        { value: -1, duration: 100 },
+        { value: 0, duration: 100 },
+      ],
+      easing: "easeInOutSine",
+    });
+  }
 
-let mstiming = (60000 / 90) * 4;
-setInterval(wiggleLogo, mstiming);
-});  
+  let mstiming = (60000 / 90) * 4;
+  setInterval(wiggleLogo, mstiming);
+});
 
 // Login Form Animation
 let initdelay = 167;
 
-document.getElementById("click-screen").addEventListener("click", function() {
+document.getElementById("click-screen").addEventListener("click", function () {
   anime({
     targets: "#login-box, #info",
     translateY: [50, 0],
