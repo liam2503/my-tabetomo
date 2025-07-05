@@ -111,3 +111,14 @@ body {
   box-shadow: 0 0 8px rgba(43, 170, 226, 0.7);
   font-weight: bold;
 }
+
+.tooltip-bubble::after {
+  content: '';
+  position: absolute;
+  bottom: 100%; 
+  left: 50%;
+  transform: translateX(-50%);
+  border-width: 8px;
+  border-style: solid;
+  border-color: transparent transparent #374151 transparent; 
+}
