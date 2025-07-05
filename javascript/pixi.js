@@ -1,15 +1,15 @@
 (async () => {
   const petStateConfig = {
     healthy: {
-      folder: "graphics/cat_healthy/",
+      folder: "Graphics/cat/cat_healthy/",
       frameCount: 8,
     },
     superhealthy: {
-      folder: "graphics/cat_superhealthy/",
+      folder: "Graphics/cat/cat_superhealthy/",
       frameCount: 9,
     },
     unhealthy: {
-      folder: "graphics/cat_unhealthy/",
+      folder: "Graphics/cat/cat_unhealthy/",
       frameCount: 5,
     },
   };
