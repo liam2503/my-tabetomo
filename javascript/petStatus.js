@@ -94,3 +94,18 @@ async function getCaloriesForYesterday() {
 }
 
 window.updateUserPetStatus = updateUserPetStatus;
+
+// reference
+// Firebase Docs: Get data with Cloud Firestore
+
+// Firebase Docs: Update a document
+
+// Firebase Docs: Get the currently signed-in user
+
+// MDN Web Docs: async function
+
+// MDN Web Docs: await
+
+// MDN Web Docs: Date.prototype.toLocaleDateString()
+
+// MDN Web Docs: Logical OR (||)

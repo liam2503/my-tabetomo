@@ -165,8 +165,7 @@ document.addEventListener("turbo:frame-load", function () {
       if (tutorialstage < 7) {
         showStage(tutorialStages[tutorialstage].contentId);
       } else {
-        // ▼▼▼ このelseブロックを丸ごと置き換える ▼▼▼
-        // チュートリアルが完了したことをデータベースに保存
+
         const user = window.firebaseAuth.currentUser;
         if (user) {
           db.collection("users")
@@ -178,7 +177,7 @@ document.addEventListener("turbo:frame-load", function () {
               { merge: true }
             )
             .then(() => {
-              // 保存が完了したら、ページをリロードしてゲームを正しく開始する
+
               window.location.reload();
             });
         }
