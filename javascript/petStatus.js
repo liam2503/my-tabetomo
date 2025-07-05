@@ -1,7 +1,3 @@
-/**
- * Main function to check and update the user's pet status.
- * @returns {Promise<string>} The pet's current status ("healthy", "superhealthy", "unhealthy").
- */
 async function updateUserPetStatus() {
   const auth = window.firebaseAuth;
   const db = window.firebaseDB;
@@ -29,7 +25,7 @@ async function updateUserPetStatus() {
     return userData.petStatus || "healthy";
   }
 
-  const yesterdayIntake = getCaloriesForYesterday();
+  const yesterdayIntake = await getCaloriesForYesterday();
 
   let score = userData.petScore || 0;
   let days = userData.petDays || 0;
@@ -79,17 +75,22 @@ async function updateUserPetStatus() {
   return status;
 }
 
-/**
- * ★ Dummy Function: Gets the calorie intake for yesterday.
- * This needs to be changed in the future to get the actual value from the user's food log.
- * @returns {number} Yesterday's calorie intake.
- */
-function getCaloriesForYesterday() {
+async function getCaloriesForYesterday() {
   const user = window.firebaseAuth.currentUser;
-  if (window.lastCalculatedTarget) {
-    return window.lastCalculatedTarget;
+  if (user) {
+    try {
+      const userDoc = await window.firebaseDB
+        .collection("users")
+        .doc(user.uid)
+        .get();
+      if (userDoc.exists && userDoc.data().targetCalories) {
+        return userDoc.data().targetCalories;
+      }
+    } catch (error) {
+      console.error("Error fetching user data for calorie calculation:", error);
+    }
   }
-  return 2000; // Default value
+  return 2000;
 }
 
 window.updateUserPetStatus = updateUserPetStatus;
