@@ -61,7 +61,7 @@ document.addEventListener("turbo:frame-load", function () {
 // Page Transitions
 document.addEventListener("turbo:before-fetch-request", function (event) {
   let frame = event.target;
-  if (frame.tagName.toLowerCase() === "turbo-frame") {
+  if (frame.tagName.toLowerCase() == "turbo-frame") {
     frame.style.opacity = 0;
     anime({
       targets: frame,
@@ -75,7 +75,7 @@ document.addEventListener("turbo:before-fetch-request", function (event) {
 
 document.addEventListener("turbo:frame-load", function (event) {
   let frame = event.target;
-  if (frame.tagName.toLowerCase() === "turbo-frame") {
+  if (frame.tagName.toLowerCase() == "turbo-frame") {
     frame.style.opacity = 0;
     anime({
       targets: frame,

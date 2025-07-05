@@ -21,7 +21,7 @@ async function updateUserPetStatus() {
   const today = new Date().toLocaleDateString();
   const lastCheckedDate = userData.lastCheckedDate || null;
 
-  if (today === lastCheckedDate) {
+  if (today == lastCheckedDate) {
     return userData.petStatus || "healthy";
   }
 
@@ -36,7 +36,7 @@ async function updateUserPetStatus() {
   const isCorrectIntake =
     yesterdayIntake >= lowerBound && yesterdayIntake <= upperBound;
 
-  if (status === "superhealthy") {
+  if (status == "superhealthy") {
     if (isCorrectIntake) {
       score++;
     } else {

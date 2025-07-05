@@ -40,7 +40,7 @@ window.addEventListener("turbo:frame-load", function () {
 
   launchButtons.forEach((button) => {
     button.addEventListener("click", function () {
-      if (button.textContent.trim() === "Finish") {
+      if (button.textContent.trim() == "Finish") {
         if (tutorial) {
           tutorial.fade(tutorial.volume(), 0, 2000);
         }

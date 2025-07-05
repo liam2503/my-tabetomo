@@ -122,3 +122,10 @@ body {
   border-style: solid;
   border-color: transparent transparent #374151 transparent; 
 }
+
+.progress-pie-color {
+  width: 70px;
+  height: 70px;
+  border-radius: 50%;
+  background: #e5e7eb; /* fallback background */
+}

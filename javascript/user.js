@@ -1,0 +1,55 @@
+document.addEventListener("turbo:frame-load", function () {
+  if (document.getElementById("user-gender-display")) {
+    const auth = window.firebaseAuth;
+    const db = window.firebaseDB;
+    const user = auth.currentUser;
+
+    if (user) {
+      db.collection("users")
+        .doc(user.uid)
+        .get()
+        .then(function (doc) {
+          if (doc.exists) {
+            const userData = doc.data();
+            populateUserData(userData);
+          } else {
+            console.log("No user data found!");
+          }
+        })
+        .catch(function (error) {
+          console.log("Error getting user data:", error);
+        });
+    }
+
+    document.getElementById("edit-profile-button").addEventListener("click", function() {
+      anime({
+          targets: "#icon-toolbar",
+          translateY: [0, 50],
+          opacity: [1, 0],
+          delay: 0,
+          duration: 500,
+          easing: "easeOutExpo",
+        });
+        Turbo.visit("overlays/tutorial.html", { frame: "tutorial" });
+        const overlayFrame = document.getElementById("overlay");
+        if (overlayFrame) {
+            overlayFrame.innerHTML = "";
+        }
+    });
+  }
+});
+
+function populateUserData(data) {
+  const genderMap = { 1: "Male", 2: "Female" };
+  const activityMap = { 1: "Rarely", 2: "Occasionally", 3: "Frequently" };
+  const goalMap = { 1: "Lose Weight", 2: "Maintain Weight", 3: "Gain Weight" };
+
+  document.getElementById("profile-title").textContent = `${data.name}'s Profile`;
+  document.getElementById("user-gender-display").textContent = genderMap[data.gender] || "N/A";
+  document.getElementById("user-age-display").textContent = data.age ? `${data.age} years` : "N/A";
+  document.getElementById("user-height-display").textContent = data.height ? `${data.height.toFixed(0)} cm` : "N/A";
+  document.getElementById("user-weight-display").textContent = data.weight ? `${data.weight} kg` : "N/A";
+  document.getElementById("user-activity-display").textContent = activityMap[data.exerciseLevel] || "N/A";
+  document.getElementById("user-goal-display").textContent = goalMap[data.goal] || "N/A";
+  document.getElementById("user-calories-display").textContent = data.targetCalories ? `${data.targetCalories.toFixed(0)} kcal` : "-- kcal";
+}

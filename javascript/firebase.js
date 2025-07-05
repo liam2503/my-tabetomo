@@ -59,18 +59,20 @@ function signupsubmit(event) {
 
       db.collection("users")
         .doc(user.uid)
-        .set({
-          name: su_nickname,
-          email: su_email,
-          tutorialCompleted: false,
+        .set(
+          {
+            name: su_nickname,
+            email: su_email,
+            tutorialCompleted: false,
 
-         
-          targetCalories: 2000,
-          petStatus: "healthy",
-          petScore: 0,
-          petDays: 0,
-          lastCheckedDate: null,
-        })
+            targetCalories: 2000,
+            petStatus: "healthy",
+            petScore: 0,
+            petDays: 0,
+            lastCheckedDate: null,
+          },
+          { merge: true }
+        )
         .then(function () {
           window.location.href = "/game.html";
         })
