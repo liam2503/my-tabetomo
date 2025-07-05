@@ -2,7 +2,7 @@
   const petStateConfig = {
     healthy: {
       folder: "Graphics/cat/cat_healthy/",
-      frameCount: 8,
+      frameCount: 4,
     },
     superhealthy: {
       folder: "Graphics/cat/cat_superhealthy/",
