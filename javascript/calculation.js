@@ -336,4 +336,58 @@ async function saveProfile(results) {
   }
 }
 
-addEventListener("turbo:frame-load", updateVisibleElements);
+document.addEventListener('click', function(event) {
+
+  const infoButton = document.getElementById('info-button');
+  const infoTooltip = document.getElementById('info-tooltip');
+
+  if (!infoTooltip || infoTooltip.classList.contains('hidden')) {
+      return;
+  }
+
+  const isClickInsideButton = infoButton.contains(event.target);
+  const isClickInsideTooltip = infoTooltip.contains(event.target);
+
+  if (!isClickInsideButton && !isClickInsideTooltip) {
+      infoTooltip.classList.add('hidden');
+  }
+});
+
+
+function setupTooltip() {
+  const infoButton = document.getElementById('info-button');
+  const infoTooltip = document.getElementById('info-tooltip');
+
+  if (!infoButton || !infoTooltip) {
+      return;
+  }
+
+  infoButton.addEventListener('click', function(event) {
+      infoTooltip.classList.toggle('hidden');
+      event.stopPropagation();
+  });
+}
+
+
+addEventListener("turbo:frame-load", () => {
+
+  updateVisibleElements();
+
+  setupTooltip();
+});
+//reference
+// MDN Web Docs: Document: querySelector() method
+
+// MDN Web Docs: EventTarget: addEventListener() method
+
+// MDN Web Docs: Element: classList property
+
+// MDN Web Docs: Event: stopPropagation() method
+
+// MDN Web Docs: async function
+
+// Firebase Docs: Get the currently signed-in user
+
+// Firebase Docs: Set a document
+
+// Turbo Handbook: Events

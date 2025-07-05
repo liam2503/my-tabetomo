@@ -18,16 +18,21 @@ let gamestart = new Howl({
 gamestart.volume(0.5);
 
 auth.onAuthStateChanged(function (user) {
-  db.collection("users").doc(user.uid).get().then(function (doc) {
-    document.getElementById("click-screen").addEventListener("click", function() {
-      gamestart.play();
-    if (doc.data().tutorialCompleted !== true) {
-      tutorial.play();
-    } else {
-      bgm.play();
-    }
+  db.collection("users")
+    .doc(user.uid)
+    .get()
+    .then(function (doc) {
+      document
+        .getElementById("click-screen")
+        .addEventListener("click", function () {
+          gamestart.play();
+          if (doc.data().tutorialCompleted !== true) {
+            tutorial.play();
+          } else {
+            bgm.play();
+          }
+        });
     });
-  });
 });
 
 window.addEventListener("turbo:frame-load", function () {

@@ -1,16 +1,34 @@
+const click = new Howl({
+  src: ["/sounds/start.mp3"],
+});
+click.volume(0.5);
+
+document.addEventListener("turbo:frame-load", function () {
+  document.querySelectorAll("button").forEach(function (button) {
+    button.addEventListener("click", function () {
+      click.play();
+    });
+  });
+});
+
 const toolbar = document.getElementById("icon-toolbar");
 toolbar.classList.add("hidden");
 
-auth.onAuthStateChanged(function(user) {
+auth.onAuthStateChanged(function (user) {
   if (user) {
-    db.collection("users").doc(user.uid).get().then(function(doc) {
-      if (doc.data().tutorialCompleted !== true) {
-        document.getElementById("click-screen").addEventListener("click", function() {
-          toolbar.classList.add("hidden");
-Turbo.visit("overlays/tutorial.html", { frame: "tutorial" });
-});    
-      } 
-    });
+    db.collection("users")
+      .doc(user.uid)
+      .get()
+      .then(function (doc) {
+        if (doc.data().tutorialCompleted !== true) {
+          document
+            .getElementById("click-screen")
+            .addEventListener("click", function () {
+              toolbar.classList.add("hidden");
+              Turbo.visit("overlays/tutorial.html", { frame: "tutorial" });
+            });
+        }
+      });
   } else {
     toolbar.classList.remove("hidden");
   }
@@ -126,80 +144,103 @@ document.addEventListener("turbo:frame-load", function () {
       button.play();
       tutorialstage++;
 
+      // if (tutorialstage < 7) {
+      //   showStage(tutorialStages[tutorialstage].contentId);
+      // } else {
+      //   anime({
+      //     targets: "#tutorial-content-container",
+      //     opacity: [1, 0],
+      //     duration: 400,
+      //     easing: "easeInExpo",
+      //   });
+
+      //   const toolbar = document.getElementById("icon-toolbar");
+      //   toolbar.classList.remove("hidden");
+
+      //   db.collection("users").doc(user.uid).set(
+      //     {
+      //       tutorialCompleted: true,
+      //     },
+      //     { merge: true }
+      //   );
       if (tutorialstage < 7) {
         showStage(tutorialStages[tutorialstage].contentId);
       } else {
-        anime({
-          targets: "#tutorial-content-container",
-          opacity: [1, 0],
-          duration: 400,
-          easing: "easeInExpo",
-        });
 
-        const toolbar = document.getElementById("icon-toolbar");
-        toolbar.classList.remove("hidden");
+        const user = window.firebaseAuth.currentUser;
+        if (user) {
+          db.collection("users")
+            .doc(user.uid)
+            .set(
+              {
+                tutorialCompleted: true,
+              },
+              { merge: true }
+            )
+            .then(() => {
 
-        db.collection("users").doc(user.uid).set({
-          tutorialCompleted: true
-        }, { merge: true });
+              window.location.reload();
+            });
+        }
 
-        anime({
-          targets: "#icon-toolbar",
-          translateY: [50, 0],
-          opacity: [0, 1],
-          delay: 1000,
-          duration: 800,
-          easing: "easeOutExpo",
-        });
+        // anime({
+        //   targets: "#icon-toolbar",
+        //   translateY: [50, 0],
+        //   opacity: [0, 1],
+        //   delay: 1000,
+        //   duration: 800,
+        //   easing: "easeOutExpo",
+        // });
 
-        anime({
-          targets: "#logo, #user-icon, #date-display, #volume-icon, #setting-icon",
-          opacity: [0, 1],
-          delay: 1500,
-          duration: 800,
-          easing: "easeOutExpo",
-        });
+        // anime({
+        //   targets:
+        //     "#logo, #user-icon, #date-display, #volume-icon, #setting-icon",
+        //   opacity: [0, 1],
+        //   delay: 1500,
+        //   duration: 800,
+        //   easing: "easeOutExpo",
+        // });
 
-        anime({
-          targets: "#info-icon",
-          opacity: [0, 1],
-          scale: [0, 1],
-          delay: 2500,
-          duration: 150,
-          easing: "easeOutExpo",
-        });
+        // anime({
+        //   targets: "#info-icon",
+        //   opacity: [0, 1],
+        //   scale: [0, 1],
+        //   delay: 2500,
+        //   duration: 150,
+        //   easing: "easeOutExpo",
+        // });
 
-        anime({
-          targets: "#heart-icon , #icon-shell-1",
-          opacity: [0, 1],
-          scale: [0, 1],
-          delay: 2600,
-          duration: 150,
-          easing: "easeOutExpo",
-        });
+        // anime({
+        //   targets: "#heart-icon , #icon-shell-1",
+        //   opacity: [0, 1],
+        //   scale: [0, 1],
+        //   delay: 2600,
+        //   duration: 150,
+        //   easing: "easeOutExpo",
+        // });
 
-        anime({
-          targets: "#food-icon",
-          opacity: [0, 1],
-          scale: [0, 1],
-          delay: 2700,
-          duration: 150,
-          easing: "easeOutExpo",
-        });
+        // anime({
+        //   targets: "#food-icon",
+        //   opacity: [0, 1],
+        //   scale: [0, 1],
+        //   delay: 2700,
+        //   duration: 150,
+        //   easing: "easeOutExpo",
+        // });
 
-        // NOT WORKING - update to pixi sprite
-        anime({
-          targets: "#pet",
-          opacity: [0, 1],
-          duration: 400,
-          easing: "easeInExpo",
-          complete: function () {
-            const turboFrame = document.getElementById("tutorial");
-            if (turboFrame) {
-              turboFrame.innerHTML = "";
-            }
-          },
-        });
+        // // NOT WORKING - update to pixi sprite
+        // anime({
+        //   targets: "#pet",
+        //   opacity: [0, 1],
+        //   duration: 400,
+        //   easing: "easeInExpo",
+        //   complete: function () {
+        //     const turboFrame = document.getElementById("tutorial");
+        //     if (turboFrame) {
+        //       turboFrame.innerHTML = "";
+        //     }
+        //   },
+        // });
       }
     }
   });
