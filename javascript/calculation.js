@@ -337,3 +337,19 @@ async function saveProfile(results) {
 }
 
 addEventListener("turbo:frame-load", updateVisibleElements);
+//reference
+// MDN Web Docs: Document: querySelector() method
+
+// MDN Web Docs: EventTarget: addEventListener() method
+
+// MDN Web Docs: Element: classList property
+
+// MDN Web Docs: Event: stopPropagation() method
+
+// MDN Web Docs: async function
+
+// Firebase Docs: Get the currently signed-in user
+
+// Firebase Docs: Set a document
+
+// Turbo Handbook: Events
