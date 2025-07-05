@@ -5,9 +5,19 @@
       id="stage-1"
       class="w-auto h-auto bg-white flex flex-col items-center justify-center px-[3rem] py-[1rem] shadow-md rounded-3xl"
     >
-      <p class="text-[2rem] font-semibold mb-2 animated-text">
-        What's your gender?
-      </p>
+      <div class="flex justify-center items-center gap-x-3 relative">
+        <p class="text-[2rem] font-semibold mb-2 animated-text">
+          What's your gender?
+        </p>
+        <button id="info-button" type="button" class="w-7 h-7 flex items-center justify-center bg-gray-200 text-gray-600 font-bold rounded-full transition hover:bg-gray-300 cursor-pointer mb-2">
+            ?
+        </button>
+
+        <div id="info-tooltip" class="hidden absolute top-full mt-4 w-64 p-3 bg-gray-700 text-white text-sm rounded-lg shadow-xl z-10 tooltip-bubble">
+            To calculate your recommended calories accurately, please select one of the options.
+        </div>
+      </div>
+
       <div id="gender">
         <button
           type="button"
@@ -22,13 +32,6 @@
           class="px-6 my-3 mx-4 text-[1.5rem] py-2 bg-gray-200 rounded-md transition-colors"
         >
           Female
-        </button>
-        <button
-          type="button"
-          data-value="3"
-          class="px-6 my-3 mx-4 text-[1.5rem] py-2 bg-gray-200 rounded-md transition-colors"
-        >
-          Other
         </button>
       </div>
       <button
