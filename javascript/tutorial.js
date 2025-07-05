@@ -1,6 +1,7 @@
 const click = new Howl({
   src: ["/sounds/start.mp3"],
 });
+click.volume(0.5);
 
 document.addEventListener("turbo:frame-load", function () {
   document.querySelectorAll("button").forEach(function (button) {

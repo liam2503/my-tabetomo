@@ -4,7 +4,7 @@ document.addEventListener("turbo:frame-load", function () {
   const searchButton = document.getElementById("searchButton");
   const resultsDiv = document.getElementById("results");
   const currentMealList = document.getElementById("currentMealList");
-  const mealTotalsDiv = document.getElementById("mealTotals");
+  //const mealTotalsDiv = document.getElementById("mealTotals");
   const submitMealButton = document.getElementById("submitMealButton");
   const foodCache = new Map();
   let mealItemsData = [];
@@ -219,7 +219,7 @@ document.addEventListener("turbo:frame-load", function () {
     } else {
       totalsHtml += '<p class="text-gray-500">Your meal is empty.</p>';
     }
-    mealTotalsDiv.innerHTML = totalsHtml;
+    //mealTotalsDiv.innerHTML = totalsHtml;
 
     // This return is crucial for the submit button's logic
     return totals;
@@ -274,9 +274,6 @@ document.addEventListener("turbo:frame-load", function () {
         duration: 100,
         easing: "easeOutExpo",
       });
-      const auth = window.firebaseAuth;
-      const db = window.firebaseDB;
-      const user = auth ? auth.currentUser : null;
       if (user) {
         const mealItemNames = mealItemsData.map((item) => item.description);
         db.collection("users")
