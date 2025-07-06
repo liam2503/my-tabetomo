@@ -3,8 +3,15 @@ async function updateUserPetStatus() {
   const db = window.firebaseDB;
   const user = auth.currentUser;
 
+  if (!user) {
+    return "healthy";
+  }
+
   const userRef = db.collection("users").doc(user.uid);
   const userDoc = await userRef.get();
+  if (!userDoc.exists) {
+    return "healthy";
+  }
 
   const userData = userDoc.data();
   const targetCalories = userData.targetCalories || 2000;
@@ -62,7 +69,6 @@ async function updateUserPetStatus() {
     lastCheckedDate: today,
   });
 
-  console.log(`Pet status updated: ${status}, Score: ${score}, Days: ${days}`);
   return status;
 }
 
@@ -78,25 +84,9 @@ async function getCaloriesForYesterday() {
         return userDoc.data().targetCalories;
       }
     } catch (error) {
-      console.error("Error fetching user data for calorie calculation:", error);
     }
   }
   return 2000;
 }
 
 window.updateUserPetStatus = updateUserPetStatus;
-
-// reference
-// Firebase Docs: Get data with Cloud Firestore
-
-// Firebase Docs: Update a document
-
-// Firebase Docs: Get the currently signed-in user
-
-// MDN Web Docs: async function
-
-// MDN Web Docs: await
-
-// MDN Web Docs: Date.prototype.toLocaleDateString()
-
-// MDN Web Docs: Logical OR (||)
