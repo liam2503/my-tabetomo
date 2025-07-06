@@ -3,17 +3,8 @@ async function updateUserPetStatus() {
   const db = window.firebaseDB;
   const user = auth.currentUser;
 
-  if (!user) {
-    console.error("User not logged in. Cannot update pet status.");
-    return "healthy";
-  }
-
   const userRef = db.collection("users").doc(user.uid);
   const userDoc = await userRef.get();
-  if (!userDoc.exists) {
-    console.error("User document not found.");
-    return "healthy";
-  }
 
   const userData = userDoc.data();
   const targetCalories = userData.targetCalories || 2000;
