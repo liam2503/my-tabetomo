@@ -1,36 +1,21 @@
 (async () => {
-  const petStateConfig = {
-    healthy: {
-      folder: "Graphics/cat/cat_healthy/",
-      frameCount: 4,
-    },
-    superhealthy: {
-      folder: "Graphics/cat/cat_superhealthy/",
-      frameCount: 9,
-    },
-    unhealthy: {
-      folder: "Graphics/cat/cat_unhealthy/",
-      frameCount: 5,
-    },
-  };
-
-  const petStatus = await window.updateUserPetStatus();
-  const currentState = petStateConfig[petStatus] || petStateConfig.healthy;
-
   const app = new PIXI.Application();
+
   await app.init({
     width: 800,
     height: 600,
     backgroundAlpha: 0,
   });
+
   document.getElementById("pixi-container").appendChild(app.canvas);
 
   const frames = [];
-  for (let i = 0; i < currentState.frameCount; i++) {
-    frames.push(`${currentState.folder}sprite_${i}.png`);
+  for (let i = 0; i < 4; i++) {
+    let val = i.toString();
+    frames.push(`Graphics/cat/sprite_${val}.png`);
   }
 
-  const interactTextureLoc = `${currentState.folder}sprite_heart.png`;
+  const interactTextureLoc = "graphics/cat/sprite_heart.png";
   const allTextures = await PIXI.Assets.load([...frames, interactTextureLoc]);
 
   const animationFrames = frames.map((frame) => allTextures[frame]);
@@ -44,8 +29,10 @@
   function resizePet(pet, app) {
     const windowWidth = window.innerWidth;
     const windowHeight = window.innerHeight;
+
     const scaleX = windowWidth / pet.texture.width;
     const scaleY = windowHeight / pet.texture.height;
+
     const scale = Math.min(scaleX, scaleY);
 
     pet.scale.set(scale * 0.4);
@@ -68,7 +55,9 @@
   pet.on("pointerdown", () => {
     pet.stop();
     pet.texture = interactTexture;
+
     meowSound.play();
+
     setTimeout(() => {
       pet.textures = animationFrames;
       pet.play();

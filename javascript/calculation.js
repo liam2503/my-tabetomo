@@ -272,20 +272,6 @@ document.addEventListener('click', function (event) {
   }
 });
 
-function setupTooltip() {
-  var infoButton = document.getElementById('info-button');
-  var infoTooltip = document.getElementById('info-tooltip');
-
-  infoButton.addEventListener('click', function (event) {
-    if (infoTooltip.classList.contains('hidden')) {
-      infoTooltip.classList.remove('hidden');
-    } else {
-      infoTooltip.classList.add('hidden');
-    }
-    event.stopPropagation();
-  });
-}
-
 addEventListener("turbo:frame-load", function () {
   updateVisibleElements();
   setupTooltip();
