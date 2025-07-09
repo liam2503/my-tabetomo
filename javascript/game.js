@@ -30,14 +30,17 @@ logoutBtn.addEventListener("click", function () {
 let tutorialBtn = document.getElementById("tutorial-btn");
 
 tutorialBtn.addEventListener("click", function () {
-  db.collection("users").doc(user.uid).set(
-    {
-      tutorialCompleted: false,
-    },
-    { merge: true }
-  ).then(function () {
-    window.location.href = "/game.html";
-  });
+  db.collection("users")
+    .doc(user.uid)
+    .set(
+      {
+        tutorialCompleted: false,
+      },
+      { merge: true }
+    )
+    .then(function () {
+      window.location.href = "/game.html";
+    });
 });
 
 // ANIMATIONS - Start
@@ -229,7 +232,7 @@ document.addEventListener("DOMContentLoaded", function () {
         easing: "easeInExpo",
       });
       popup.play();
-      Turbo.visit("overlays/heart.html", { frame: "overlay" });
+      Turbo.visit("overlays/log.html", { frame: "overlay" });
       menustatus = 2;
     } else {
       resetAllIcons();
@@ -253,7 +256,7 @@ document.addEventListener("DOMContentLoaded", function () {
         easing: "easeInExpo",
       });
       popup.play();
-      Turbo.visit("overlays/log.html", { frame: "overlay" });
+      Turbo.visit("overlays/meal.html", { frame: "overlay" });
       menustatus = 3;
     } else {
       resetAllIcons();

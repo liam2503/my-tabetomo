@@ -1,0 +1,45 @@
+<turbo-frame id="overlay">
+  <div
+    id="overlay-content"
+    class="w-full absolute bottom-[8vh] left-0 bg-transparent flex items-center justify-center z-0 opacity-0 translate-y-4"
+  >
+    <div
+      class="bg-white font-sans p-8 rounded-2xl min-h-100 w-3/5 max-w-xl relative text-center shadow-lg flex flex-col border-4 border-[#fbb03c] bg-[url(/graphics/overbg/food.png)] bg-cover"
+    >
+      <div class="max-w-4xl mx-auto p-0 flex flex-col flex-grow">
+        <h1 class="text-3xl font-bold text-gray-900 text-center">Your Meals</h1>
+        <div class="flex justify-between items-center mb-4">
+          <button
+            id="prevDayButton"
+            class="px-4 py-2 bg-gray-300 text-gray-800 rounded-md cursor-pointer text-sm hover:bg-gray-400 transition duration-300"
+          >
+            &lt; Previous Day
+          </button>
+          <span id="currentDate" class="text-lg font-semibold"
+            >Today's Meals</span
+          >
+          <button
+            id="nextDayButton"
+            class="px-4 py-2 bg-gray-300 text-gray-800 rounded-md cursor-pointer text-sm hover:bg-gray-400 transition duration-300"
+          >
+            Next Day &gt;
+          </button>
+        </div>
+
+        <div
+          id="mealsSection"
+          class="overflow-y-auto mt-4 pt-5 border-t border-gray-200 max-h-96"
+        >
+          <h2 class="text-xl font-semibold text-gray-800 mb-4 text-left">
+            Meals for <span id="displayDate">Today</span>:
+          </h2>
+          <ul id="mealsList" class="list-none p-0 text-left">
+            <li id="noMeals" class="text-gray-500 text-sm">
+              No meals recorded for this day.
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</turbo-frame>
