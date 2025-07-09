@@ -12,7 +12,7 @@
   const frames = [];
   for (let i = 0; i < 4; i++) {
     let val = i.toString();
-    frames.push(`graphics/cat/sprite_${val}.png`);
+    frames.push(`graphics/cat/sit/sprite_${val}.png`);
   }
 
   const interactTextureLoc = "graphics/cat/sprite_heart.png";
