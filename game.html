@@ -6,6 +6,14 @@
     <title>My Tabetomo! - Login</title>
 
     <link rel="stylesheet" href="index.css" />
+    <link rel="stylesheet" href="progress_pie_compiled.css" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cherry+Bomb+One&display=swap"
+      rel="stylesheet"
+    />
 
        <!-- Vue.js -->
        <script src="https://cdn.jsdelivr.net/npm/vue@2"></script>
@@ -37,16 +45,20 @@
 
   <body
     class="min-h-screen relative items-center justify-center flex bg-cover bg-center select-none overflow-y-auto"
-    style="background-image: url('Graphics/game-bg1.jpeg')"
+    style="background-image: url('Graphics/game-bg2.jpeg')"
   >
+
+    <div id="click-screen" class="fixed inset-0 bg-black bg-opacity-80 flex items-center justify-center z-50 cursor-pointer select-none">
+          <p class="text-center text-white text-[2rem] sm:text-[4rem] transition-transform duration-300 ease-out hover:scale-110 cherry-bomb-one-regular">Click to Begin!</p>
+        </div>
 
     <!-- Main Page Header START -->
     <div
-      class="w-3/4 h-25 bg-white flex items-center justify-between px-8 shadow-md fixed top-5 rounded-xl"
+      class="w-[90%] sm:w-3/4 h-25 bg-white flex items-center justify-between px-5 shadow-md fixed top-5 rounded-xl py-2" 
     >
-      Version v0.4
-        <button id="tutorial-btn" class="launch px-6 py-1">Test Tutorial</button>
-        <button id="logout" class="launch px-6 py-1">Log Out</button>
+      Version v0.6
+        <button id="tutorial-btn" class="bg-[#3b82f6] text-white font-bold text-sm sm:text-lg rounded-xl px-4 py-1 hover:brightness-110 transition duration-150">Test Tutorial</button>
+        <button id="logout" class="bg-[#3b82f6] text-white font-bold text-sm sm:text-lg rounded-xl px-4 py-1 hover:brightness-110 transition duration-150">Log Out</button>
     </div>
     <!-- Main Page Header END -->
 
@@ -56,7 +68,7 @@
     <!-- Bottom Icons Toolbar START -->
     <div
       id="icon-toolbar"
-      class="w-4/5 h-[6vh] bg-white flex items-center justify-center px-8 py-5 shadow-md fixed bottom-5 rounded-full z-10 hidden"
+      class="w-4/5 h-[8vh] sm:h-[6vh] bg-white flex items-center justify-center px-8 py-5 shadow-md fixed bottom-5 rounded-full z-10 hidden"
     >
       <div id="left-items" class="absolute flex items-center left-4">
         <div
@@ -86,7 +98,7 @@
           </svg>
         </div>
 
-        <span id="date-display" class="text-[2vh] text-gray-600 px-5 select-none"></span>
+        <p id="date-display" class="text-[2vh] text-gray-600 px-5 select-none hidden lg:block"></p>
       </div>
 
       <div
@@ -96,7 +108,7 @@
 
       <div
         id="center-icons"
-        class="flex flex-grow items-center space-x-5 justify-center"
+        class="flex flex-grow items-center justify-center space-x-5"
       >
         <!-- Info Icon -->
         <div
@@ -187,7 +199,7 @@
         <!-- Mute Icon -->
         <div
           id="volume-icon"
-          class="w-[4vh] h-[4vh] mx-3 flex items-center justify-center select-none"
+          class="w-[4vh] h-[4vh] mx-3 flex items-center justify-center select-none hidden sm:block"
         >
           <svg xmlns="http://www.w3.org/2000/svg" 
           width="48" 
@@ -241,6 +253,8 @@
     <script  src="javascript/pixi.js"></script>
     <script  src="javascript/foodsearch.js"></script>
     <script  src="javascript/log.js"></script>
+    <script  src="javascript/calculation.js"></script>
+    <script  src="javascript/user.js"></script>
     
   </body>
 </html>

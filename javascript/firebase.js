@@ -28,8 +28,8 @@ document.addEventListener("turbo:frame-load", function () {
   const suform = document.getElementById("signup-form");
   if (suform) {
     suform.addEventListener("submit", signupsubmit);
-  };
-  
+  }
+
   liform = document.getElementById("login-form");
   if (liform) {
     liform.addEventListener("submit", loginsubmit);
@@ -51,25 +51,28 @@ function signupsubmit(event) {
     return;
   }
 
-  auth.createUserWithEmailAndPassword(su_email, su_pass)
-    .then(function(userCredential) {
+  auth
+    .createUserWithEmailAndPassword(su_email, su_pass)
+    .then(function (userCredential) {
       const user = userCredential.user;
       su_errorMsg.textContent = "";
 
-      db.collection("users").doc(user.uid).set({
-        tutorialCompleted: false
-      }).then(function() {
-        window.location.href = "/game.html";
-      }).catch(function(error) {
-        su_errorMsg.textContent = error.message;
-      });
+      db.collection("users")
+        .doc(user.uid)
+        .set({
+          tutorialCompleted: false,
+        })
+        .then(function () {
+          window.location.href = "/game.html";
+        })
+        .catch(function (error) {
+          su_errorMsg.textContent = error.message;
+        });
     })
-    .catch(function(error) {
+    .catch(function (error) {
       su_errorMsg.textContent = error.message;
     });
 }
-
-
 
 // Firebase Log In Processing
 function loginsubmit(event) {
@@ -79,18 +82,19 @@ function loginsubmit(event) {
   const li_pass = document.getElementById("login-password").value.trim();
   const li_errorMsg = document.getElementById("login-error");
 
-  auth.signInWithEmailAndPassword(li_email, li_pass)
-      .then((userCredential) => {
-        const user = userCredential.user;
-        li_errorMsg.textContent = "";
+  auth
+    .signInWithEmailAndPassword(li_email, li_pass)
+    .then((userCredential) => {
+      const user = userCredential.user;
+      li_errorMsg.textContent = "";
 
-        window.location.href = "/game.html";
-      })
-      .catch((error) => {
-        const errorMessage = error.message;
-        li_errorMsg.textContent = errorMessage;
-        console.log(errorMessage);
-      });
+      window.location.href = "/game.html";
+    })
+    .catch((error) => {
+      const errorMessage = error.message;
+      li_errorMsg.textContent = errorMessage;
+      console.log(errorMessage);
+    });
 }
 
 // Globally Available Firebase
@@ -98,6 +102,6 @@ window.firebaseAuth = auth;
 window.firebaseDB = db;
 window.user = null;
 
-auth.onAuthStateChanged(function(u) {
+auth.onAuthStateChanged(function (u) {
   window.user = u;
 });
