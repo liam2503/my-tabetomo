@@ -4,22 +4,16 @@ document.addEventListener("turbo:frame-load", function () {
     const db = window.firebaseDB;
     const user = auth.currentUser;
 
-    if (user) {
       db.collection("users")
-        .doc(user.uid)
-        .get()
-        .then(function (doc) {
-          if (doc.exists) {
-            const userData = doc.data();
-            populateUserData(userData);
-          } else {
-            console.log("No user data found!");
-          }
-        })
-        .catch(function (error) {
-          console.log("Error getting user data:", error);
-        });
-    }
+      .doc(user.uid)
+      .get()
+      .then(function (doc) {
+
+        const userData = doc.data();
+        populateUserData(userData);
+
+      })
+
 
     document.getElementById("edit-profile-button").addEventListener("click", function() {
       anime({
@@ -52,4 +46,6 @@ function populateUserData(data) {
   document.getElementById("user-activity-display").textContent = activityMap[data.exerciseLevel] || "N/A";
   document.getElementById("user-goal-display").textContent = goalMap[data.goal] || "N/A";
   document.getElementById("user-calories-display").textContent = data.targetCalories ? `${data.targetCalories.toFixed(0)} kcal` : "-- kcal";
+  document.getElementById("user-streak-display").textContent = data.streak ? `${data.streak} days` : "-- days";
+  document.getElementById("user-join-date-display").textContent = data['join-date'] ? data['join-date'] : "N/A";
 }

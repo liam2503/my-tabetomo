@@ -202,6 +202,8 @@ document.addEventListener("turbo:frame-load", function () {
           { merge: true }
         );
 
+        window.location.href = "/game.html";
+
         resetAllIcons();
               anime({
                 targets: "#user-shell",

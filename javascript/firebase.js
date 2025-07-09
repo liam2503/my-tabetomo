@@ -57,10 +57,20 @@ function signupsubmit(event) {
       const user = userCredential.user;
       su_errorMsg.textContent = "";
 
+      // Get current date in YYYY-MM-DD format
+      const today = new Date();
+      const year = today.getFullYear();
+      const month = String(today.getMonth() + 1).padStart(2, '0'); // Months are 0-indexed
+      const day = String(today.getDate()).padStart(2, '0');
+      const joinDate = `${year}-${month}-${day}`;
+
       db.collection("users")
         .doc(user.uid)
         .set({
           tutorialCompleted: false,
+          'join-date': joinDate, // Add the join-date here
+          // You might also want to add nickname if it's part of the user profile
+          // nickname: su_nickname,
         })
         .then(function () {
           window.location.href = "/game.html";

@@ -15,7 +15,7 @@
     frames.push(`graphics/cat/sit/sprite_${val}.png`);
   }
 
-  const interactTextureLoc = "graphics/cat/sprite_heart.png";
+  const interactTextureLoc = "graphics/cat/cat_heart.png";
   const allTextures = await PIXI.Assets.load([...frames, interactTextureLoc]);
 
   const animationFrames = frames.map((frame) => allTextures[frame]);

@@ -118,6 +118,8 @@ document.addEventListener("turbo:frame-load", function () {
               "Total lipid (fat)",
               "Carbohydrate, by difference",
               "Energy",
+              "Sugars, total including NLEA",
+              "Fiber, total dietary"
             ];
             if (fullFoodData.foodNutrients.length > 0) {
               nutrientsHtml += '<ul class="list-none p-0 mt-3">';
@@ -231,58 +233,6 @@ document.addEventListener("turbo:frame-load", function () {
     if (lowerName.includes("fiber")) {
       return "Fiber, total dietary";
     }
-    if (lowerName.includes("calcium")) {
-      return "Calcium, Ca";
-    }
-    if (lowerName.includes("iron")) {
-      return "Iron, Fe";
-    }
-    if (lowerName.includes("potassium")) {
-      return "Potassium, K";
-    }
-    if (lowerName.includes("sodium")) {
-      return "Sodium, Na";
-    }
-    if (lowerName.includes("magnesium")) {
-      return "Magnesium, Mg";
-    }
-    if (lowerName.includes("zinc")) {
-      return "Zinc, Zn";
-    }
-    if (lowerName.includes("vitamin c") || lowerName.includes("ascorbic acid")) {
-      return "Vitamin C, total ascorbic acid";
-    }
-    if (lowerName.includes("vitamin d") || lowerName.includes("calciferol")) {
-      return "Vitamin D (D2 + D3)";
-    }
-    if (lowerName.includes("vitamin b-6") || lowerName.includes("pyridoxine")) {
-      return "Vitamin B-6";
-    }
-    if (lowerName.includes("vitamin b-12") || lowerName.includes("cobalamin")) {
-      return "Vitamin B-12";
-    }
-    if (
-      lowerName.includes("vitamin a") ||
-      lowerName.includes("retinol") ||
-      lowerName.includes("rae")
-    ) {
-      return "Vitamin A, RAE";
-    }
-    if (
-      lowerName.includes("vitamin e") ||
-      lowerName.includes("alpha-tocopherol")
-    ) {
-      return "Vitamin E (alpha-tocopherol)";
-    }
-    if (
-      lowerName.includes("vitamin k") ||
-      lowerName.includes("phylloquinone")
-    ) {
-      return "Vitamin K (phylloquinone)";
-    }
-    if (lowerName.includes("folate")) {
-      return "Folate, DFE";
-    }
 
     return name;
   }
@@ -296,16 +246,6 @@ document.addEventListener("turbo:frame-load", function () {
       "Carbohydrate, by difference",
       "Sugars, total including NLEA",
       "Fiber, total dietary",
-      "Calcium, Ca",
-      "Iron, Fe",
-      "Potassium, K",
-      "Sodium, Na",
-      "Vitamin C, total ascorbic acid",
-      "Vitamin D (D2 + D3)",
-      "Vitamin B-6",
-      "Vitamin B-12",
-      "Vitamin A, RAE",
-      "Folate, DFE",
     ];
 
     for (var i = 0; i < mealItemsData.length; i++) {
@@ -431,7 +371,7 @@ document.addEventListener("turbo:frame-load", function () {
         duration: 100,
         easing: "easeOutExpo",
       });
-      resetAllIcons();
+      // resetAllIcons(); // Assuming this function is defined elsewhere and not related to nutrients
       var mealItemNames = mealItemsData.map(function (item) {
         return item.description;
       });

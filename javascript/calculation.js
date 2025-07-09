@@ -1,278 +1,128 @@
-var inputHeight, inputWeight, inputAge, inputFt;
-var genderButtonsContainer, exerciseLevelButtonsContainer, selectionButtonsContainer;
-var heightUnitSelectionContainer, cmInputContainer, ftInputContainer;
+document.addEventListener('turbo:frame-load', function () {
+  auth.onAuthStateChanged(function (user) {
+    var mealsData = db.collection("users").doc(user.uid).collection("meals");
+    var todayDate = new Date().toISOString().split('T')[0];
 
-var selectedGender = 1;
-var selectedExerciseLevel = 2;
-var selectedGoal = 2;
-var selectedHeightUnit = "cm";
+    mealsData.where('date', '==', todayDate).get().then(function (querySnapshot) {
+      var summedTotals = {};
 
-function updateVisibleElements() {
-  var tutorialFrame = document.getElementById("tutorial");
+      querySnapshot.forEach(function (doc) {
+        var nutrients = doc.data().nutrients;
+        var keys = Object.keys(nutrients);
+        for (var i = 0; i < keys.length; i++) {
+          var nutrient = keys[i];
+          var value = nutrients[nutrient].value;
+          var unitName = nutrients[nutrient].unitName;
+          if (!summedTotals[nutrient]) {
+            summedTotals[nutrient] = { value: 0, unitName: unitName };
+          }
+          summedTotals[nutrient].value += value;
+        }
+      });
 
-  inputHeight = tutorialFrame.querySelector("#height");
-  inputWeight = tutorialFrame.querySelector("#weight");
-  inputAge = tutorialFrame.querySelector("#age");
-  inputFt = tutorialFrame.querySelector("#ft");
-
-  genderButtonsContainer = tutorialFrame.querySelector("#gender");
-  exerciseLevelButtonsContainer = tutorialFrame.querySelector("#exercise-level");
-  selectionButtonsContainer = tutorialFrame.querySelector("#selection");
-  heightUnitSelectionContainer = tutorialFrame.querySelector("#height-unit-selection");
-  cmInputContainer = tutorialFrame.querySelector("#cm-input-container");
-  ftInputContainer = tutorialFrame.querySelector("#ft-input-container");
-
-  var genderButtons = genderButtonsContainer.querySelectorAll("button");
-  for (var i = 0; i < genderButtons.length; i++) {
-    genderButtons[i].addEventListener("click", function () {
-      selectedGender = parseInt(this.dataset.value);
-      handleButtonSelection(genderButtonsContainer, selectedGender);
+      window.handleNutrientTotals(summedTotals);
     });
-  }
-  handleButtonSelection(genderButtonsContainer, selectedGender);
+  });
 
-  var exerciseButtons = exerciseLevelButtonsContainer.querySelectorAll("button");
-  for (var i = 0; i < exerciseButtons.length; i++) {
-    exerciseButtons[i].addEventListener("click", function () {
-      selectedExerciseLevel = parseInt(this.dataset.value);
-      handleButtonSelection(exerciseLevelButtonsContainer, selectedExerciseLevel);
-    });
-  }
-  handleButtonSelection(exerciseLevelButtonsContainer, selectedExerciseLevel);
+  var globalAge = 30;
+  var globalGender = 1;
+  var globalWeight = 70;
+  var globalTDEE = 2000;
 
-  var goalButtons = selectionButtonsContainer.querySelectorAll("button");
-  for (var i = 0; i < goalButtons.length; i++) {
-    goalButtons[i].addEventListener("click", function () {
-      selectedGoal = parseInt(this.dataset.value);
-      handleButtonSelection(selectionButtonsContainer, selectedGoal);
-    });
-  }
-  handleButtonSelection(selectionButtonsContainer, selectedGoal);
+  window.handleNutrientTotals = function (totals) {
+    var rdi = getAdjustedRDI();
+    var container = document.getElementById('progressBars');
+    container.innerHTML = '';
 
-  var heightUnitButtons = heightUnitSelectionContainer.querySelectorAll("button");
-  for (var i = 0; i < heightUnitButtons.length; i++) {
-    heightUnitButtons[i].addEventListener("click", function () {
-      selectedHeightUnit = this.dataset.unit;
-      handleUnitButtonSelection(heightUnitSelectionContainer, selectedHeightUnit);
-    });
-  }
-  handleUnitButtonSelection(heightUnitSelectionContainer, selectedHeightUnit);
-
-  var nextStageBtns = [
-    { id: "next-stage-2", validate: validateAge },
-    { id: "next-stage-3", validate: validateHeight },
-    { id: "next-stage-4", validate: validateWeight }
-  ];
-
-  for (var i = 0; i < nextStageBtns.length; i++) {
-    var stage = nextStageBtns[i];
-    tutorialFrame.querySelector("#" + stage.id).addEventListener("click", function (e) {
-      if (!stage.validate()) {
-        e.preventDefault();
-      }
-    });
-  }
-
-  tutorialFrame.querySelector("#go-to-game").addEventListener("click", function (e) {
-    e.preventDefault();
-
-    if (!validateAge() || !validateHeight() || !validateWeight()) {
+    var nutrientKeys = Object.keys(totals);
+    if (nutrientKeys.length === 0) {
+      container.innerHTML = '<p class="text-gray-500 text-sm">No foods added. No nutrient data.</p>';
       return;
     }
 
-    var results = calculate();
+    function createPieChart(label, value, unit, recommended) {
+      var truePercent = (value / recommended) * 100;
+      var roundedTruePercent = Math.round(truePercent);
+      var visualPercent = 0;
+      if (roundedTruePercent < 100) {
+        visualPercent = roundedTruePercent;
+      } else {
+        visualPercent = 100;
+      }
 
-    saveProfile(results);
-    localStorage.setItem("calculatedTdee", results.tdee);
-    localStorage.setItem("calculatedTargetCalories", results.targetCalories);
-  });
+      var valueText = value.toFixed(1) + ' ' + unit + ' / ' + recommended + ' ' + unit;
 
-  var targetCaloriesDisplay = tutorialFrame.querySelector("#targetCaloriesDisplay");
-  var calculatedTargetCalories = localStorage.getItem("calculatedTargetCalories");
-  targetCaloriesDisplay.textContent = parseFloat(calculatedTargetCalories).toFixed(0) + " kcal";
-}
+      var colorClass = '';
+      if (truePercent >= 150) {
+        colorClass = 'progress-extreme';
+      } else if (truePercent >= 67) {
+        colorClass = 'progress-high';
+      } else if (truePercent >= 34) {
+        colorClass = 'progress-medium';
+      } else {
+        colorClass = 'progress-low';
+      }
 
-function validateAge() {
-  var age = parseFloat(inputAge.value);
-  if (age <= 0 || isNaN(age)) {
-    return false;
-  } else {
-    return true;
-  }
-}
+      var wrapper = document.createElement('div');
+      wrapper.style.display = 'inline-block';
+      wrapper.style.textAlign = 'center';
+      wrapper.style.margin = '0 1rem';
 
-function validateHeight() {
-  var height = parseFloat(inputHeight.value);
-  var ftValue = parseFloat(inputFt.value);
-  if (selectedHeightUnit == "cm") {
-    if (height <= 0 || isNaN(height)) {
-      return false;
-    } else {
-      return true;
+      var pie = document.createElement('div');
+      pie.className = 'progress-pie ' + colorClass;
+      pie.setAttribute('data-value', visualPercent.toString());
+      pie.setAttribute('data-text-value', roundedTruePercent.toString());
+
+      var labelDiv = document.createElement('div');
+      labelDiv.className = 'text-xs mt-2 font-bold text-black';
+      labelDiv.textContent = label;
+
+      var valueDiv = document.createElement('div');
+      valueDiv.className = 'text-xs text-gray-600';
+      valueDiv.textContent = valueText;
+
+      wrapper.appendChild(pie);
+      wrapper.appendChild(labelDiv);
+      wrapper.appendChild(valueDiv);
+
+      return wrapper;
     }
-  } else {
-    if (ftValue <= 0 || isNaN(ftValue)) {
-      return false;
-    } else {
-      return true;
+
+    var macros = [
+      'Energy',
+      'Protein',
+      'Total lipid (fat)',
+      'Carbohydrate, by difference',
+      'Sugars, total including NLEA',
+      'Fiber, total dietary'
+    ];
+
+    for (var i = 0; i < macros.length; i++) {
+      var nutrient = macros[i];
+      var data = totals[nutrient];
+      var val = 0;
+      var unit = '';
+      if (data) {
+        val = data.value;
+        unit = data.unitName;
+      }
+      container.appendChild(createPieChart(nutrient, val, unit, rdi[nutrient]));
     }
+  };
+
+  function getAdjustedRDI() {
+    var rdi = {
+      'Energy': 2000,
+      'Protein': 50,
+      'Total lipid (fat)': 70,
+      'Carbohydrate, by difference': 275,
+      'Sugars, total including NLEA': 50,
+      'Fiber, total dietary': 28
+    };
+
+    rdi['Energy'] = globalTDEE;
+    rdi['Protein'] = globalWeight * 0.8;
+
+    return rdi;
   }
-}
-
-function validateWeight() {
-  var weight = parseFloat(inputWeight.value);
-  if (weight <= 0 || isNaN(weight)) {
-    return false;
-  } else {
-    return true;
-  }
-}
-
-function handleButtonSelection(container, selectedValue) {
-  var buttons = container.querySelectorAll("button");
-  var i = 0;
-  while (i < buttons.length) {
-    buttons[i].classList.remove("selected-button");
-    i++;
-  }
-  var selectedButton = container.querySelector("button[data-value='" + selectedValue + "']");
-  selectedButton.classList.add("selected-button");
-}
-
-function handleUnitButtonSelection(container, selectedUnit) {
-  var buttons = container.querySelectorAll("button");
-  for (var i = 0; i < buttons.length; i++) {
-    buttons[i].classList.remove("selected-unit-button");
-    buttons[i].classList.remove("bg-blue-500");
-    buttons[i].classList.remove("text-white");
-    buttons[i].classList.add("bg-gray-200");
-    buttons[i].classList.add("text-gray-800");
-  }
-  var clickedButton = container.querySelector("button[data-unit='" + selectedUnit + "']");
-  clickedButton.classList.remove("bg-gray-200");
-  clickedButton.classList.remove("text-gray-800");
-  clickedButton.classList.add("bg-blue-500");
-  clickedButton.classList.add("text-white");
-  clickedButton.classList.add("selected-unit-button");
-
-  if (selectedUnit == "cm") {
-    cmInputContainer.classList.remove("hidden");
-    ftInputContainer.classList.add("hidden");
-    inputFt.value = "";
-  } else {
-    cmInputContainer.classList.add("hidden");
-    ftInputContainer.classList.remove("hidden");
-    inputHeight.value = "";
-  }
-}
-
-function calculate() {
-  var heightInCm;
-  if (selectedHeightUnit == "ft") {
-    heightInCm = convertFtToCm(parseFloat(inputFt.value));
-  } else {
-    heightInCm = parseFloat(inputHeight.value);
-  }
-
-  var weight = parseFloat(inputWeight.value);
-  var age = parseFloat(inputAge.value);
-
-  var bmr;
-  if (selectedGender == 1) {
-    bmr = bmrForMale(heightInCm, weight, age);
-  } else {
-    bmr = bmrForFemale(heightInCm, weight, age);
-  }
-
-  var tdee = calculateTdee(bmr, selectedExerciseLevel);
-
-  var targetCalories;
-  if (selectedGoal == 1) {
-    targetCalories = tdee - 300;
-  } else if (selectedGoal == 3) {
-    targetCalories = tdee + 300;
-  } else {
-    targetCalories = tdee;
-  }
-
-  return { tdee: tdee, targetCalories: targetCalories, age: age, height: heightInCm, weight: weight };
-}
-
-function bmrForMale(h, w, a) {
-  return 13.397 * w + 4.799 * h - 5.677 * a + 88.362;
-}
-
-function bmrForFemale(h, w, a) {
-  return 9.247 * w + 3.098 * h - 4.33 * a + 447.593;
-}
-
-function calculateTdee(bmr, level) {
-  if (level == 1) {
-    return bmr * 1.5;
-  } else if (level == 2) {
-    return bmr * 1.75;
-  } else {
-    return bmr * 2.0;
-  }
-}
-
-function convertFtToCm(ft) {
-  return ft * 30.48;
-}
-
-function saveProfile(results) {
-  var db = window.firebaseDB;
-  var auth = window.firebaseAuth;
-  var user = auth.currentUser;
-
-  db.collection("users").doc(user.uid).set({
-    gender: selectedGender,
-    exerciseLevel: selectedExerciseLevel,
-    goal: selectedGoal,
-    heightUnit: selectedHeightUnit,
-    age: results.age,
-    height: results.height,
-    weight: results.weight,
-    tdee: results.tdee,
-    targetCalories: results.targetCalories,
-    updatedAt: new Date().toISOString()
-  }, { merge: true });
-}
-
-document.addEventListener('click', function (event) {
-  var infoButton = document.getElementById('info-button');
-  var infoTooltip = document.getElementById('info-tooltip');
-
-  if (infoTooltip.classList.contains('hidden')) {
-    return;
-  }
-
-  var node = event.target;
-  var isClickInsideButton = false;
-  while (node != null) {
-    if (node === infoButton) {
-      isClickInsideButton = true;
-      break;
-    }
-    node = node.parentNode;
-  }
-
-  node = event.target;
-  var isClickInsideTooltip = false;
-  while (node != null) {
-    if (node === infoTooltip) {
-      isClickInsideTooltip = true;
-      break;
-    }
-    node = node.parentNode;
-  }
-
-  if (!isClickInsideButton && !isClickInsideTooltip) {
-    infoTooltip.classList.add('hidden');
-  }
-});
-
-addEventListener("turbo:frame-load", function () {
-  updateVisibleElements();
-  setupTooltip();
 });

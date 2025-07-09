@@ -6,30 +6,26 @@ document.addEventListener('turbo:frame-load', function () {
     mealsData.where('date', '==', todayDate).get().then(function (querySnapshot) {
       var summedTotals = {};
 
-      if (querySnapshot.empty) {
-        window.handleNutrientTotals({});
-      } else {
-        querySnapshot.forEach(function (doc) {
-          var nutrients = doc.data().nutrients;
-          var keys = Object.keys(nutrients);
-          for (var i = 0; i < keys.length; i++) {
-            var nutrient = keys[i];
-            var value = nutrients[nutrient].value || 0;
-            var unitName = nutrients[nutrient].unitName || '';
-            if (!summedTotals[nutrient]) {
-              summedTotals[nutrient] = { value: 0, unitName: unitName };
-            }
-            summedTotals[nutrient].value += value;
+      querySnapshot.forEach(function (doc) {
+        var nutrients = doc.data().nutrients;
+        var keys = Object.keys(nutrients);
+        for (var i = 0; i < keys.length; i++) {
+          var nutrient = keys[i];
+          var value = nutrients[nutrient].value;
+          var unitName = nutrients[nutrient].unitName;
+          if (!summedTotals[nutrient]) {
+            summedTotals[nutrient] = { value: 0, unitName: unitName };
           }
-        });
-        window.handleNutrientTotals(summedTotals);
-      }
+          summedTotals[nutrient].value += value;
+        }
+      });
+
+      window.handleNutrientTotals(summedTotals);
     });
   });
 
   window.handleNutrientTotals = function (totals) {
     var rdi = getAdjustedRDI();
-
     var container = document.getElementById('progressBars');
     container.innerHTML = '';
 
@@ -40,13 +36,8 @@ document.addEventListener('turbo:frame-load', function () {
     }
 
     function createPieChart(label, value, unit, recommended) {
-      var truePercent = 0;
-      if (recommended > 0) {
-        truePercent = (value / recommended) * 100;
-      }
-
+      var truePercent = (value / recommended) * 100;
       var roundedTruePercent = Math.round(truePercent);
-
       var visualPercent = 0;
       if (roundedTruePercent < 100) {
         visualPercent = roundedTruePercent;
@@ -104,68 +95,14 @@ document.addEventListener('turbo:frame-load', function () {
     for (var i = 0; i < macros.length; i++) {
       var nutrient = macros[i];
       var data = totals[nutrient];
-      var recommended = rdi[nutrient];
-
       var val = 0;
       var unit = '';
       if (data) {
         val = data.value;
         unit = data.unitName;
       }
-      container.appendChild(createPieChart(nutrient, val, unit, recommended));
+      container.appendChild(createPieChart(nutrient, val, unit, rdi[nutrient]));
     }
-
-    var vitamins = [
-      'Vitamin C, total ascorbic acid',
-      'Vitamin D (D2 + D3)',
-      'Vitamin B-6',
-      'Vitamin B-12',
-      'Vitamin A, RAE',
-      'Vitamin E (alpha-tocopherol)',
-      'Vitamin K (phylloquinone)',
-      'Folate, DFE'
-    ];
-
-    var vitaminSum = 0;
-    var vitaminCount = 0;
-    for (var i = 0; i < vitamins.length; i++) {
-      var vit = vitamins[i];
-      if (totals[vit]) {
-        vitaminSum += totals[vit].value / rdi[vit];
-        vitaminCount++;
-      }
-    }
-
-    var vitaminAvg = 0;
-    if (vitaminCount > 0) {
-      vitaminAvg = vitaminSum / vitaminCount;
-    }
-    container.appendChild(createPieChart('Vitamins', vitaminAvg * 100, '%', 100));
-
-    var minerals = [
-      'Calcium, Ca',
-      'Iron, Fe',
-      'Potassium, K',
-      'Sodium, Na',
-      'Magnesium, Mg',
-      'Zinc, Zn'
-    ];
-
-    var mineralSum = 0;
-    var mineralCount = 0;
-    for (var i = 0; i < minerals.length; i++) {
-      var min = minerals[i];
-      if (totals[min]) {
-        mineralSum += totals[min].value / rdi[min];
-        mineralCount++;
-      }
-    }
-
-    var mineralAvg = 0;
-    if (mineralCount > 0) {
-      mineralAvg = mineralSum / mineralCount;
-    }
-    container.appendChild(createPieChart('Minerals', mineralAvg * 100, '%', 100));
   };
 
   function getAdjustedRDI() {
@@ -175,47 +112,16 @@ document.addEventListener('turbo:frame-load', function () {
       'Total lipid (fat)': 70,
       'Carbohydrate, by difference': 275,
       'Sugars, total including NLEA': 50,
-      'Fiber, total dietary': 28,
-      'Calcium, Ca': 1300,
-      'Iron, Fe': 18,
-      'Potassium, K': 4700,
-      'Sodium, Na': 2300,
-      'Magnesium, Mg': 420,
-      'Zinc, Zn': 11,
-      'Vitamin C, total ascorbic acid': 90,
-      'Vitamin D (D2 + D3)': 20,
-      'Vitamin B-6': 1.7,
-      'Vitamin B-12': 2.4,
-      'Vitamin A, RAE': 900,
-      'Vitamin E (alpha-tocopherol)': 15,
-      'Vitamin K (phylloquinone)': 120,
-      'Folate, DFE': 400
+      'Fiber, total dietary': 28
     };
 
-    var age = parseFloat(localStorage.getItem("age")) || 30;
-    var gender = parseInt(localStorage.getItem("gender")) || 1;
-    var weight = parseFloat(localStorage.getItem("weight")) || 70;
-    var tdee = parseInt(localStorage.getItem("calculatedTdee")) || 2000;
+    var age = parseFloat(localStorage.getItem("age"));
+    var gender = parseInt(localStorage.getItem("gender"));
+    var weight = parseFloat(localStorage.getItem("weight"));
+    var tdee = parseInt(localStorage.getItem("calculatedTdee"));
 
-    if (tdee > 0) {
-      rdi['Energy'] = tdee;
-    }
-
+    rdi['Energy'] = tdee;
     rdi['Protein'] = weight * 0.8;
-
-    if (age > 50) {
-      rdi['Calcium, Ca'] = 1200;
-    }
-
-    if (gender === 1) {
-      rdi['Iron, Fe'] = 8;
-    } else {
-      rdi['Iron, Fe'] = 18;
-    }
-
-    if (age > 70) {
-      rdi['Vitamin D (D2 + D3)'] = 25;
-    }
 
     return rdi;
   }
