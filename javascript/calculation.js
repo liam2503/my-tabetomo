@@ -1,223 +1,313 @@
+// Global variables for DOM elements and selected states
 var inputHeight, inputWeight, inputAge, inputFt;
 var genderButtonsContainer,
   exerciseLevelButtonsContainer,
   selectionButtonsContainer;
 var heightUnitSelectionContainer, cmInputContainer, ftInputContainer;
 
-var selectedGender = 1;
-var selectedExerciseLevel = 2;
-var selectedGoal = 2;
-var selectedHeightUnit = "cm";
+// Default selected values for user profile setup
+var selectedGender = 1; // Default to Male
+var selectedExerciseLevel = 2; // Default to Occasionally Active
+var selectedGoal = 2; // Default to Maintain Weight
+var selectedHeightUnit = "cm"; // Default to Centimeters
 
+/**
+ * Updates a single field in the current user's Firestore profile.
+ * This uses the 'update' method for efficient, partial document updates.
+ * @param {string} fieldName The name of the field to update in Firestore (e.g., 'age', 'gender').
+ * @param {*} fieldValue The value to set for the specified field.
+ */
+function updateProfileField(fieldName, fieldValue) {
+  const db = window.firebaseDB;
+  const auth = window.firebaseAuth;
+  const user = auth.currentUser;
+
+  if (user) {
+    // Create an object with the specific field to update and a timestamp
+    const updateData = {
+      [fieldName]: fieldValue, // Dynamically sets the field name
+      updatedAt: new Date().toISOString() // Updates the timestamp on every change
+    };
+
+    db.collection("users").doc(user.uid).update(updateData)
+      .then(() => {
+        console.log(`Firestore: '${fieldName}' updated successfully to ${fieldValue}.`);
+      })
+      .catch((error) => {
+        console.error(`Firestore Error: Failed to update '${fieldName}':`, error);
+      });
+  } else {
+    console.warn("Firestore: No user logged in. Cannot update profile field.");
+  }
+}
+
+/**
+ * Initializes/re-initializes all dynamic elements and event listeners
+ * within the tutorial frame. This function is crucial for Turbo Frames
+ * as it ensures listeners are attached to new DOM content.
+ */
 function updateVisibleElements() {
-  var tutorialFrame = document.getElementById("tutorial");
+  const tutorialFrame = document.getElementById("tutorial");
+  if (!tutorialFrame) {
+    console.warn("updateVisibleElements: #tutorial frame not found.");
+    return;
+  }
 
+  // Get references to input elements within the tutorial frame
   inputHeight = tutorialFrame.querySelector("#height");
   inputWeight = tutorialFrame.querySelector("#weight");
   inputAge = tutorialFrame.querySelector("#age");
   inputFt = tutorialFrame.querySelector("#ft");
 
+  // Get references to button containers within the tutorial frame
   genderButtonsContainer = tutorialFrame.querySelector("#gender");
-  exerciseLevelButtonsContainer =
-    tutorialFrame.querySelector("#exercise-level");
+  exerciseLevelButtonsContainer = tutorialFrame.querySelector("#exercise-level");
   selectionButtonsContainer = tutorialFrame.querySelector("#selection");
-  heightUnitSelectionContainer = tutorialFrame.querySelector(
-    "#height-unit-selection"
-  );
+  heightUnitSelectionContainer = tutorialFrame.querySelector("#height-unit-selection");
   cmInputContainer = tutorialFrame.querySelector("#cm-input-container");
   ftInputContainer = tutorialFrame.querySelector("#ft-input-container");
 
-  var genderButtons = genderButtonsContainer.querySelectorAll("button");
-  for (var i = 0; i < genderButtons.length; i++) {
-    genderButtons[i].addEventListener("click", function () {
-      selectedGender = parseInt(this.dataset.value);
-      handleButtonSelection(genderButtonsContainer, selectedGender);
-    });
-  }
-  handleButtonSelection(genderButtonsContainer, selectedGender);
+  // --- Initialize and attach listeners for Gender Selection ---
+  const genderButtons = genderButtonsContainer.querySelectorAll("button");
+  genderButtons.forEach(button => {
+    button.removeEventListener("click", handleGenderSelection); // Remove old to prevent duplicates
+    button.addEventListener("click", handleGenderSelection);
+  });
+  handleButtonSelection(genderButtonsContainer, selectedGender); // Set initial UI state
 
-  var exerciseButtons =
-    exerciseLevelButtonsContainer.querySelectorAll("button");
-  for (var i = 0; i < exerciseButtons.length; i++) {
-    exerciseButtons[i].addEventListener("click", function () {
-      selectedExerciseLevel = parseInt(this.dataset.value);
-      handleButtonSelection(
-        exerciseLevelButtonsContainer,
-        selectedExerciseLevel
-      );
-    });
-  }
-  handleButtonSelection(exerciseLevelButtonsContainer, selectedExerciseLevel);
+  // --- Initialize and attach listeners for Exercise Level Selection ---
+  const exerciseButtons = exerciseLevelButtonsContainer.querySelectorAll("button");
+  exerciseButtons.forEach(button => {
+    button.removeEventListener("click", handleExerciseLevelSelection);
+    button.addEventListener("click", handleExerciseLevelSelection);
+  });
+  handleButtonSelection(exerciseLevelButtonsContainer, selectedExerciseLevel); // Set initial UI state
 
-  var goalButtons = selectionButtonsContainer.querySelectorAll("button");
-  for (var i = 0; i < goalButtons.length; i++) {
-    goalButtons[i].addEventListener("click", function () {
-      selectedGoal = parseInt(this.dataset.value);
-      handleButtonSelection(selectionButtonsContainer, selectedGoal);
-    });
-  }
-  handleButtonSelection(selectionButtonsContainer, selectedGoal);
+  // --- Initialize and attach listeners for Goal Selection ---
+  const goalButtons = selectionButtonsContainer.querySelectorAll("button");
+  goalButtons.forEach(button => {
+    button.removeEventListener("click", handleGoalSelection);
+    button.addEventListener("click", handleGoalSelection);
+  });
+  handleButtonSelection(selectionButtonsContainer, selectedGoal); // Set initial UI state
 
-  var heightUnitButtons =
-    heightUnitSelectionContainer.querySelectorAll("button");
-  for (var i = 0; i < heightUnitButtons.length; i++) {
-    heightUnitButtons[i].addEventListener("click", function () {
-      selectedHeightUnit = this.dataset.unit;
-      handleUnitButtonSelection(
-        heightUnitSelectionContainer,
-        selectedHeightUnit
-      );
-    });
-  }
-  handleUnitButtonSelection(heightUnitSelectionContainer, selectedHeightUnit);
+  // --- Initialize and attach listeners for Height Unit Selection ---
+  const heightUnitButtons = heightUnitSelectionContainer.querySelectorAll("button");
+  heightUnitButtons.forEach(button => {
+    button.removeEventListener("click", handleHeightUnitSelection);
+    button.addEventListener("click", handleHeightUnitSelection);
+  });
+  handleUnitButtonSelection(heightUnitSelectionContainer, selectedHeightUnit); // Set initial UI state
 
-  var nextStageBtns = [
-    { id: "next-stage-2", validate: validateAge },
-    { id: "next-stage-3", validate: validateHeight },
-    { id: "next-stage-4", validate: validateWeight },
+  // --- Configure and attach listeners for "Next Stage" buttons ---
+  const nextStageBtnsConfig = [
+    { id: "next-stage-2", validate: validateAge, fieldName: "age", inputElement: inputAge },
+    { id: "next-stage-3", validate: validateHeight, fieldName: "height", inputElement: inputHeight, ftInputElement: inputFt }, // Special handling for height
+    { id: "next-stage-4", validate: validateWeight, fieldName: "weight", inputElement: inputWeight },
   ];
 
-  for (var i = 0; i < nextStageBtns.length; i++) {
-    var stage = nextStageBtns[i];
-    tutorialFrame
-      .querySelector("#" + stage.id)
-      .addEventListener("click", function (e) {
-        if (!stage.validate()) {
-          e.preventDefault();
+  nextStageBtnsConfig.forEach(stageConfig => {
+    const nextButton = tutorialFrame.querySelector(`#${stageConfig.id}`);
+    if (nextButton) {
+      // Create a specific handler to pass stageConfig correctly
+      const stageClickHandler = function(e) {
+        if (!stageConfig.validate()) {
+          e.preventDefault(); // Prevent moving to next stage if validation fails
+        } else {
+          // If validation passes, update the specific field in Firestore
+          let valueToUpdate;
+          let fieldNameToUpdate;
+
+          if (stageConfig.fieldName === "height") {
+            // Handle height based on the currently selected unit
+            if (selectedHeightUnit === "cm") {
+              valueToUpdate = parseFloat(stageConfig.inputElement.value);
+              fieldNameToUpdate = "height"; // Store in 'height' field (CM)
+              updateProfileField("heightFt", null); // Clear 'heightFt' if CM is selected
+            } else { // selectedHeightUnit === "ft"
+              valueToUpdate = parseFloat(stageConfig.ftInputElement.value);
+              fieldNameToUpdate = "heightFt"; // Store in 'heightFt' field (Feet)
+              updateProfileField("height", null); // Clear 'height' if FT is selected
+            }
+          } else {
+            // For age and weight, directly use the input element value
+            valueToUpdate = parseFloat(stageConfig.inputElement.value);
+            fieldNameToUpdate = stageConfig.fieldName;
+          }
+
+          if (!isNaN(valueToUpdate) && valueToUpdate > 0) {
+            updateProfileField(fieldNameToUpdate, valueToUpdate);
+          }
         }
-      });
+      };
+      nextButton.removeEventListener("click", stageClickHandler); // Remove old listener
+      nextButton.addEventListener("click", stageClickHandler); // Add new listener
+    }
+  });
+
+  // --- Configure and attach listener for "Go to Game" button ---
+  const goToGameButton = tutorialFrame.querySelector("#go-to-game");
+  if (goToGameButton) {
+    goToGameButton.removeEventListener("click", handleGoToGame); // Remove old listener
+    goToGameButton.addEventListener("click", handleGoToGame); // Add new listener
   }
 
-  tutorialFrame
-    .querySelector("#go-to-game")
-    .addEventListener("click", function (e) {
-      e.preventDefault();
-
-      if (!validateAge() || !validateHeight() || !validateWeight()) {
-        return;
-      }
-
-      var results = calculate();
-
-      saveProfile(results);
-      localStorage.setItem("calculatedTdee", results.tdee);
-      localStorage.setItem("calculatedTargetCalories", results.targetCalories);
-    });
-
-  var targetCaloriesDisplay = tutorialFrame.querySelector(
-    "#targetCaloriesDisplay"
-  );
-  var calculatedTargetCalories = localStorage.getItem(
-    "calculatedTargetCalories"
-  );
-  targetCaloriesDisplay.textContent =
-    parseFloat(calculatedTargetCalories).toFixed(0) + " kcal";
+  // --- Display Target Calories (if available from localStorage) ---
+  const targetCaloriesDisplay = tutorialFrame.querySelector("#targetCaloriesDisplay");
+  const calculatedTargetCalories = localStorage.getItem("calculatedTargetCalories");
+  if (targetCaloriesDisplay) {
+    if (calculatedTargetCalories) {
+      targetCaloriesDisplay.textContent = parseFloat(calculatedTargetCalories).toFixed(0) + " kcal";
+    } else {
+      targetCaloriesDisplay.textContent = "0 kcal"; // Default display
+    }
+  }
 }
 
-function validateAge() {
-  var age = parseFloat(inputAge.value);
-  if (age <= 0 || isNaN(age)) {
-    return false;
-  } else {
-    return true;
+// --- Event Handlers for Button Selections ---
+function handleGenderSelection() {
+  selectedGender = parseInt(this.dataset.value);
+  handleButtonSelection(genderButtonsContainer, selectedGender);
+  updateProfileField("gender", selectedGender);
+}
+
+function handleExerciseLevelSelection() {
+  selectedExerciseLevel = parseInt(this.dataset.value);
+  handleButtonSelection(exerciseLevelButtonsContainer, selectedExerciseLevel);
+  updateProfileField("exerciseLevel", selectedExerciseLevel);
+}
+
+function handleGoalSelection() {
+  selectedGoal = parseInt(this.dataset.value);
+  handleButtonSelection(selectionButtonsContainer, selectedGoal);
+  updateProfileField("goal", selectedGoal);
+}
+
+function handleHeightUnitSelection() {
+  const prevSelectedHeightUnit = selectedHeightUnit;
+  selectedHeightUnit = this.dataset.unit;
+  handleUnitButtonSelection(heightUnitSelectionContainer, selectedHeightUnit);
+  updateProfileField("heightUnit", selectedHeightUnit);
+
+  // Clear the irrelevant input and update Firestore
+  if (selectedHeightUnit === "cm" && prevSelectedHeightUnit !== "cm") {
+    inputFt.value = ""; // Clear feet input
+    updateProfileField("heightFt", null); // Remove feet value from DB
+  } else if (selectedHeightUnit === "ft" && prevSelectedHeightUnit !== "ft") {
+    inputHeight.value = ""; // Clear centimeter input
+    updateProfileField("height", null); // Remove centimeter value from DB
   }
+}
+
+/**
+ * Handles the "Go to Game" button click. Performs final validation,
+ * calculates TDEE/Calories, and saves the complete profile to Firestore.
+ * @param {Event} e The click event object.
+ */
+function handleGoToGame(e) {
+  e.preventDefault();
+
+  // Final validation of all required fields
+  if (!validateAge() || !validateHeight() || !validateWeight()) {
+    console.warn("Please complete all required fields correctly before proceeding.");
+    // Optionally, show a user-facing error message
+    return;
+  }
+
+  // Perform calorie calculations
+  const results = calculate();
+
+  // Save the complete profile, including calculated values, to Firestore.
+  // This uses `set({ ... }, { merge: true })` to ensure all fields are
+  // present and consistent in the database upon completion.
+  saveProfile(results);
+
+  // Store calculated values in localStorage for immediate use or display on other pages
+  localStorage.setItem("calculatedTdee", results.tdee);
+  localStorage.setItem("calculatedTargetCalories", results.targetCalories);
+
+  // Optional: Navigate to the game page or next section after successful save
+  // For example: window.location.href = "/your-game-page.html";
+}
+
+// --- Validation Functions ---
+function validateAge() {
+  const age = parseFloat(inputAge.value);
+  return age > 0 && !isNaN(age);
 }
 
 function validateHeight() {
-  var height = parseFloat(inputHeight.value);
-  var ftValue = parseFloat(inputFt.value);
-  if (selectedHeightUnit == "cm") {
-    if (height <= 0 || isNaN(height)) {
-      return false;
-    } else {
-      return true;
-    }
-  } else {
-    if (ftValue <= 0 || isNaN(ftValue)) {
-      return false;
-    } else {
-      return true;
-    }
-  }
+  const isCmSelected = selectedHeightUnit === "cm";
+  const heightValue = isCmSelected ? parseFloat(inputHeight.value) : parseFloat(inputFt.value);
+  return heightValue > 0 && !isNaN(heightValue);
 }
 
 function validateWeight() {
-  var weight = parseFloat(inputWeight.value);
-  if (weight <= 0 || isNaN(weight)) {
-    return false;
-  } else {
-    return true;
-  }
+  const weight = parseFloat(inputWeight.value);
+  return weight > 0 && !isNaN(weight);
 }
 
+// --- UI Helper Functions for Button Styling ---
 function handleButtonSelection(container, selectedValue) {
-  var buttons = container.querySelectorAll("button");
-  var i = 0;
-  while (i < buttons.length) {
-    buttons[i].classList.remove("selected-button");
-    i++;
+  const buttons = container.querySelectorAll("button");
+  buttons.forEach(button => {
+    button.classList.remove("selected-button"); // Remove from all
+  });
+  const selectedButton = container.querySelector(`button[data-value='${selectedValue}']`);
+  if (selectedButton) {
+    selectedButton.classList.add("selected-button"); // Add to the selected one
   }
-  var selectedButton = container.querySelector(
-    "button[data-value='" + selectedValue + "']"
-  );
-  selectedButton.classList.add("selected-button");
 }
 
 function handleUnitButtonSelection(container, selectedUnit) {
-  var buttons = container.querySelectorAll("button");
-  for (var i = 0; i < buttons.length; i++) {
-    buttons[i].classList.remove("selected-unit-button");
-    buttons[i].classList.remove("bg-blue-500");
-    buttons[i].classList.remove("text-white");
-    buttons[i].classList.add("bg-gray-200");
-    buttons[i].classList.add("text-gray-800");
+  const buttons = container.querySelectorAll("button");
+  buttons.forEach(button => {
+    button.classList.remove("selected-unit-button", "bg-blue-500", "text-white");
+    button.classList.add("bg-gray-200", "text-gray-800"); // Reset styling
+  });
+  const clickedButton = container.querySelector(`button[data-unit='${selectedUnit}']`);
+  if (clickedButton) {
+    clickedButton.classList.remove("bg-gray-200", "text-gray-800");
+    clickedButton.classList.add("bg-blue-500", "text-white", "selected-unit-button"); // Apply selected styling
   }
-  var clickedButton = container.querySelector(
-    "button[data-unit='" + selectedUnit + "']"
-  );
-  clickedButton.classList.remove("bg-gray-200");
-  clickedButton.classList.remove("text-gray-800");
-  clickedButton.classList.add("bg-blue-500");
-  clickedButton.classList.add("text-white");
-  clickedButton.classList.add("selected-unit-button");
 
-  if (selectedUnit == "cm") {
+  // Toggle visibility of CM/FT input fields
+  if (selectedUnit === "cm") {
     cmInputContainer.classList.remove("hidden");
     ftInputContainer.classList.add("hidden");
-    inputFt.value = "";
   } else {
     cmInputContainer.classList.add("hidden");
     ftInputContainer.classList.remove("hidden");
-    inputHeight.value = "";
   }
 }
 
+// --- Core Calculation Logic ---
 function calculate() {
-  var heightInCm;
-  if (selectedHeightUnit == "ft") {
+  let heightInCm;
+  if (selectedHeightUnit === "ft") {
     heightInCm = convertFtToCm(parseFloat(inputFt.value));
   } else {
     heightInCm = parseFloat(inputHeight.value);
   }
 
-  var weight = parseFloat(inputWeight.value);
-  var age = parseFloat(inputAge.value);
+  const weight = parseFloat(inputWeight.value);
+  const age = parseFloat(inputAge.value);
 
-  var bmr;
-  if (selectedGender == 1) {
+  let bmr;
+  if (selectedGender === 1) { // Male
     bmr = bmrForMale(heightInCm, weight, age);
-  } else {
+  } else { // Female
     bmr = bmrForFemale(heightInCm, weight, age);
   }
 
-  var tdee = calculateTdee(bmr, selectedExerciseLevel);
+  const tdee = calculateTdee(bmr, selectedExerciseLevel);
 
-  var targetCalories;
-  if (selectedGoal == 1) {
+  let targetCalories;
+  if (selectedGoal === 1) { // Lose Weight
     targetCalories = tdee - 300;
-  } else if (selectedGoal == 3) {
+  } else if (selectedGoal === 3) { // Gain Weight
     targetCalories = tdee + 300;
-  } else {
+  } else { // Maintain Weight
     targetCalories = tdee;
   }
 
@@ -225,7 +315,7 @@ function calculate() {
     tdee: tdee,
     targetCalories: targetCalories,
     age: age,
-    height: heightInCm,
+    height: heightInCm, // Always return height in CM for calculations
     weight: weight,
   };
 }
@@ -239,11 +329,11 @@ function bmrForFemale(h, w, a) {
 }
 
 function calculateTdee(bmr, level) {
-  if (level == 1) {
+  if (level === 1) { // Sedentary
     return bmr * 1.5;
-  } else if (level == 2) {
+  } else if (level === 2) { // Lightly Active
     return bmr * 1.75;
-  } else {
+  } else { // Active
     return bmr * 2.0;
   }
 }
@@ -252,62 +342,193 @@ function convertFtToCm(ft) {
   return ft * 30.48;
 }
 
+/**
+ * Saves the complete user profile data to Firestore when the setup is finalized.
+ * This function uses `set` with `{ merge: true }` to ensure all core profile
+ * fields are present and updated without deleting other potentially unrelated fields.
+ * @param {object} results The calculated TDEE and target calories, along with age, height, weight.
+ */
 function saveProfile(results) {
-  var db = window.firebaseDB;
-  var auth = window.firebaseAuth;
-  var user = auth.currentUser;
+  const db = window.firebaseDB;
+  const auth = window.firebaseAuth;
+  const user = auth.currentUser;
 
-  db.collection("users").doc(user.uid).set(
-    {
-      gender: selectedGender,
-      exerciseLevel: selectedExerciseLevel,
-      goal: selectedGoal,
-      heightUnit: selectedHeightUnit,
-      age: results.age,
-      height: results.height,
-      weight: results.weight,
-      tdee: results.tdee,
-      targetCalories: results.targetCalories,
-      updatedAt: new Date().toISOString(),
-    },
-    { merge: true }
-  );
+  if (user) {
+    db.collection("users").doc(user.uid).set(
+      {
+        gender: selectedGender,
+        exerciseLevel: selectedExerciseLevel,
+        goal: selectedGoal,
+        heightUnit: selectedHeightUnit,
+        age: results.age,
+        height: results.height, // Stored in CM
+        heightFt: selectedHeightUnit === "ft" ? parseFloat(inputFt.value) : null, // Store original ft value if applicable
+        weight: results.weight,
+        tdee: results.tdee,
+        targetCalories: results.targetCalories,
+        updatedAt: new Date().toISOString(), // Final timestamp for the complete profile
+      },
+      { merge: true } // Ensures new data is merged with existing, not overwritten entirely
+    )
+    .then(() => {
+      console.log("Firestore: Final user profile saved/merged successfully!");
+    })
+    .catch((error) => {
+      console.error("Firestore Error: Failed to save final profile data:", error);
+    });
+  } else {
+    console.warn("Firestore: No user logged in for final profile save.");
+  }
 }
 
+// --- Tooltip Functionality ---
+function setupTooltip() {
+  const infoButton = document.getElementById("info-button");
+  const infoTooltip = document.getElementById("info-tooltip");
+
+  if (infoButton && infoTooltip) {
+    infoButton.removeEventListener("click", toggleInfoTooltip); // Remove old to prevent duplicates
+    infoButton.addEventListener("click", toggleInfoTooltip);
+  }
+}
+
+function toggleInfoTooltip(event) {
+  event.stopPropagation(); // Prevent click from closing immediately
+  const infoTooltip = document.getElementById("info-tooltip");
+  if (infoTooltip) {
+    infoTooltip.classList.toggle("hidden");
+  }
+}
+
+// Global click listener to close tooltip when clicking outside
 document.addEventListener("click", function (event) {
-  var infoButton = document.getElementById("info-button");
-  var infoTooltip = document.getElementById("info-tooltip");
+  const infoButton = document.getElementById("info-button");
+  const infoTooltip = document.getElementById("info-tooltip");
 
-  if (infoTooltip.classList.contains("hidden")) {
-    return;
+  if (!infoTooltip || infoTooltip.classList.contains("hidden")) {
+    return; // Do nothing if tooltip is hidden or not found
   }
 
-  var node = event.target;
-  var isClickInsideButton = false;
-  while (node != null) {
-    if (node === infoButton) {
-      isClickInsideButton = true;
-      break;
-    }
-    node = node.parentNode;
-  }
-
-  node = event.target;
-  var isClickInsideTooltip = false;
-  while (node != null) {
-    if (node === infoTooltip) {
-      isClickInsideTooltip = true;
-      break;
-    }
-    node = node.parentNode;
-  }
+  const isClickInsideButton = infoButton && infoButton.contains(event.target);
+  const isClickInsideTooltip = infoTooltip.contains(event.target);
 
   if (!isClickInsideButton && !isClickInsideTooltip) {
-    infoTooltip.classList.add("hidden");
+    infoTooltip.classList.add("hidden"); // Hide if click is outside both
   }
 });
 
-addEventListener("turbo:frame-load", function () {
-  updateVisibleElements();
-  setupTooltip();
+// --- Turbo Frames Load Listener (Main Entry Point) ---
+// This listener fires when *any* Turbo Frame loads new content.
+document.addEventListener("turbo:frame-load", function (event) {
+  // Check if the loaded content is for the user profile display page (where the edit button exists)
+  if (document.getElementById("user-gender-display")) {
+    const auth = window.firebaseAuth;
+    const db = window.firebaseDB;
+    const user = auth.currentUser;
+
+    if (user) {
+      db.collection("users")
+        .doc(user.uid)
+        .get()
+        .then(function (doc) {
+          if (doc.exists) {
+            populateUserData(doc.data());
+          } else {
+            console.log("Firestore: No user document found for ID:", user.uid);
+          }
+        })
+        .catch(function (error) {
+          console.error("Firestore Error: Error fetching user document:", error);
+        });
+    } else {
+      console.warn("Profile Display: No user logged in to fetch profile data.");
+    }
+
+    // Attach click listener for the edit profile button on the profile display page
+    const editProfileButton = document.getElementById("edit-profile-button");
+    if (editProfileButton) {
+      editProfileButton.removeEventListener("click", handleEditProfileClick); // Prevent duplicate listeners
+      editProfileButton.addEventListener("click", handleEditProfileClick);
+    }
+  }
+
+  // Crucially, this block runs *every time* a turbo frame loads,
+  // including when `overlays/tutorial.html` is loaded into the `#tutorial` frame.
+  // It's the primary mechanism to re-initialize the tutorial's interactive elements.
+  // We do not need a separate event listener in `handleEditProfileClick` for this specific case.
+  if (event.target && event.target.id === "tutorial") {
+      console.log("Turbo Frame '#tutorial' loaded/reloaded. Initializing tutorial elements.");
+      updateVisibleElements(); // Re-initialize all elements and listeners within the tutorial frame
+      setupTooltip(); // Re-initialize tooltip (if it's part of the tutorial frame)
+  }
+});
+
+/**
+ * Handles the click event for the "Edit Profile" button.
+ * Triggers animation and navigates Turbo Frames.
+ * @param {Event} e The click event object.
+ */
+function handleEditProfileClick(e) {
+  e.preventDefault(); // Prevent default button behavior
+
+  // Animation for toolbar (using anime.js)
+  anime({
+    targets: "#icon-toolbar",
+    translateY: [0, 50],
+    opacity: [1, 0],
+    delay: 0,
+    duration: 500,
+    easing: "easeOutExpo",
+    complete: () => {
+      // After animation completes, perform Turbo Frame navigation
+      Turbo.visit("overlays/tutorial.html", { frame: "tutorial" });
+
+      // Clear the overlay frame content if it exists
+      const overlayFrame = document.getElementById("overlay");
+      if (overlayFrame) {
+        overlayFrame.innerHTML = "";
+      }
+    }
+  });
+}
+
+
+/**
+ * Populates user data into the profile display elements.
+ * @param {object} data User data fetched from Firestore.
+ */
+function populateUserData(data) {
+  const genderMap = { 1: "Male", 2: "Female" };
+  const activityMap = { 1: "Rarely", 2: "Occasionally", 3: "Frequently" };
+  const goalMap = { 1: "Lose Weight", 2: "Maintain Weight", 3: "Gain Weight" };
+
+  document.getElementById("profile-title").textContent = `${data.name || 'Your'}'s Profile`;
+  document.getElementById("user-gender-display").textContent = genderMap[data.gender] || "N/A";
+  document.getElementById("user-age-display").textContent = data.age ? `${data.age} years` : "N/A";
+
+  // Display height based on the stored unit or default to CM
+  let displayHeight = "N/A";
+  if (data.heightUnit === "ft" && data.heightFt) {
+      displayHeight = `${data.heightFt} ft`;
+  } else if (data.height) { // Default to CM if unit not set or is CM
+      displayHeight = `${data.height.toFixed(0)} cm`;
+  }
+  document.getElementById("user-height-display").textContent = displayHeight;
+
+  document.getElementById("user-weight-display").textContent = data.weight ? `${data.weight} kg` : "N/A";
+  document.getElementById("user-activity-display").textContent = activityMap[data.exerciseLevel] || "N/A";
+  document.getElementById("user-goal-display").textContent = goalMap[data.goal] || "N/A";
+  document.getElementById("user-calories-display").textContent = data.targetCalories ? `${data.targetCalories.toFixed(0)} kcal` : "-- kcal";
+  document.getElementById("user-streak-display").textContent = data.streak ? `${data.streak} days` : "-- days";
+  document.getElementById("user-join-date-display").textContent = data['join-date'] ? data['join-date'] : "N/A";
+}
+
+// Initial DOMContentLoaded listener for direct page loads (non-Turbo Frame scenarios)
+document.addEventListener("DOMContentLoaded", function() {
+    // Only run updateVisibleElements and setupTooltip if Turbo Frames is NOT previewing,
+    // which indicates a direct initial page load.
+    if (!document.documentElement.hasAttribute('data-turbo-preview')) {
+        updateVisibleElements();
+        setupTooltip();
+    }
 });

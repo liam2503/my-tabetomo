@@ -7,22 +7,27 @@ document.addEventListener("turbo:frame-load", function () {
     const applyButton = document.getElementById("apply-settings-button");
 
     // Access Firebase auth and db from the global window object
+    // These are assumed to be initialized and available from your main app setup
     const auth = window.firebaseAuth;
     const db = window.firebaseDB;
-    const user = auth.currentUser;
+    const user = auth.currentUser; // Get the currently logged-in user
 
     // Function to load settings from Firestore and populate the dropdowns
     function loadSettingsFromFirestore() {
       if (user) {
+        // Get the user's document from the "users" collection
         db.collection("users").doc(user.uid).get().then(function(doc) {
           if (doc.exists) {
             const userData = doc.data();
+            // Populate the pet selection dropdown if data exists
             if (userData.selectedPet) {
               petSelect.value = userData.selectedPet;
             }
-            if (userData.music) { // Using 'music' as the variable name for consistency
+            // Populate the music selection dropdown
+            if (userData.music) {
               musicSelect.value = userData.music;
             }
+            // Populate the background selection dropdown
             if (userData.selectedBackground) {
               backgroundSelect.value = userData.selectedBackground;
             }
@@ -35,7 +40,7 @@ document.addEventListener("turbo:frame-load", function () {
       }
     }
 
-    // Load settings when the frame loads
+    // Load settings when the Turbo Frame loads
     loadSettingsFromFirestore();
 
     // Event listener for the Apply Settings button
@@ -43,10 +48,12 @@ document.addEventListener("turbo:frame-load", function () {
       if (user) {
         // Save selected values to Firestore
         db.collection("users").doc(user.uid).set({
-          selectedPet: petSelect.value,
+          // --- THIS LINE SAVES THE SELECTED PET TO FIRESTORE ---
+          selectedPet: petSelect.value, // Get the value from the pet-select dropdown
+          // ----------------------------------------------------
           music: musicSelect.value, // Save music setting
           selectedBackground: backgroundSelect.value
-        }, { merge: true }) // Use merge: true to update only these fields
+        }, { merge: true }) // Use merge: true to update only these fields without overwriting others
         .then(function() {
           console.log("User settings successfully written to Firestore!");
           // Redirect to game.html after saving
