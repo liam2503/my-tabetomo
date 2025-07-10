@@ -35,6 +35,7 @@ window.firebaseAuth.onAuthStateChanged(async (user) => {
       walkFrames: ["walk/sprite_0.png", "walk/sprite_1.png", "walk/sprite_2.png", "walk/sprite_3.png"],
       interactTexture: "cat_heart.png",
       sound: "sounds/meow.mp3",
+      volume: 1.0, // <-- Volume for the cat
       walkOffsetY: 20,
       walkScale: 0.5,
       flipMultiplier: (d) => (d === 1 ? -1 : 1),
@@ -44,11 +45,12 @@ window.firebaseAuth.onAuthStateChanged(async (user) => {
       basePath: "graphics/rabbit/",
       defaultSit: "sit/sprite_1.png",
       blinkFrames: ["sit/sprite_2.png", "sit/sprite_3.png", "sit/sprite_4.png", "sit/sprite_5.png", "sit/sprite_6.png"],
-      walkFrames: ["jump/sprite_0.png", "jump/sprite_1.png", "jump/sprite_2.png", "jump/sprite_3.png"],
+      walkFrames: ["jump/sprite_0.png", "jump/sprite_1.png", "jump/sprite_2.png", "jump/sprite_3.png" , "jump/sprite_4.png" , "jump/sprite_5.png", "jump/sprite_6.png", "jump/sprite_7.png", "jump/sprite_8.png"],
       interactTexture: "rabbit_heart.png",
       sound: "sounds/squeak.mp3",
-      walkOffsetY: 10,
-      walkScale: 0.6,
+      volume: 2.0, // <-- Volume for the bunny
+      walkOffsetY: 0,
+      walkScale: 1.0,
       flipMultiplier: (d) => (d === 1 ? -1 : 1),
       isAlwaysAnimated: false,
     },
@@ -60,7 +62,8 @@ window.firebaseAuth.onAuthStateChanged(async (user) => {
       walkFrames: [],
       interactTexture: "slime_heart.png",
       sound: "sounds/squish.mp3",
-      walkOffsetY: 5,
+      volume: 0.7, // <-- Volume for the slime (e.g., slightly louder)
+      walkOffsetY: 0,
       walkScale: 1.0,
       flipMultiplier: (d) => (d === 1 ? 1 : -1),
       isAlwaysAnimated: true,
@@ -148,10 +151,10 @@ window.firebaseAuth.onAuthStateChanged(async (user) => {
 
   const interactTexture = allTextures[currentPetData.basePath + currentPetData.interactTexture];
 
-  // 5. Initialize Sound
+  // 5. Initialize Sound (Now uses the individual volume)
   const petSound = new Howl({
     src: [currentPetData.sound],
-    volume: 0.5,
+    volume: currentPetData.volume, // Uses the volume from the config object
   });
 
   // 6. Create the main PIXI Sprite/AnimatedSprite for the selected pet
@@ -367,15 +370,20 @@ window.firebaseAuth.onAuthStateChanged(async (user) => {
           pet.animationSpeed = currentPetData.animationSpeed;
 
       } else if (currentActiveSprite instanceof PIXI.AnimatedSprite) {
-          pet.x = currentActiveSprite.x;
-          pet.y = currentActiveSprite.y - currentPetData.walkOffsetY;
-          pet.scale.set(
-            Math.abs(currentActiveSprite.scale.x) / currentPetData.walkScale,
-            Math.abs(currentActiveSprite.scale.y) / currentPetData.walkScale
-          );
-          app.stage.removeChild(currentActiveSprite);
-          app.stage.addChild(pet);
-      }
+    // --- Start of Fix ---
+    currentActiveSprite.stop(); // Stop the animation
+    currentActiveSprite.off("pointerdown", handleInteraction); // Remove the listener
+    // --- End of Fix ---
+
+    pet.x = currentActiveSprite.x;
+    pet.y = currentActiveSprite.y - currentPetData.walkOffsetY;
+    pet.scale.set(
+      Math.abs(currentActiveSprite.scale.x) / currentPetData.walkScale,
+      Math.abs(currentActiveSprite.scale.y) / currentPetData.walkScale
+    );
+    app.stage.removeChild(currentActiveSprite);
+    app.stage.addChild(pet);
+}
       currentActiveSprite = pet;
       pet.texture = defaultSitTexture;
       petState = "sitting";
@@ -388,7 +396,7 @@ window.firebaseAuth.onAuthStateChanged(async (user) => {
     clearTimeout(blinkTimeout);
     clearTimeout(walkTimeout);
 
-    const isWalkingLikely = Math.random() < 0.2;
+    const isWalkingLikely = Math.random() < 0.7;
     if (isWalkingLikely) {
       const delayBeforeWalk = Math.random() * (7000 - 3000) + 3000;
       walkTimeout = setTimeout(startWalkAnimation, delayBeforeWalk);
