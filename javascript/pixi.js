@@ -402,7 +402,7 @@ if (!currentPetData.isAlwaysAnimated) {
 
     const isWalkingLikely = Math.random() < 0.7;
     if (isWalkingLikely) {
-      const delayBeforeWalk = Math.random() * (7000 - 3000) + 3000;
+      const delayBeforeWalk = Math.random() * (5000 - 3000) + 3000;
       walkTimeout = setTimeout(startWalkAnimation, delayBeforeWalk);
     } else {
         if (currentPetData.isAlwaysAnimated) {
