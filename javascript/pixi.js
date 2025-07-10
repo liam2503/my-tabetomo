@@ -337,9 +337,13 @@ window.firebaseAuth.onAuthStateChanged(async (user) => {
 
       walkSprite.y = pet.y + currentPetData.walkOffsetY;
 
-      walkSprite.interactive = true;
-      walkSprite.cursor = "pointer";
-      walkSprite.on("pointerdown", handleInteraction);
+      // Corrected block
+if (!currentPetData.isAlwaysAnimated) {
+  // Only add listeners to temporary sprites (cat/bunny)
+  walkSprite.interactive = true;
+  walkSprite.cursor = "pointer";
+  walkSprite.on("pointerdown", handleInteraction);
+}
 
       if (currentActiveSprite !== walkSprite) {
           app.stage.removeChild(pet);
