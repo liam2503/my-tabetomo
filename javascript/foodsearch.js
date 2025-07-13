@@ -371,20 +371,29 @@ document.addEventListener("turbo:frame-load", function () {
         duration: 100,
         easing: "easeOutExpo",
       });
-      // resetAllIcons(); // Assuming this function is defined elsewhere and not related to nutrients
+      resetAllIcons();
       var mealItemNames = mealItemsData.map(function (item) {
         return item.description;
       });
+
+      const today = new Date();
+      const year = today.getFullYear();
+      const month = String(today.getMonth() + 1).padStart(2, '0'); // Months are 0-indexed
+      const day = String(today.getDate()).padStart(2, '0');
+      const localDateString = `${year}-${month}-${day}`;
+
       db.collection("users")
         .doc(user.uid)
         .collection("meals")
         .add({
           nutrients: nutrientTotals,
           items: mealItemNames,
-          date: new Date().toISOString().split("T")[0],
+          date: localDateString,
         });
     }
   });
 
   updateTotalNutrients();
+  const calories = userData.targetCalories || userData.tdee || 2000;
+  getAdjustedRDI(calories)
 });

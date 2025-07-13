@@ -60,7 +60,7 @@ function signupsubmit(event) {
       // Get current date in YYYY-MM-DD format
       const today = new Date();
       const year = today.getFullYear();
-      const month = String(today.getMonth() + 1).padStart(2, '0'); // Months are 0-indexed
+      const month = String(today.getMonth() + 1).padStart(2, '0'); 
       const day = String(today.getDate()).padStart(2, '0');
       const joinDate = `${year}-${month}-${day}`;
 
@@ -68,9 +68,11 @@ function signupsubmit(event) {
         .doc(user.uid)
         .set({
           tutorialCompleted: false,
-          'join-date': joinDate, // Add the join-date here
-          // You might also want to add nickname if it's part of the user profile
-          // nickname: su_nickname,
+          'join-date': joinDate, 
+          name: su_nickname,
+          selectedBackground: "default",
+          selectedPet: "cat",
+          music: "Default",
         })
         .then(function () {
           window.location.href = "/game.html";

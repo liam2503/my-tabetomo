@@ -1,116 +1,70 @@
 document.addEventListener("turbo:frame-load", function () {
-  // Assuming 'db' and 'user' are globally available from your Firebase initialization
-  // For example: const db = firebase.firestore(); const auth = firebase.auth();
-  // const user = auth.currentUser;
-
-  let currentDate = new Date(); // Initialize with today's date
+  if (typeof firebase === 'undefined') {
+    console.error("Firebase has not been loaded.");
+    return;
+  }
 
   const mealsList = document.getElementById("mealsList");
   const noMealsMessage = document.getElementById("noMeals");
-  const displayDateElement = document.getElementById("displayDate");
-  const currentDateDisplay = document.getElementById("currentDate");
-  const prevDayButton = document.getElementById("prevDayButton");
-  const nextDayButton = document.getElementById("nextDayButton");
+  const mealTemplate = document.getElementById("meal-template");
 
-  function formatDate(date) {
-    const options = {
-      weekday: "long",
-      year: "numeric",
-      month: "long",
-      day: "numeric",
-    };
-    return date.toLocaleDateString(undefined, options);
+  if (!mealTemplate) {
+    console.error("The #meal-template element was not found in meal.html.");
+    return;
   }
 
-  function updateDisplayDate() {
-    displayDateElement.textContent = formatDate(currentDate);
-    currentDateDisplay.textContent = formatDate(currentDate);
-  }
+  auth.onAuthStateChanged(function (user) {
+    if (!user) return;
 
-  async function fetchAndDisplayMealsForDate(date) {
-    if (!db || !user || !user.uid) {
-      console.error("Firestore DB or user not available.");
-      mealsList.innerHTML =
-        '<li class="text-red-500 text-sm">Error: User not logged in or Firestore not initialized.</li>';
-      return;
-    }
+    const db = firebase.firestore();
+    const mealsCollectionRef = db.collection("users").doc(user.uid).collection("meals");
+    const today = new Date();
+    const localDateString = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
 
-    mealsList.innerHTML =
-      '<li class="text-gray-600 text-sm">Loading meals...</li>';
-    noMealsMessage.style.display = "none"; // Hide "No meals" message while loading
-
-    const dateString = date.toISOString().split("T")[0]; // YYYY-MM-DD
-
-    try {
-      const mealsRef = db.collection("users").doc(user.uid).collection("meals");
-      const q = mealsRef
-        .where("date", "==", dateString)
-        .orderBy("timestamp", "asc"); // Assuming you store a timestamp
-
-      const querySnapshot = await q.get();
-
+    mealsCollectionRef.where("date", "==", localDateString).get().then(querySnapshot => {
+      mealsList.innerHTML = "";
       if (querySnapshot.empty) {
-        mealsList.innerHTML = ""; // Clear existing list items
-        noMealsMessage.style.display = "block"; // Show "No meals" message
-        return;
+        noMealsMessage.style.display = "block";
+      } else {
+        noMealsMessage.style.display = "none";
+        querySnapshot.forEach(doc => {
+          const meal = { id: doc.id, ...doc.data() };
+          const mealItems = meal.items ? meal.items.join(", ") : "No items listed";
+
+          const newListItem = mealTemplate.cloneNode(true);
+          newListItem.style.display = "";
+          newListItem.setAttribute("data-meal-id", meal.id);
+
+          // Populate the meal name
+          newListItem.querySelector('.meal-items-p').textContent = mealItems;
+          newListItem.querySelector('.remove-meal-btn').setAttribute("data-meal-id", meal.id);
+
+          // Populate the nutrient list for the meal
+          const nutrientListUl = newListItem.querySelector('.nutrient-list-ul');
+          nutrientListUl.innerHTML = ""; // Clear any placeholder content
+          Object.entries(meal.nutrients).forEach(([name, data]) => {
+            const nutrientLi = document.createElement('li');
+            nutrientLi.textContent = `${name}: ${data.value.toFixed(2)} ${data.unitName}`;
+            nutrientListUl.appendChild(nutrientLi);
+          });
+          
+          mealsList.appendChild(newListItem);
+        });
       }
+    });
 
-      mealsList.innerHTML = ""; // Clear existing list items
-      querySnapshot.forEach((doc) => {
-        const mealData = doc.data();
-        const mealItems = mealData.items
-          ? mealData.items.join(", ")
-          : "No items listed";
-        const mealTime = mealData.timestamp
-          ? new Date(mealData.timestamp.toDate()).toLocaleTimeString([], {
-              hour: "2-digit",
-              minute: "2-digit",
-            })
-          : "N/A";
-
-        const listItem = document.createElement("li");
-        listItem.className =
-          "bg-blue-50 border border-blue-200 p-3 mb-2 rounded-md text-blue-800 text-left";
-        listItem.innerHTML = `
-              <p class="font-semibold text-base">${mealItems}</p>
-              <p class="text-xs text-gray-600">Time: ${mealTime}</p>
-              <div class="mt-2 text-sm">
-                  <p><strong>Nutrients:</strong></p>
-                  <ul class="list-disc list-inside ml-4">
-                      ${Object.entries(mealData.nutrients)
-                        .map(
-                          ([name, data]) =>
-                            `<li>${name}: ${data.value.toFixed(2)} ${
-                              data.unitName
-                            }</li>`
-                        )
-                        .join("")}
-                  </ul>
-              </div>
-          `;
-        mealsList.appendChild(listItem);
-      });
-    } catch (error) {
-      console.error("Error fetching meals: ", error);
-      mealsList.innerHTML =
-        '<li class="text-red-500 text-sm">Error loading meals. Please try again.</li>';
-    }
-  }
-
-  // Event Listeners for day navigation
-  prevDayButton.addEventListener("click", function () {
-    currentDate.setDate(currentDate.getDate() - 1);
-    updateDisplayDate();
-    fetchAndDisplayMealsForDate(currentDate);
+    // Event listener for the remove button
+    mealsList.addEventListener("click", function (event) {
+      if (event.target.matches('.remove-meal-btn')) {
+        const mealId = event.target.getAttribute("data-meal-id");
+        
+        mealsCollectionRef.doc(mealId).delete().then(() => {
+          document.querySelector(`li[data-meal-id="${mealId}"]`).remove();
+          if (mealsList.children.length === 0) {
+            noMealsMessage.style.display = "block";
+          }
+        }).catch(error => console.error("Error removing meal: ", error));
+      }
+    });
   });
-
-  nextDayButton.addEventListener("click", function () {
-    currentDate.setDate(currentDate.getDate() + 1);
-    updateDisplayDate();
-    fetchAndDisplayMealsForDate(currentDate);
-  });
-
-  // Initial load
-  updateDisplayDate();
-  fetchAndDisplayMealsForDate(currentDate);
 });

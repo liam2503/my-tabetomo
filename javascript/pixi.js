@@ -105,35 +105,28 @@ window.firebaseAuth.onAuthStateChanged(async (user) => {
   };
 
   // --- Background Configuration ---
-  // In pixi.js, replace the old backgroundConfig with this one
-
   const backgroundConfig = {
     "Blue Living Room": {
-      // Offsets for the Blue Living Room background
       cat: -115,
       bunny: -75,
       slime: -125,
     },
     "Pink Bedroom": {
-      // Offsets for the Pink Bedroom background
       cat: -75,
       bunny: 20,
       slime: -40,
     },
     "Grey Living Room": {
-      // Offsets for the Grey Living Room background
       cat: 35,
       bunny: 70,
       slime: 25,
     },
     "Gamer's Room": {
-      // Offsets for the Gamer's Room background
       cat: 125,
       bunny: 165,
       slime: 105,
     },
     "Medieval Castle": {
-      // Offsets for the Medieval Castle background
       cat: 40,
       bunny: 75,
       slime: 35,
@@ -142,7 +135,9 @@ window.firebaseAuth.onAuthStateChanged(async (user) => {
 
   // --- Firestore Fetch ---
   let selectedPetType = "cat";
-  let selectedBackground = "Blue Living Room"; // Declare with a default value
+  let selectedBackground = "Blue Living Room";
+  // ADDED: Default tutorial state to true. It will only be false if explicitly set in Firestore.
+  let tutorialIsComplete = true;
 
   try {
     if (user) {
@@ -166,6 +161,10 @@ window.firebaseAuth.onAuthStateChanged(async (user) => {
         ) {
           selectedBackground = userData.selectedBackground;
         }
+        // ADDED: Check the tutorialCompleted flag.
+        if (userData.tutorialCompleted === false) {
+          tutorialIsComplete = false;
+        }
       } else {
         console.warn("PIXI.js: No document found for user:", user.uid);
       }
@@ -181,7 +180,6 @@ window.firebaseAuth.onAuthStateChanged(async (user) => {
 
   // --- Set Final Configuration After Fetching ---
   const currentPetData = petConfig[selectedPetType];
-  // This is the new, corrected line
   const globalYOffset =
     backgroundConfig[selectedBackground]?.[selectedPetType] ?? 0;
 
@@ -286,223 +284,231 @@ window.firebaseAuth.onAuthStateChanged(async (user) => {
   }
 
   resizeSprite(pet, app);
-  app.stage.addChild(pet);
 
-  pet.interactive = true;
-  pet.cursor = "pointer";
-  pet.on("pointerdown", handleInteraction);
+  // --- Main Scheduler and Event Handling ---
+  // ADDED: Wrap all pet logic in a check for tutorial completion.
+  if (tutorialIsComplete) {
+    console.log("PIXI.js: Tutorial complete, showing pet.");
+    app.stage.addChild(pet);
 
-  function handleInteraction() {
-    clearTimeout(blinkTimeout);
-    clearTimeout(walkTimeout);
+    pet.interactive = true;
+    pet.cursor = "pointer";
+    pet.on("pointerdown", handleInteraction);
 
-    if (petState === "walking") {
-      app.ticker.remove(movePet);
-    }
+    function handleInteraction() {
+      clearTimeout(blinkTimeout);
+      clearTimeout(walkTimeout);
 
-    if (currentActiveSprite !== pet) {
-      app.stage.removeChild(currentActiveSprite);
-      app.stage.addChild(pet);
-      currentActiveSprite = pet;
-    }
-
-    petState = "sitting";
-
-    if (currentPetData.isAlwaysAnimated) {
-      pet.stop();
-      pet.texture = interactTexture;
-    } else {
-      pet.texture = interactTexture;
-    }
-
-    petSound.play();
-
-    setTimeout(() => {
-      if (currentPetData.isAlwaysAnimated) {
-        pet.textures = baseAnimationTextures;
-        pet.play();
-      } else {
-        pet.texture = defaultSitTexture;
+      if (petState === "walking") {
+        app.ticker.remove(movePet);
       }
-      scheduleNextAction();
-    }, 400);
-  }
 
-  function startBlinkAnimation() {
-    if (currentPetData.isAlwaysAnimated) {
-      if (!pet.playing) pet.play();
-      scheduleNextAction();
-      return;
-    }
-    if (petState === "sitting" && currentActiveSprite === pet) {
-      const blinkSprite = new PIXI.AnimatedSprite(blinkAnimationTextures);
-      blinkSprite.animationSpeed = 0.1;
-      blinkSprite.loop = false;
-      blinkSprite.anchor.copyFrom(pet.anchor);
-      blinkSprite.scale.copyFrom(pet.scale);
-      blinkSprite.position.copyFrom(pet.position);
-      blinkSprite.interactive = true;
-      blinkSprite.cursor = "pointer";
-      blinkSprite.on("pointerdown", handleInteraction);
-      app.stage.removeChild(pet);
-      app.stage.addChild(blinkSprite);
-      currentActiveSprite = blinkSprite;
-      blinkSprite.play();
-      blinkSprite.onComplete = () => {
-        app.stage.removeChild(blinkSprite);
+      if (currentActiveSprite !== pet) {
+        app.stage.removeChild(currentActiveSprite);
         app.stage.addChild(pet);
         currentActiveSprite = pet;
-        if (pet.texture !== defaultSitTexture) {
+      }
+
+      petState = "sitting";
+
+      if (currentPetData.isAlwaysAnimated) {
+        pet.stop();
+        pet.texture = interactTexture;
+      } else {
+        pet.texture = interactTexture;
+      }
+
+      petSound.play();
+
+      setTimeout(() => {
+        if (currentPetData.isAlwaysAnimated) {
+          pet.textures = baseAnimationTextures;
+          pet.play();
+        } else {
           pet.texture = defaultSitTexture;
         }
         scheduleNextAction();
-      };
-    } else {
-      scheduleNextAction();
+      }, 400);
     }
-  }
 
-  function movePet() {
-    if (petState !== "walking") {
-      app.ticker.remove(movePet);
-      return;
-    }
-    currentActiveSprite.x += walkDirection * walkSpeed;
-    const halfWidth = currentActiveSprite.width / 2;
-    if (
-      currentActiveSprite.x - halfWidth < 0 ||
-      currentActiveSprite.x + halfWidth > app.screen.width
-    ) {
-      endWalkAnimation();
-    }
-  }
-
-  function startWalkAnimation() {
-    if (petState === "sitting" && currentActiveSprite === pet) {
-      petState = "walking";
-      let walkSprite;
-      if (currentPetData.isAlwaysAnimated) {
-        walkSprite = pet;
-        if (!walkSprite.playing) walkSprite.play();
-        walkSprite.animationSpeed = currentPetData.animationSpeed;
-      } else {
-        walkSprite = new PIXI.AnimatedSprite(walkAnimationTextures);
-        walkSprite.animationSpeed = 0.15;
-        walkSprite.loop = true;
-      }
-
-      walkSprite.anchor.copyFrom(pet.anchor);
-      const willWalkRight = Math.random() < 0.5;
-      walkDirection = willWalkRight ? 1 : -1;
-      const baseSpriteScaleX = pet.scale.x * currentPetData.walkScale;
-      walkSprite.scale.x =
-        currentPetData.flipMultiplier(walkDirection) * baseSpriteScaleX;
-      walkSprite.scale.y = pet.scale.y * currentPetData.walkScale;
-
-      if (!currentPetData.isAlwaysAnimated) {
-        walkSprite.x = pet.x;
-      }
-      walkSprite.y = pet.y + currentPetData.walkOffsetY;
-
-      if (!currentPetData.isAlwaysAnimated) {
-        walkSprite.interactive = true;
-        walkSprite.cursor = "pointer";
-        walkSprite.on("pointerdown", handleInteraction);
-      }
-
-      if (currentActiveSprite !== walkSprite) {
-        app.stage.removeChild(pet);
-        app.stage.addChild(walkSprite);
-      }
-      currentActiveSprite = walkSprite;
-      currentActiveSprite.play();
-      app.ticker.add(movePet);
-      const walkDuration = Math.random() * (4000 - 2000) + 2000;
-      walkTimeout = setTimeout(endWalkAnimation, walkDuration);
-    } else {
-      scheduleNextAction();
-    }
-  }
-
-  function endWalkAnimation() {
-    if (petState === "walking") {
-      app.ticker.remove(movePet);
-      if (currentActiveSprite === pet && currentPetData.isAlwaysAnimated) {
-        pet.y = currentActiveSprite.y - currentPetData.walkOffsetY;
-        pet.scale.set(
-          Math.abs(currentActiveSprite.scale.x) / currentPetData.walkScale,
-          Math.abs(currentActiveSprite.scale.y) / currentPetData.walkScale
-        );
-        pet.animationSpeed = currentPetData.animationSpeed;
-      } else if (currentActiveSprite instanceof PIXI.AnimatedSprite) {
-        currentActiveSprite.stop();
-        currentActiveSprite.off("pointerdown", handleInteraction);
-        pet.x = currentActiveSprite.x;
-        pet.y = currentActiveSprite.y - currentPetData.walkOffsetY;
-        pet.scale.set(
-          Math.abs(currentActiveSprite.scale.x) / currentPetData.walkScale,
-          Math.abs(currentActiveSprite.scale.y) / currentPetData.walkScale
-        );
-        app.stage.removeChild(currentActiveSprite);
-        app.stage.addChild(pet);
-      }
-      currentActiveSprite = pet;
-      pet.texture = defaultSitTexture;
-      petState = "sitting";
-    }
-    scheduleNextAction();
-  }
-
-  // --- Main Scheduler ---
-  function scheduleNextAction() {
-    clearTimeout(blinkTimeout);
-    clearTimeout(walkTimeout);
-    const isWalkingLikely = Math.random() < 0.7;
-    if (isWalkingLikely) {
-      const delayBeforeWalk = Math.random() * (5000 - 3000) + 3000;
-      walkTimeout = setTimeout(startWalkAnimation, delayBeforeWalk);
-    } else {
+    function startBlinkAnimation() {
       if (currentPetData.isAlwaysAnimated) {
         if (!pet.playing) pet.play();
         scheduleNextAction();
+        return;
+      }
+      if (petState === "sitting" && currentActiveSprite === pet) {
+        const blinkSprite = new PIXI.AnimatedSprite(blinkAnimationTextures);
+        blinkSprite.animationSpeed = 0.1;
+        blinkSprite.loop = false;
+        blinkSprite.anchor.copyFrom(pet.anchor);
+        blinkSprite.scale.copyFrom(pet.scale);
+        blinkSprite.position.copyFrom(pet.position);
+        blinkSprite.interactive = true;
+        blinkSprite.cursor = "pointer";
+        blinkSprite.on("pointerdown", handleInteraction);
+        app.stage.removeChild(pet);
+        app.stage.addChild(blinkSprite);
+        currentActiveSprite = blinkSprite;
+        blinkSprite.play();
+        blinkSprite.onComplete = () => {
+          app.stage.removeChild(blinkSprite);
+          app.stage.addChild(pet);
+          currentActiveSprite = pet;
+          if (pet.texture !== defaultSitTexture) {
+            pet.texture = defaultSitTexture;
+          }
+          scheduleNextAction();
+        };
       } else {
-        const randomDelay = Math.random() * (4000 - 2000) + 2000;
-        blinkTimeout = setTimeout(startBlinkAnimation, randomDelay);
+        scheduleNextAction();
       }
     }
-  }
 
-  scheduleNextAction();
-
-  // --- Resize Listener ---
-  function handleResize() {
-    if (currentActiveSprite === pet) {
-      resizeSprite(pet, app);
-      if (petState === "walking" && currentPetData.isAlwaysAnimated) {
-        pet.y =
-          app.screen.height / 2 +
-          70 +
-          globalYOffset +
-          currentPetData.walkOffsetY;
+    function movePet() {
+      if (petState !== "walking") {
+        app.ticker.remove(movePet);
+        return;
       }
-    } else {
-      const windowWidth = window.innerWidth;
-      const windowHeight = window.innerHeight;
-      const referenceTexture = currentPetData.isAlwaysAnimated
-        ? baseAnimationTextures[0]
-        : defaultSitTexture;
-      const baseScale = Math.min(
-        windowWidth / referenceTexture.width,
-        windowHeight / referenceTexture.height
-      );
-      const dynamicWalkScale = baseScale * 0.4 * currentPetData.walkScale;
-      currentActiveSprite.scale.x =
-        currentPetData.flipMultiplier(walkDirection) * dynamicWalkScale;
-      currentActiveSprite.scale.y = dynamicWalkScale;
-      currentActiveSprite.y =
-        app.screen.height / 2 + 70 + globalYOffset + currentPetData.walkOffsetY;
+      currentActiveSprite.x += walkDirection * walkSpeed;
+      const halfWidth = currentActiveSprite.width / 2;
+      if (
+        currentActiveSprite.x - halfWidth < 0 ||
+        currentActiveSprite.x + halfWidth > app.screen.width
+      ) {
+        endWalkAnimation();
+      }
     }
+
+    function startWalkAnimation() {
+      if (petState === "sitting" && currentActiveSprite === pet) {
+        petState = "walking";
+        let walkSprite;
+        if (currentPetData.isAlwaysAnimated) {
+          walkSprite = pet;
+          if (!walkSprite.playing) walkSprite.play();
+          walkSprite.animationSpeed = currentPetData.animationSpeed;
+        } else {
+          walkSprite = new PIXI.AnimatedSprite(walkAnimationTextures);
+          walkSprite.animationSpeed = 0.15;
+          walkSprite.loop = true;
+        }
+
+        walkSprite.anchor.copyFrom(pet.anchor);
+        const willWalkRight = Math.random() < 0.5;
+        walkDirection = willWalkRight ? 1 : -1;
+        const baseSpriteScaleX = pet.scale.x * currentPetData.walkScale;
+        walkSprite.scale.x =
+          currentPetData.flipMultiplier(walkDirection) * baseSpriteScaleX;
+        walkSprite.scale.y = pet.scale.y * currentPetData.walkScale;
+
+        if (!currentPetData.isAlwaysAnimated) {
+          walkSprite.x = pet.x;
+        }
+        walkSprite.y = pet.y + currentPetData.walkOffsetY;
+
+        if (!currentPetData.isAlwaysAnimated) {
+          walkSprite.interactive = true;
+          walkSprite.cursor = "pointer";
+          walkSprite.on("pointerdown", handleInteraction);
+        }
+
+        if (currentActiveSprite !== walkSprite) {
+          app.stage.removeChild(pet);
+          app.stage.addChild(walkSprite);
+        }
+        currentActiveSprite = walkSprite;
+        currentActiveSprite.play();
+        app.ticker.add(movePet);
+        const walkDuration = Math.random() * (4000 - 2000) + 2000;
+        walkTimeout = setTimeout(endWalkAnimation, walkDuration);
+      } else {
+        scheduleNextAction();
+      }
+    }
+
+    function endWalkAnimation() {
+      if (petState === "walking") {
+        app.ticker.remove(movePet);
+        if (currentActiveSprite === pet && currentPetData.isAlwaysAnimated) {
+          pet.y = currentActiveSprite.y - currentPetData.walkOffsetY;
+          pet.scale.set(
+            Math.abs(currentActiveSprite.scale.x) / currentPetData.walkScale,
+            Math.abs(currentActiveSprite.scale.y) / currentPetData.walkScale
+          );
+          pet.animationSpeed = currentPetData.animationSpeed;
+        } else if (currentActiveSprite instanceof PIXI.AnimatedSprite) {
+          currentActiveSprite.stop();
+          currentActiveSprite.off("pointerdown", handleInteraction);
+          pet.x = currentActiveSprite.x;
+          pet.y = currentActiveSprite.y - currentPetData.walkOffsetY;
+          pet.scale.set(
+            Math.abs(currentActiveSprite.scale.x) / currentPetData.walkScale,
+            Math.abs(currentActiveSprite.scale.y) / currentPetData.walkScale
+          );
+          app.stage.removeChild(currentActiveSprite);
+          app.stage.addChild(pet);
+        }
+        currentActiveSprite = pet;
+        pet.texture = defaultSitTexture;
+        petState = "sitting";
+      }
+      scheduleNextAction();
+    }
+
+    function scheduleNextAction() {
+      clearTimeout(blinkTimeout);
+      clearTimeout(walkTimeout);
+      const isWalkingLikely = Math.random() < 0.7;
+      if (isWalkingLikely) {
+        const delayBeforeWalk = Math.random() * (5000 - 3000) + 3000;
+        walkTimeout = setTimeout(startWalkAnimation, delayBeforeWalk);
+      } else {
+        if (currentPetData.isAlwaysAnimated) {
+          if (!pet.playing) pet.play();
+          scheduleNextAction();
+        } else {
+          const randomDelay = Math.random() * (4000 - 2000) + 2000;
+          blinkTimeout = setTimeout(startBlinkAnimation, randomDelay);
+        }
+      }
+    }
+
+    scheduleNextAction();
+
+    function handleResize() {
+      if (currentActiveSprite === pet) {
+        resizeSprite(pet, app);
+        if (petState === "walking" && currentPetData.isAlwaysAnimated) {
+          pet.y =
+            app.screen.height / 2 +
+            70 +
+            globalYOffset +
+            currentPetData.walkOffsetY;
+        }
+      } else {
+        const windowWidth = window.innerWidth;
+        const windowHeight = window.innerHeight;
+        const referenceTexture = currentPetData.isAlwaysAnimated
+          ? baseAnimationTextures[0]
+          : defaultSitTexture;
+        const baseScale = Math.min(
+          windowWidth / referenceTexture.width,
+          windowHeight / referenceTexture.height
+        );
+        const dynamicWalkScale = baseScale * 0.4 * currentPetData.walkScale;
+        currentActiveSprite.scale.x =
+          currentPetData.flipMultiplier(walkDirection) * dynamicWalkScale;
+        currentActiveSprite.scale.y = dynamicWalkScale;
+        currentActiveSprite.y =
+          app.screen.height / 2 + 70 + globalYOffset + currentPetData.walkOffsetY;
+      }
+    }
+    window.addEventListener("resize", handleResize);
+    handleResize();
+  } else {
+    console.log("PIXI.js: Tutorial not complete, hiding pet.");
+    // If the tutorial is not complete, we do nothing. The pet is not added to the stage,
+    // and no event listeners or animations are started.
   }
-  window.addEventListener("resize", handleResize);
-  handleResize();
 });
