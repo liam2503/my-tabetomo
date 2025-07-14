@@ -45,12 +45,15 @@ async function judgeUser(user, db, totalNutrients, targetNutrients) {
     .doc(user.uid)
     .collection("days")
     .doc(todayStr)
-    .set({
-      daysStatus,
-      updatedAt: new Date().toISOString()
-    }, {
-      merge: true
-    });
+    .set(
+      {
+        daysStatus,
+        updatedAt: new Date().toISOString(),
+      },
+      {
+        merge: true,
+      }
+    );
 
   const pastDates = [];
   for (let i = 0; i < 3; i++) {
@@ -78,13 +81,18 @@ async function judgeUser(user, db, totalNutrients, targetNutrients) {
 
   const newHealthStatus = healthyCount >= 2 ? "Healthy" : "Unhealthy";
 
-  await userDocRef.set({
-    healthStatus: newHealthStatus
-  }, {
-    merge: true
-  });
+  await userDocRef.set(
+    {
+      healthStatus: newHealthStatus,
+    },
+    {
+      merge: true,
+    }
+  );
 
-  document.getElementById("pet-status-display").textContent = `Pet Status: ${newHealthStatus}`;
+  document.getElementById(
+    "pet-status-display"
+  ).textContent = `Pet Status: ${newHealthStatus}`;
 
   return newHealthStatus;
 }
@@ -98,7 +106,7 @@ function getAdjustedRDI(calories) {
     "Sugars, total including NLEA": (calories * 0.1) / 4,
     "Fiber, total dietary": (calories / 1000) * 14,
   };
-};
+}
 
 async function runHealthCheck() {
   const user = auth.currentUser;
@@ -120,7 +128,10 @@ async function runHealthCheck() {
     const day = String(today.getDate()).padStart(2, "0");
     const localDateString = `${year}-${month}-${day}`;
 
-    const querySnapshot = await userDocRef.collection("meals").where("date", "==", localDateString).get();
+    const querySnapshot = await userDocRef
+      .collection("meals")
+      .where("date", "==", localDateString)
+      .get();
     const summedTotals = {};
     querySnapshot.forEach(function (doc) {
       const nutrients = doc.data().nutrients;
@@ -163,35 +174,38 @@ auth.onAuthStateChanged(async function (user) {
 
   const streak = updatedUserData.consecutiveDays || 0;
   petStatus = updatedUserData.healthStatus || "Healthy";
-  const selectedBackground = updatedUserData.selectedBackground || "Blue Living Room";
+  const selectedBackground =
+    updatedUserData.selectedBackground || "Blue Living Room";
 
   const statusBG = document.getElementById("pet-status-display");
 
+  statusBG.textContent = `Pet Status: ${petStatus}`;
 
-statusBG.textContent = `Pet Status: ${petStatus}`;
+  console.log("Current classes:", statusBG.className);
+  statusBG.offsetHeight; // force repaint if needed
 
-console.log('Current classes:', statusBG.className);
-statusBG.offsetHeight; // force repaint if needed
-
-
-
-  document.getElementById("game-streak-display").textContent = `Streak: ${streak} days`;
-  document.getElementById("pet-status-display").textContent = `Pet Status: ${petStatus}`;
+  document.getElementById(
+    "game-streak-display"
+  ).textContent = `Streak: ${streak} days`;
+  document.getElementById(
+    "pet-status-display"
+  ).textContent = `Pet Status: ${petStatus}`;
   setBackgroundImage(selectedBackground);
 
-  document.getElementById("click-screen").addEventListener("click", function () {
-    anime({
-      targets: document.getElementById("click-screen"),
-      opacity: [1, 0],
-      duration: 200,
-      easing: "easeOutQuad",
-      complete: function () {
-        document.getElementById("click-screen").remove();
-      },
+  document
+    .getElementById("click-screen")
+    .addEventListener("click", function () {
+      anime({
+        targets: document.getElementById("click-screen"),
+        opacity: [1, 0],
+        duration: 200,
+        easing: "easeOutQuad",
+        complete: function () {
+          document.getElementById("click-screen").remove();
+        },
+      });
     });
-  });
 });
-
 
 function setBackgroundImage(backgroundName) {
   let imageUrl = "";
@@ -231,13 +245,19 @@ if (tutorialBtn) {
   tutorialBtn.addEventListener("click", function () {
     const user = auth.currentUser;
     if (user) {
-      db.collection("users").doc(user.uid).set({
-        tutorialCompleted: false,
-      }, {
-        merge: true
-      }).then(function () {
-        window.location.href = "/game.html";
-      });
+      db.collection("users")
+        .doc(user.uid)
+        .set(
+          {
+            tutorialCompleted: false,
+          },
+          {
+            merge: true,
+          }
+        )
+        .then(function () {
+          window.location.href = "/game.html";
+        });
     }
   });
 }
@@ -297,13 +317,13 @@ document.addEventListener("turbo:frame-load", function () {
   });
   runHealthCheck();
   const statusBG = document.getElementById("pet-status-display");
-statusBG.classList.remove('bg-green-500', 'bg-red-600', 'text-white');
+  statusBG.classList.remove("bg-green-500", "bg-red-600", "text-white");
 
-if (petStatus == "Healthy") {
-  statusBG.classList.add('bg-green-500', 'text-white');
-} else if (petStatus == "Unhealthy") {
-  statusBG.classList.add('bg-red-500', 'text-white');
-}
+  if (petStatus == "Healthy") {
+    statusBG.classList.add("bg-green-500", "text-white");
+  } else if (petStatus == "Unhealthy") {
+    statusBG.classList.add("bg-red-500", "text-white");
+  }
 });
 
 let datetext = document.getElementById("date-display");
@@ -312,11 +332,13 @@ datetext.textContent = date.toLocaleDateString();
 
 let muteButtonSVG = document.getElementById("volume-icon");
 let isMuted = false;
-let notMuted = '<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-volume2-icon lucide-volume-2"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.364 18.364a9 9 0 0 0 0-12.728"/></svg>';
-let muted = '<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-volume-off-icon lucide-volume-off"><path d="M16 9a5 5 0 0 1 .95 2.293"/><path d="m2 2 20 20"/><path d="m7 7-.587.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298V11"/><path d="M9.828 4.172A.686.686 0 0 1 11 4.657v.686"/></svg>';
+let notMuted =
+  '<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-volume2-icon lucide-volume-2"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.364 18.364a9 9 0 0 0 0-12.728"/></svg>';
+let muted =
+  '<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-volume-off-icon lucide-volume-off"><path d="M16 9a5 5 0 0 1 .95 2.293"/><path d="m2 2 20 20"/><path d="m7 7-.587.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298V11"/><path d="M9.828 4.172A.686.686 0 0 1 11 4.657v.686"/></svg>';
 const muteSound = new Howl({
   src: ["/sounds/mute.mp3"],
-  volume: 0.5
+  volume: 0.5,
 });
 
 if (muteButtonSVG) {
@@ -325,21 +347,27 @@ if (muteButtonSVG) {
     if (isMuted) {
       Howler.mute(true);
       muteButtonSVG.innerHTML = muted;
+      muteButtonSVG.querySelector("svg").classList.add("h-[4vh]");
     } else {
       Howler.mute(false);
       muteSound.play();
       muteButtonSVG.innerHTML = notMuted;
+      muteButtonSVG.querySelector("svg").classList.add("h-[4vh]");
     }
   });
 }
 
 const popup = new Howl({
   src: ["/sounds/popup.mp3"],
-  volume: 0.5
+  volume: 0.5,
+});
+const page = new Howl({
+  src: ["/sounds/paper.mp3"],
+  volume: 0.5,
 });
 const popdown = new Howl({
   src: ["/sounds/popdown.mp3"],
-  volume: 0.5
+  volume: 0.5,
 });
 
 let menustatus = -1;
@@ -355,19 +383,35 @@ let settingicon = document.getElementById("setting-icon");
 let settingshell = document.getElementById("icon-shell-s");
 
 function setupToolbarListeners() {
-  if (usershell) usershell.addEventListener("click", () => handleMenuClick(0, "overlays/user.html"));
-  if (foodshell) foodshell.addEventListener("click", () => handleMenuClick(1, "overlays/food.html"));
-  if (heartshell) heartshell.addEventListener("click", () => handleMenuClick(2, "overlays/log.html"));
-  if (logshell) logshell.addEventListener("click", () => handleMenuClick(3, "overlays/meal.html"));
-  if (settingshell) settingshell.addEventListener("click", () => handleMenuClick(4, "overlays/settings.html"));
+  if (usershell)
+    usershell.addEventListener("click", () =>
+      handleMenuClick(0, "overlays/user.html")
+    );
+  if (foodshell)
+    foodshell.addEventListener("click", () =>
+      handleMenuClick(1, "overlays/food.html")
+    );
+  if (heartshell)
+    heartshell.addEventListener("click", () =>
+      handleMenuClick(2, "overlays/log.html")
+    );
+  if (logshell)
+    logshell.addEventListener("click", () =>
+      handleMenuClick(3, "overlays/meal.html")
+    );
+  if (settingshell)
+    settingshell.addEventListener("click", () =>
+      handleMenuClick(4, "overlays/settings.html")
+    );
 }
 
 function handleMenuClick(menuIndex, url) {
   if (menustatus !== menuIndex) {
     activateIcon(menuIndex);
     popup.play();
+    page.play();
     Turbo.visit(url, {
-      frame: "overlay"
+      frame: "overlay",
     });
     menustatus = menuIndex;
   } else {
@@ -377,22 +421,28 @@ function handleMenuClick(menuIndex, url) {
 }
 
 function activateIcon(activeIndex) {
-  const icons = [{
-    shell: usershell,
-    icon: usericon
-  }, {
-    shell: foodshell,
-    icon: foodicon
-  }, {
-    shell: heartshell,
-    icon: hearticon
-  }, {
-    shell: logshell,
-    icon: logicon
-  }, {
-    shell: settingshell,
-    icon: settingicon
-  }];
+  const icons = [
+    {
+      shell: usershell,
+      icon: usericon,
+    },
+    {
+      shell: foodshell,
+      icon: foodicon,
+    },
+    {
+      shell: heartshell,
+      icon: hearticon,
+    },
+    {
+      shell: logshell,
+      icon: logicon,
+    },
+    {
+      shell: settingshell,
+      icon: settingicon,
+    },
+  ];
   icons.forEach((item, index) => {
     anime({
       targets: item.shell,
@@ -419,10 +469,8 @@ async function resetAllIcons() {
     duration: 500,
   }).finished;
   Turbo.visit("game.html", {
-    frame: "overlay"
+    frame: "overlay",
   });
 }
 
 document.addEventListener("DOMContentLoaded", setupToolbarListeners);
-
-

@@ -72,6 +72,11 @@ const typing = new Howl({
 });
 typing.volume(0.15);
 
+const typing2 = new Howl({
+  src: ["/sounds/press.mp3"],
+});
+typing2.volume(0.2);
+
 const button = new Howl({
   src: ["/sounds/bloop.mp3"],
 });
@@ -103,6 +108,37 @@ function animateTextInStage(stageElement) {
   letters.forEach((letter, index) => {
     const timeoutId = setTimeout(() => {
       typing.play();
+    }, index * 50);
+    typingTimeouts.push(timeoutId);
+  });
+}
+
+function animateTextInStage2(stageElement) {
+  typingTimeouts.forEach((timeoutId) => clearTimeout(timeoutId));
+  typingTimeouts = [];
+
+  const textElements = stageElement.querySelectorAll(".animated-text");
+
+  textElements.forEach((textEl) => {
+    const text = textEl.textContent;
+    const lettersHTML = text.replace(/\S/g, "<span class='letter'>$&</span>");
+    textEl.innerHTML = lettersHTML;
+  });
+
+  const letters = stageElement.querySelectorAll(".letter");
+
+  anime({
+    targets: letters,
+    opacity: [0, 1],
+    translateY: [10, 0],
+    easing: "easeOutExpo",
+    duration: 600,
+    delay: anime.stagger(50),
+  });
+
+  letters.forEach((letter, index) => {
+    const timeoutId = setTimeout(() => {
+      typing2.play();
     }, index * 50);
     typingTimeouts.push(timeoutId);
   });
@@ -147,9 +183,8 @@ async function validateInputOrFirestore(fieldName) {
 
   if (fieldName === "height") {
     const heightCm = document.getElementById("height").value;
-    
-    if (
-      (heightCm && parseFloat(heightCm) > 0)) {
+
+    if (heightCm && parseFloat(heightCm) > 0) {
       hasValidInput = true;
     }
   } else {
