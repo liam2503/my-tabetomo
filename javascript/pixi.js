@@ -147,7 +147,7 @@ window.firebaseAuth.onAuthStateChanged(async (user) => {
       isAlwaysAnimated: true,
       animationSpeed: 0.08,
     },
-    slime: {
+    slime_uh: {
       basePath: "graphics/slime/",
       animationFrames: [
         "uh/sprite_0.png",
