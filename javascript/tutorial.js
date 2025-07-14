@@ -3,7 +3,6 @@ const click = new Howl({
 });
 click.volume(0.5);
 
-
 // ADDED: Preload the unique sound for each pet
 const petSounds = {
   cat: new Howl({ src: ["/sounds/meow.mp3"], volume: 1.0 }),
@@ -35,7 +34,7 @@ auth.onAuthStateChanged(function (user) {
             .getElementById("click-screen")
             .addEventListener("click", function () {
               toolbar.classList.add("hidden");
-              topbar.classList.remove("hidden");
+              topbar.classList.add("hidden");
               Turbo.visit("overlays/tutorial.html", { frame: "tutorial" });
             });
         }
@@ -193,87 +192,88 @@ document.addEventListener("turbo:frame-load", function () {
   showStage(tutorialStages[tutorialstage].contentId);
 
   const petButtons = document.querySelectorAll("#pet-selection .pet-choice");
-  petButtons.forEach(button => {
-    button.addEventListener("click", function(event) {
-        const selectedPet = event.currentTarget.dataset.pet;
-        const user = auth.currentUser;
+  petButtons.forEach((button) => {
+    button.addEventListener("click", function (event) {
+      const selectedPet = event.currentTarget.dataset.pet;
+      const user = auth.currentUser;
 
-        // ADDED: Play the sound corresponding to the selected pet.
-        if (petSounds[selectedPet]) {
-            petSounds[selectedPet].play();
-        }
+      // ADDED: Play the sound corresponding to the selected pet.
+      if (petSounds[selectedPet]) {
+        petSounds[selectedPet].play();
+      }
 
-        if(user) {
-            db.collection("users").doc(user.uid).set({
-                selectedPet: selectedPet
-            }, { merge: true });
-        }
-        
-        petButtons.forEach(btn => {
-            btn.classList.remove("border-blue-500", "scale-105");
-            btn.classList.add("border-transparent");
-        });
-        
-        event.currentTarget.classList.add("border-blue-500", "scale-105");
-        event.currentTarget.classList.remove("border-transparent");
+      if (user) {
+        db.collection("users").doc(user.uid).set(
+          {
+            selectedPet: selectedPet,
+          },
+          { merge: true }
+        );
+      }
+
+      petButtons.forEach((btn) => {
+        btn.classList.remove("border-blue-500", "scale-105");
+        btn.classList.add("border-transparent");
+      });
+
+      event.currentTarget.classList.add("border-blue-500", "scale-105");
+      event.currentTarget.classList.remove("border-transparent");
     });
   });
 
   container.addEventListener("click", async function (event) {
-  if (event.target.classList.contains("launch")) {
-    button.play();
+    if (event.target.classList.contains("launch")) {
+      button.play();
 
-    let canProceed = true;
-    const currentStageInfo = tutorialStages[tutorialstage];
+      let canProceed = true;
+      const currentStageInfo = tutorialStages[tutorialstage];
 
-    if (currentStageInfo.field) {
-      canProceed = await validateInputOrFirestore(currentStageInfo.field);
-    }
-
-    if (!canProceed) {
-      return;
-    }
-
-    tutorialstage++;
-
-    if (tutorialstage < tutorialStages.length) {
-      showStage(tutorialStages[tutorialstage].contentId);
-    } else {
-      // Tutorial finished
-      anime({
-        targets: "#tutorial-content-container",
-        opacity: [1, 0],
-        duration: 400,
-        easing: "easeInExpo",
-      });
-
-      
-
-      try {
-        const user = auth.currentUser;
-        if (user) {
-          // ADDED: 'await' pauses the function here until the write is complete.
-          await db.collection("users").doc(user.uid).set(
-            {
-              tutorialCompleted: true,
-              selectedBackground: "Blue Living Room",
-            },
-            { merge: true }
-          );
-        }
-      } catch (error) {
-        console.error("Failed to save tutorial completion status:", error);
-        // You could add an error message for the user here.
-        return; // Stop if the save fails.
+      if (currentStageInfo.field) {
+        canProceed = await validateInputOrFirestore(currentStageInfo.field);
       }
 
-      const toolbar = document.getElementById("icon-toolbar");
-      toolbar.classList.remove("hidden");
-      const topbar = document.getElementById("topbar");
-      topbar.classList.remove("hidden");
-      // This line will now only run AFTER the data has been successfully saved.
-      window.location.href = 'game.html';
+      if (!canProceed) {
+        return;
+      }
+
+      tutorialstage++;
+
+      if (tutorialstage < tutorialStages.length) {
+        showStage(tutorialStages[tutorialstage].contentId);
+      } else {
+        // Tutorial finished
+        anime({
+          targets: "#tutorial-content-container",
+          opacity: [1, 0],
+          duration: 400,
+          easing: "easeInExpo",
+        });
+
+        try {
+          const user = auth.currentUser;
+          if (user) {
+            // ADDED: 'await' pauses the function here until the write is complete.
+            await db.collection("users").doc(user.uid).set(
+              {
+                tutorialCompleted: true,
+                selectedBackground: "Blue Living Room",
+              },
+              { merge: true }
+            );
+          }
+        } catch (error) {
+          console.error("Failed to save tutorial completion status:", error);
+          // You could add an error message for the user here.
+          return; // Stop if the save fails.
+        }
+
+        const toolbar = document.getElementById("icon-toolbar");
+        toolbar.classList.remove("hidden");
+        const topbar = document.getElementById("topbar");
+        topbar.classList.remove("hidden");
+        // This line will now only run AFTER the data has been successfully saved.
+        window.location.href = "game.html";
+      }
     }
-  }
-});
+  });
 });

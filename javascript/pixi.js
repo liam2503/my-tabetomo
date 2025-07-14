@@ -526,7 +526,7 @@ window.firebaseAuth.onAuthStateChanged(async (user) => {
     function scheduleNextAction() {
       clearTimeout(blinkTimeout);
       clearTimeout(walkTimeout);
-      const isWalkingLikely = Math.random() < 0.7;
+      const isWalkingLikely = Math.random() < 0.6;
       if (isWalkingLikely) {
         const delayBeforeWalk = Math.random() * (5000 - 3000) + 3000;
         walkTimeout = setTimeout(startWalkAnimation, delayBeforeWalk);
@@ -568,7 +568,10 @@ window.firebaseAuth.onAuthStateChanged(async (user) => {
           currentPetData.flipMultiplier(walkDirection) * dynamicWalkScale;
         currentActiveSprite.scale.y = dynamicWalkScale;
         currentActiveSprite.y =
-          app.screen.height / 2 + 70 + globalYOffset + currentPetData.walkOffsetY;
+          app.screen.height / 2 +
+          70 +
+          globalYOffset +
+          currentPetData.walkOffsetY;
       }
     }
     window.addEventListener("resize", handleResize);
