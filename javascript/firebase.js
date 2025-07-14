@@ -73,6 +73,9 @@ function signupsubmit(event) {
           selectedBackground: "default",
           selectedPet: "cat",
           music: "Default",
+          consecutiveDays: 0,
+        lastLoginDate: joinDate,
+        healthStatus: "Healthy",
         })
         .then(function () {
           window.location.href = "/game.html";

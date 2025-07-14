@@ -13,10 +13,6 @@ let bgm2 = new Howl({
   loop: true,
 });
 
-let petsound = new Howl({
-  src: ["sounds/meow.mp3"],
-});
-
 let gamestart = new Howl({
   src: ["sounds/start.mp3"],
 });
@@ -70,10 +66,3 @@ auth.onAuthStateChanged(function (user) {
     playBackgroundMusic("None");
   }
 });
-
-let pet = document.getElementById("pet");
-if (pet) {
-  pet.addEventListener("click", function () {
-    petsound.play();
-  });
-}

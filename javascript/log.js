@@ -45,6 +45,7 @@ document.addEventListener("turbo:frame-load", function () {
 
           // 3. Pass both the summed totals and the calculated RDI to the handler
           window.handleNutrientTotals(summedTotals, rdi);
+          window.judgeUser(user, db, summedTotals, rdi);
         });
     });
   });

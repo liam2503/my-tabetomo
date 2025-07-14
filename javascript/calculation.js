@@ -554,7 +554,7 @@ document.addEventListener("DOMContentLoaded", function() {
     }
 });
 
-function calculateRecommendedNutrients(age, height, weight, gender, tdee) {
+function calculateRecommendedNutrients(age, height, weight, gender,targetCalories ) {
 
   const protein = weight * 1.0; 
 
@@ -563,7 +563,7 @@ function calculateRecommendedNutrients(age, height, weight, gender, tdee) {
 
   const carb = (tdee * 0.55) / 4; 
 
-  const energy = tdee;
+  const energy = targetCalories;
 
   
   const sugars = carb * 0.9; 

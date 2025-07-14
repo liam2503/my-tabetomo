@@ -1,5 +1,5 @@
 // In a new JavaScript file, basically, can you determine a threshold 
-// for the healthy/ unhealthy amounts of intake for each nutrient 
+// for the healthy/ Unhealthy amounts of intake for each nutrient 
 // (eg. > 90%  ok, >50% warning, etc.) and then write a message your pet 
 // will say like “pet_name wants to eat more protein” and like list 3 foods 
 // that are high in protein 
