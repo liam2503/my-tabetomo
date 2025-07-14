@@ -321,8 +321,10 @@ document.addEventListener("turbo:frame-load", function () {
 
   if (petStatus == "Healthy") {
     statusBG.classList.add("bg-green-500", "text-white");
+    statusBG.textContent = `Pet Status: ${petStatus}`;
   } else if (petStatus == "Unhealthy") {
     statusBG.classList.add("bg-red-500", "text-white");
+    statusBG.textContent = `Pet Status: ${petStatus}`;
   }
 });
 
