@@ -209,13 +209,27 @@ function handleGoToGame(e) {
 
   // Final validation of all required fields
   if (!validateAge() || !validateHeight() || !validateWeight()) {
-    console.warn("Please complete all required fields correctly before proceeding.");
+    console.warn(
+      "Please complete all required fields correctly before proceeding."
+    );
     // Optionally, show a user-facing error message
     return;
   }
 
   // Perform calorie calculations
   const results = calculate();
+  // Perform nutrients calculations
+  const nutrients = calculateRecommendedNutrients(
+    results.age,
+    results.height,
+    results.weight,
+    selectedGender,
+    results.tdee
+  );
+
+  //Add caculated nutrients datato result object
+  
+  results.nutrients = nutrients;
 
   // Save the complete profile, including calculated values, to Firestore.
   // This uses `set({ ... }, { merge: true })` to ensure all fields are
@@ -354,28 +368,35 @@ function saveProfile(results) {
   const user = auth.currentUser;
 
   if (user) {
-    db.collection("users").doc(user.uid).set(
-      {
-        gender: selectedGender,
-        exerciseLevel: selectedExerciseLevel,
-        goal: selectedGoal,
-        heightUnit: selectedHeightUnit,
-        age: results.age,
-        height: results.height, // Stored in CM
-        heightFt: selectedHeightUnit === "ft" ? parseFloat(inputFt.value) : null, // Store original ft value if applicable
-        weight: results.weight,
-        tdee: results.tdee,
-        targetCalories: results.targetCalories,
-        updatedAt: new Date().toISOString(), // Final timestamp for the complete profile
-      },
-      { merge: true } // Ensures new data is merged with existing, not overwritten entirely
-    )
-    .then(() => {
-      console.log("Firestore: Final user profile saved/merged successfully!");
-    })
-    .catch((error) => {
-      console.error("Firestore Error: Failed to save final profile data:", error);
-    });
+    db.collection("users")
+      .doc(user.uid)
+      .set(
+        {
+          gender: selectedGender,
+          exerciseLevel: selectedExerciseLevel,
+          goal: selectedGoal,
+          heightUnit: selectedHeightUnit,
+          age: results.age,
+          height: results.height, // Stored in CM
+          heightFt:
+            selectedHeightUnit === "ft" ? parseFloat(inputFt.value) : null, // Store original ft value if applicable
+          weight: results.weight,
+          tdee: results.tdee,
+          targetCalories: results.targetCalories,
+          nutrients: results.nutrients,
+          updatedAt: new Date().toISOString(), // Final timestamp for the complete profile
+        },
+        { merge: true } // Ensures new data is merged with existing, not overwritten entirely
+      )
+      .then(() => {
+        console.log("Firestore: Final user profile saved/merged successfully!");
+      })
+      .catch((error) => {
+        console.error(
+          "Firestore Error: Failed to save final profile data:",
+          error
+        );
+      });
   } else {
     console.warn("Firestore: No user logged in for final profile save.");
   }
@@ -532,3 +553,30 @@ document.addEventListener("DOMContentLoaded", function() {
         setupTooltip();
     }
 });
+
+function calculateRecommendedNutrients(age, height, weight, gender, tdee) {
+
+  const protein = weight * 1.0; 
+
+
+  const fat = (tdee * 0.25) / 9; 
+
+  const carb = (tdee * 0.55) / 4; 
+
+  const energy = tdee;
+
+  
+  const sugars = carb * 0.9; 
+
+  
+  const fiber = gender === 1 ? 21 : 18; 
+
+  return {
+    "Protein": protein,
+    "Total lipid (fat)": fat,
+    "Carbohydrate, by difference": carb,
+    "Energy": energy,
+    "Sugars, total including NLEA": sugars,
+    "Fiber, total dietary": fiber,
+  };
+}
