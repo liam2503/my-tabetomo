@@ -1,34 +1,68 @@
-auth.onAuthStateChanged(function (user) {
+auth.onAuthStateChanged(async function (user) {
   if (!user) {
     window.location.href = "/index.html";
   } else {
+    //Don7t call the judgeUser() if user didn't set up their information setting.
+    const userDocRef = db.collection("users").doc(user.uid);
+    const userDoc = await userDocRef.get();
+    const userData = userDoc.data();
+
+    const tutorialCompleted = userData.tutorialCompleted || false;
+
+    if (tutorialCompleted) {
+      await judgeUser();
+    } else {
+      const todayStr = new Date().toISOString().slice(0, 10);
+      const lastLoginDate = userData.lastLoginDate || null;
+      let consecutiveDays = userData.consecutiveDays || 0;
+
+      if (lastLoginDate !== todayStr) {
+        consecutiveDays += 1;
+        await userDocRef.set(
+          {
+            consecutiveDays,
+            lastLoginDate: todayStr,
+          },
+          { merge: true }
+        );
+      }
+    }
+
     console.log(user.uid);
 
     // Fetch user data including streak, status, and background from Firestore
-    db.collection("users").doc(user.uid).get().then(function(doc) {
-      if (doc.exists) {
-        const userData = doc.data();
-        const streak = userData.streak || 0; // Default to 0 if not set
-        const petStatus = userData.status || "Healthy"; // Default to "Healthy" if not set
-        const selectedBackground = userData.selectedBackground || "Blue Living Room"; // Default background
+    db.collection("users")
+      .doc(user.uid)
+      .get()
+      .then(function (doc) {
+        if (doc.exists) {
+          const userData = doc.data();
+          const streak = userData.streak || 0; // Default to 0 if not set
+          const petStatus = userData.status || "Healthy"; // Default to "Healthy" if not set
+          const selectedBackground =
+            userData.selectedBackground || "Blue Living Room"; // Default background
 
-        // Update the display elements in game.html
-        document.getElementById("game-streak-display").textContent = `Streak: ${streak} days`;
-        document.getElementById("pet-status-display").textContent = `Pet Status: ${petStatus}`;
+          // Update the display elements in game.html
+          document.getElementById(
+            "game-streak-display"
+          ).textContent = `Streak: ${streak} days`;
+          document.getElementById(
+            "pet-status-display"
+          ).textContent = `Pet Status: ${petStatus}`;
 
-        // Set the background image
-        setBackgroundImage(selectedBackground);
-
-      } else {
-        console.log("No such user document!");
-        // Set default background if user document doesn't exist
+          // Set the background image
+          setBackgroundImage(selectedBackground);
+        } else {
+          console.log("No such user document!");
+          // Set default background if user document doesn't exist
+          setBackgroundImage("Blue Living Room");
+        }
+      })
+      .catch(function (error) {
+        console.error("Error getting user document:", error);
+        // Fallback to default background on error
         setBackgroundImage("Blue Living Room");
-      }
-    }).catch(function(error) {
-      console.error("Error getting user document:", error);
-      // Fallback to default background on error
-      setBackgroundImage("Blue Living Room");
-    });
+      });
 
     document
       .getElementById("click-screen")
