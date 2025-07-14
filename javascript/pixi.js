@@ -210,15 +210,10 @@ window.firebaseAuth.onAuthStateChanged(async (user) => {
     if (user) {
       const db = window.firebaseDB;
       const userDocRef = db.collection("users").doc(user.uid);
-      console.log(
-        "PIXI.js: Attempting to fetch user settings from:",
-        userDocRef.path
-      );
       const docSnap = await userDocRef.get();
 
       if (docSnap.exists) {
         const userData = docSnap.data();
-        console.log("PIXI.js: User data fetched from Firestore:", userData);
         if (userData.selectedPet && petConfig[userData.selectedPet]) {
           selectedPetType = userData.selectedPet;
         }
@@ -229,20 +224,27 @@ window.firebaseAuth.onAuthStateChanged(async (user) => {
           selectedBackground = userData.selectedBackground;
         }
         // ADDED: Check the tutorialCompleted flag.
-        if (userData.tutorialCompleted === false) {
+        if (userData.tutorialCompleted == false) {
           tutorialIsComplete = false;
         }
-      } else {
-        console.warn("PIXI.js: No document found for user:", user.uid);
-      }
-    } else {
-      console.warn("PIXI.js: No user logged in, using default pet.");
-    }
+        if (userData.healthStatus == "unhealthy") {
+          userStatus = "unhealthy";
+        } else {
+          userStatus = "healthy";
+        }
+      } 
+    } 
   } catch (error) {
     console.error(
       "PIXI.js: Error fetching user settings from Firestore:",
       error
     );
+  }
+
+  if (userStatus == "unhealthy") {
+    if (selectedPetType == "cat") selectedPetType = "cat_uh";
+    else if (selectedPetType == "bunny") selectedPetType = "bunny_uh";
+    else if (selectedPetType == "slime") selectedPetType = "slime_uh";
   }
 
   // --- Set Final Configuration After Fetching ---

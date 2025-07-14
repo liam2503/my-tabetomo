@@ -151,5 +151,9 @@ async function judgeUser() {
       },
       { merge: true }
     );
+
+    return newState;
   }
+
+  return userData.status || "healthy";
 }
