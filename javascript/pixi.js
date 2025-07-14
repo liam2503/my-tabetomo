@@ -18,6 +18,7 @@ async function updatePetSprite(isInitialLoad = false, userData) {
     const selectedBackground = userData.selectedBackground || "Blue Living Room";
     const healthStatus = userData.healthStatus || "Healthy";
     const tutorialIsComplete = userData.tutorialCompleted !== false;
+    const statusBG = document.getElementById("pet-status-display");
 
     if (!tutorialIsComplete) {
         if (pet) {
@@ -29,8 +30,11 @@ async function updatePetSprite(isInitialLoad = false, userData) {
     }
 
     let finalPetType = selectedPet;
+    statusBG.classList.remove('bg-green-500', 'bg-red-600');
+    statusBG.classList.add('bg-green-500');
     if (healthStatus === "Unhealthy") {
         finalPetType = `${selectedPet}_uh`;
+        statusBG.classList.add('bg-red-500');
     }
 
     const newPetData = petConfig[finalPetType];
@@ -87,6 +91,7 @@ async function updatePetSprite(isInitialLoad = false, userData) {
     }
 
     currentActiveSprite = pet;
+    window.petSprite = pet;
     pet.interactive = true;
     pet.cursor = "pointer";
     pet.on("pointerdown", handleInteraction);
@@ -99,6 +104,7 @@ async function updatePetSprite(isInitialLoad = false, userData) {
     pixiApp.stage.addChild(pet);
     petState = "sitting";
     scheduleNextAction();
+    setupPetInteraction();
 }
 
 
@@ -133,8 +139,12 @@ function resizeSprite() {
     }
     currentActiveSprite.anchor.set(0.5);
 }
+let messageOn = false;
 
 function handleInteraction() {
+    if (messageOn) return; // Prevent multiple openings if already open
+    messageOn = true;
+
     clearTimeout(blinkTimeout);
     clearTimeout(walkTimeout);
     pixiApp.ticker.remove(movePet);
@@ -148,6 +158,7 @@ function handleInteraction() {
     }
 
     petState = "interacting";
+    Turbo.visit("/overlays/message.html", { frame: "messagebox" });
 
     if (currentPetData.isAlwaysAnimated) {
         currentActiveSprite.stop();
@@ -166,6 +177,104 @@ function handleInteraction() {
         scheduleNextAction();
     }, 400);
 }
+
+document.addEventListener("turbo:frame-load", (event) => {
+    const frame = event.target;
+
+
+    if (frame.id === "messagebox") {
+        // Remove Tailwind 'hidden' class to show the message box
+        frame.classList.remove('hidden');
+
+        const dialogueDiv = frame.querySelector('#pet-text');
+        if (dialogueDiv) {
+            dialogueDiv.textContent = window.petDialogueMessage;
+            animateTextInStage(frame);
+        }
+
+        const navigateButton = frame.querySelector('#navigateBtn');
+        if (navigateButton) {
+            const newButton = navigateButton.cloneNode(true);
+            navigateButton.parentNode.replaceChild(newButton, navigateButton);
+
+            newButton.addEventListener('click', async () => {
+    messageOn = false;
+              await resetAllIcons();
+    frame.classList.add('hidden');  // Hide after resetAllIcons completes
+    
+}, { once: true });
+
+        }
+    }
+});
+
+
+// animateTextInStage function as you have it
+function animateTextInStage(stageElement) {
+    typingTimeouts2.forEach((timeoutId) => clearTimeout(timeoutId));
+    typingTimeouts2 = [];
+
+    const textElements = stageElement.querySelectorAll(".animated-text");
+
+    textElements.forEach((textEl) => {
+        const text = textEl.textContent;
+        const lettersHTML = text.replace(/\S/g, "<span class='letter'>$&</span>");
+        textEl.innerHTML = lettersHTML;
+    });
+
+    const letters = stageElement.querySelectorAll(".letter");
+
+    anime({
+        targets: letters,
+        opacity: [0, 1],
+        translateY: [10, 0],
+        easing: "easeOutExpo",
+        duration: 600,
+        delay: anime.stagger(50),
+    });
+
+    letters.forEach((letter, index) => {
+        const timeoutId = setTimeout(() => {
+            typing.play(); // Your typing sound effect
+        }, index * 50);
+        typingTimeouts2.push(timeoutId);
+    });
+}
+
+
+
+function animateTextInStage(stageElement) {
+    typingTimeouts.forEach((timeoutId) => clearTimeout(timeoutId));
+    typingTimeouts = [];
+
+    const textElements = stageElement.querySelectorAll(".animated-text");
+
+    textElements.forEach((textEl) => {
+        const text = textEl.textContent;
+        const lettersHTML = text.replace(/\S/g, "<span class='letter'>$&</span>");
+        textEl.innerHTML = lettersHTML;
+    });
+
+    const letters = stageElement.querySelectorAll(".letter");
+
+    anime({
+        targets: letters,
+        opacity: [0, 1],
+        translateY: [10, 0],
+        easing: "easeOutExpo",
+        duration: 600,
+        delay: anime.stagger(50),
+    });
+
+    letters.forEach((letter, index) => {
+        const timeoutId = setTimeout(() => {
+            typing.play();
+        }, index * 50);
+        typingTimeouts.push(timeoutId);
+    });
+}
+
+
 
 function scheduleNextAction() {
     clearTimeout(blinkTimeout);
@@ -339,3 +448,7 @@ window.firebaseAuth.onAuthStateChanged(async (user) => {
         if(userDocUnsubscribe) userDocUnsubscribe();
     }
 });
+
+
+
+

@@ -5,6 +5,7 @@ async function judgeUser(user, db, totalNutrients, targetNutrients) {
     return;
   }
 
+  let petStatus = "Healthy";
   const today = new Date();
   const year = today.getFullYear();
   const month = String(today.getMonth() + 1).padStart(2, "0");
@@ -154,12 +155,25 @@ auth.onAuthStateChanged(async function (user) {
     return;
   }
 
-  const userData = userDoc.data();
-  runHealthCheck();
+  await runHealthCheck();
 
-  const streak = userData.consecutiveDays || 0;
-  const petStatus = userData.healthStatus || "Healthy";
-  const selectedBackground = userData.selectedBackground || "Blue Living Room";
+  // Re-fetch user document AFTER health check
+  const updatedUserDoc = await userDocRef.get();
+  const updatedUserData = updatedUserDoc.data();
+
+  const streak = updatedUserData.consecutiveDays || 0;
+  petStatus = updatedUserData.healthStatus || "Healthy";
+  const selectedBackground = updatedUserData.selectedBackground || "Blue Living Room";
+
+  const statusBG = document.getElementById("pet-status-display");
+
+
+statusBG.textContent = `Pet Status: ${petStatus}`;
+
+console.log('Current classes:', statusBG.className);
+statusBG.offsetHeight; // force repaint if needed
+
+
 
   document.getElementById("game-streak-display").textContent = `Streak: ${streak} days`;
   document.getElementById("pet-status-display").textContent = `Pet Status: ${petStatus}`;
@@ -177,6 +191,7 @@ auth.onAuthStateChanged(async function (user) {
     });
   });
 });
+
 
 function setBackgroundImage(backgroundName) {
   let imageUrl = "";
@@ -281,6 +296,14 @@ document.addEventListener("turbo:frame-load", function () {
     easing: "easeOutExpo",
   });
   runHealthCheck();
+  const statusBG = document.getElementById("pet-status-display");
+statusBG.classList.remove('bg-green-500', 'bg-red-600', 'text-white');
+
+if (petStatus == "Healthy") {
+  statusBG.classList.add('bg-green-500', 'text-white');
+} else if (petStatus == "Unhealthy") {
+  statusBG.classList.add('bg-red-500', 'text-white');
+}
 });
 
 let datetext = document.getElementById("date-display");
@@ -401,3 +424,5 @@ async function resetAllIcons() {
 }
 
 document.addEventListener("DOMContentLoaded", setupToolbarListeners);
+
+

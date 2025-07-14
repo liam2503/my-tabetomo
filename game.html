@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>My Tabetomo! - Login</title>
+    <title>My Tabetomo! - Game</title>
     <link rel="icon" type="image/png" href="graphics/icon.png">
 
     <link rel="stylesheet" href="index.css" />
@@ -56,13 +56,13 @@
     <div
       id="topbar" class="w-[90%] sm:w-3/4 h-25 bg-white flex items-center justify-between px-5 shadow-md fixed top-5 rounded-full py-2"
     >
-      <span class="text-gray-600 text-sm">Version v0.9</span>
+      <span class="text-gray-600 text-sm">Version v1.0</span>
       <div class="flex items-center space-x-4">
         <span id="game-streak-display" class="text-2xl font-bold text-white rounded-full px-5 py-2 bg-[#ff6f00] inline-block">Streak: -- days</span>
-        <span id="pet-status-display" class="text-2xl font-bold text-white rounded-full px-5 py-2 bg-[#31ce78] inline-block">Status: Loading...</span>
+        <span id="pet-status-display" class="text-2xl font-bold text-white rounded-full px-5 py-2 inline-block">Status: Loading...</span>
       </div>
       <div class="flex items-center space-x-4">
-        <button id="tutorial-btn" class="bg-[#3b82f6] text-white font-bold text-sm sm:text-lg rounded-xl px-4 py-1 hover:brightness-110 transition duration-150">Test Tutorial</button>
+        <button id="tutorial-btn" class="bg-[#3b82f6] text-white font-bold text-sm sm:text-lg rounded-xl px-4 py-1 hover:brightness-110 transition duration-150 hidden">Test Tutorial</button>
         <button id="logout" class="bg-[#3b82f6] text-white font-bold text-sm sm:text-lg rounded-xl px-4 py-1 hover:brightness-110 transition duration-150">Log Out</button>
       </div>
     </div>
@@ -70,6 +70,7 @@
 
     <div id="pixi-container"></div>
     <turbo-frame id="tutorial"></turbo-frame>
+    <turbo-frame id="messagebox"></turbo-frame>
 
     <!-- Bottom Icons Toolbar START -->
     <div
@@ -233,11 +234,12 @@
     <!-- Local JavaScript -->
     <script  src="javascript/firebase.js"></script>
     <script  src="javascript/game.js"></script>
+    <script  src="javascript/petStatus.js"></script>
     <script  src="javascript/settings.js"></script>
     <script  src="javascript/tutorial.js"></script>
     <script  src="javascript/pixi.js"></script>
     <script  src="javascript/music.js"></script>
-    <script  src="javascript/healthfeedback.js"></script>
+    
     <script  src="javascript/foodsearch.js"></script>
     <script  src="javascript/log.js"></script>
     <script  src="javascript/calculation.js"></script>
