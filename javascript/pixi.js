@@ -54,11 +54,11 @@ window.firebaseAuth.onAuthStateChanged(async (user) => {
       basePath: "graphics/cat/",
       defaultSit: "sit_uh/sprite_0.png",
       blinkFrames: [
-        "situh/sprite_1.png",
-        "situh/sprite_2.png",
-        "situh/sprite_3.png",
-        "situh/sprite_4.png",
-        "situh/sprite_5.png",
+        "sit_uh/sprite_1.png",
+        "sit_uh/sprite_2.png",
+        "sit_uh/sprite_3.png",
+        "sit_uh/sprite_4.png",
+        "sit_uh/sprite_5.png",
       ],
       walkFrames: [
         "walk_uh/sprite_0.png",
@@ -109,6 +109,14 @@ window.firebaseAuth.onAuthStateChanged(async (user) => {
       basePath: "graphics/rabbit/",
       defaultSit: "uh/sprite_0.png",
       blinkFrames: [
+        "uh/sprite_1.png",
+        "uh/sprite_2.png",
+        "uh/sprite_3.png",
+        "uh/sprite_4.png",
+        "uh/sprite_5.png",
+      ],
+      //I didn't expect rabbit_uh to move but I guess i have to make the one moving.
+      walkFrames: [
         "uh/sprite_1.png",
         "uh/sprite_2.png",
         "uh/sprite_3.png",
@@ -242,8 +250,12 @@ window.firebaseAuth.onAuthStateChanged(async (user) => {
         if (userData.tutorialCompleted == false) {
           tutorialIsComplete = false;
         }
-        if (userData.healthStatus == "unhealthy") {
+        userStatus = "unhealthy";
+        if (userData.healthStatus === "unhealthy") {
           userStatus = "unhealthy";
+          if (selectedPetType === "cat") selectedPetType = "cat_uh";
+          else if (selectedPetType === "bunny") selectedPetType = "bunny_uh";
+          else if (selectedPetType === "slime") selectedPetType = "slime_uh";
         } else {
           userStatus = "healthy";
         }
