@@ -13,11 +13,11 @@ async function judgeUser() {
   const userData = userDoc.data();
 
   const lastLoginDate = userData.lastLoginDate;
-  let consecutiveDays = userData.consecutiveDays;
+  let consecutiveDays = userData.consecutiveDays || 0;
 
   if (lastLoginDate !== todayStr) {
     consecutiveDays += 1;
-    await userDocRef.set(
+    await userDocRef.set( 
       {
         consecutiveDays,
         lastLoginDate: todayStr,
