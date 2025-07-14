@@ -177,26 +177,41 @@ window.firebaseAuth.onAuthStateChanged(async (user) => {
       cat: -115,
       bunny: -75,
       slime: -125,
+      cat_uh: -115,
+      bunny_uh: -75,
+      slime_uh: -125,
     },
     "Pink Bedroom": {
       cat: -75,
       bunny: 20,
-      slime: -40,
+      slime: -40, 
+      cat_uh: -75,
+      bunny_uh: 20,
+      slime_uh: -40,
     },
     "Grey Living Room": {
       cat: 35,
       bunny: 70,
       slime: 25,
+      cat_uh: 35,
+      bunny_uh: 70,
+      slime_uh: 25,
     },
     "Gamer's Room": {
       cat: 125,
       bunny: 165,
       slime: 105,
+      cat_uh: 125,
+      bunny_uh: 165,
+      slime_uh: 105,
     },
     "Medieval Castle": {
       cat: 40,
       bunny: 75,
-      slime: 35,
+      slime: 35, 
+      cat_uh: 40,
+      bunny_uh: 75,
+      slime_uh: 35,
     },
   };
 
@@ -240,6 +255,8 @@ window.firebaseAuth.onAuthStateChanged(async (user) => {
       error
     );
   }
+
+  userStatus = "unhealthy";
 
   if (userStatus == "unhealthy") {
     if (selectedPetType == "cat") selectedPetType = "cat_uh";
