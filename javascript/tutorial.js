@@ -147,11 +147,9 @@ async function validateInputOrFirestore(fieldName) {
 
   if (fieldName === "height") {
     const heightCm = document.getElementById("height").value;
-    const heightFt = document.getElementById("ft").value;
+    
     if (
-      (heightCm && parseFloat(heightCm) > 0) ||
-      (heightFt && parseFloat(heightFt) > 0)
-    ) {
+      (heightCm && parseFloat(heightCm) > 0)) {
       hasValidInput = true;
     }
   } else {

@@ -57,7 +57,6 @@ function updateVisibleElements() {
   inputHeight = tutorialFrame.querySelector("#height");
   inputWeight = tutorialFrame.querySelector("#weight");
   inputAge = tutorialFrame.querySelector("#age");
-  inputFt = tutorialFrame.querySelector("#ft");
 
   // Get references to button containers within the tutorial frame
   genderButtonsContainer = tutorialFrame.querySelector("#gender");
@@ -65,7 +64,6 @@ function updateVisibleElements() {
   selectionButtonsContainer = tutorialFrame.querySelector("#selection");
   heightUnitSelectionContainer = tutorialFrame.querySelector("#height-unit-selection");
   cmInputContainer = tutorialFrame.querySelector("#cm-input-container");
-  ftInputContainer = tutorialFrame.querySelector("#ft-input-container");
 
   // --- Initialize and attach listeners for Gender Selection ---
   const genderButtons = genderButtonsContainer.querySelectorAll("button");
@@ -172,21 +170,21 @@ function handleGoalSelection() {
   updateProfileField("goal", selectedGoal);
 }
 
-function handleHeightUnitSelection() {
-  const prevSelectedHeightUnit = selectedHeightUnit;
-  selectedHeightUnit = this.dataset.unit;
-  handleUnitButtonSelection(heightUnitSelectionContainer, selectedHeightUnit);
-  updateProfileField("heightUnit", selectedHeightUnit);
+// function handleHeightUnitSelection() {
+//   const prevSelectedHeightUnit = selectedHeightUnit;
+//   selectedHeightUnit = this.dataset.unit;
+//   handleUnitButtonSelection(heightUnitSelectionContainer, selectedHeightUnit);
+//   updateProfileField("heightUnit", selectedHeightUnit);
 
-  // Clear the irrelevant input and update Firestore
-  if (selectedHeightUnit === "cm" && prevSelectedHeightUnit !== "cm") {
-    inputFt.value = ""; // Clear feet input
-    updateProfileField("heightFt", null); // Remove feet value from DB
-  } else if (selectedHeightUnit === "ft" && prevSelectedHeightUnit !== "ft") {
-    inputHeight.value = ""; // Clear centimeter input
-    updateProfileField("height", null); // Remove centimeter value from DB
-  }
-}
+//   // Clear the irrelevant input and update Firestore
+//   if (selectedHeightUnit === "cm" && prevSelectedHeightUnit !== "cm") {
+//     inputFt.value = ""; // Clear feet input
+//     updateProfileField("heightFt", null); // Remove feet value from DB
+//   } else if (selectedHeightUnit === "ft" && prevSelectedHeightUnit !== "ft") {
+//     inputHeight.value = ""; // Clear centimeter input
+//     updateProfileField("height", null); // Remove centimeter value from DB
+//   }
+// }
 
 /**
  * Handles the "Go to Game" button click. Performs final validation,
@@ -262,37 +260,12 @@ function handleButtonSelection(container, selectedValue) {
   }
 }
 
-function handleUnitButtonSelection(container, selectedUnit) {
-  const buttons = container.querySelectorAll("button");
-  buttons.forEach(button => {
-    button.classList.remove("selected-unit-button", "bg-blue-500", "text-white");
-    button.classList.add("bg-gray-200", "text-gray-800"); // Reset styling
-  });
-  const clickedButton = container.querySelector(`button[data-unit='${selectedUnit}']`);
-  if (clickedButton) {
-    clickedButton.classList.remove("bg-gray-200", "text-gray-800");
-    clickedButton.classList.add("bg-blue-500", "text-white", "selected-unit-button"); // Apply selected styling
-  }
-
-  // Toggle visibility of CM/FT input fields
-  if (selectedUnit === "cm") {
-    cmInputContainer.classList.remove("hidden");
-    ftInputContainer.classList.add("hidden");
-  } else {
-    cmInputContainer.classList.add("hidden");
-    ftInputContainer.classList.remove("hidden");
-  }
-}
 
 // --- Core Calculation Logic ---
 function calculate() {
-  let heightInCm;
-  if (selectedHeightUnit === "ft") {
-    heightInCm = convertFtToCm(parseFloat(inputFt.value));
-  } else {
-    heightInCm = parseFloat(inputHeight.value);
-  }
-
+  let heightInCm = parseFloat(inputHeight.value);
+  
+  
   const weight = parseFloat(inputWeight.value);
   const age = parseFloat(inputAge.value);
 
@@ -341,9 +314,6 @@ function calculateTdee(bmr, level) {
   }
 }
 
-function convertFtToCm(ft) {
-  return ft * 30.48;
-}
 
 /**
  * Saves the complete user profile data to Firestore when the setup is finalized.
@@ -367,8 +337,6 @@ function saveProfile(results) {
           heightUnit: selectedHeightUnit,
           age: results.age,
           height: results.height, // Stored in CM
-          heightFt:
-            selectedHeightUnit === "ft" ? parseFloat(inputFt.value) : null, // Store original ft value if applicable
           weight: results.weight,
           tdee: results.tdee,
           targetCalories: results.targetCalories,
@@ -518,11 +486,7 @@ function populateUserData(data) {
 
   // Display height based on the stored unit or default to CM
   let displayHeight = "N/A";
-  if (data.heightUnit === "ft" && data.heightFt) {
-      displayHeight = `${data.heightFt} ft`;
-  } else if (data.height) { // Default to CM if unit not set or is CM
-      displayHeight = `${data.height.toFixed(0)} cm`;
-  }
+  
   document.getElementById("user-height-display").textContent = displayHeight;
 
   document.getElementById("user-weight-display").textContent = data.weight ? `${data.weight} kg` : "N/A";
