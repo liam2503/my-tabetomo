@@ -107,21 +107,21 @@ window.firebaseAuth.onAuthStateChanged(async (user) => {
     },
     bunny_uh: {
       basePath: "graphics/rabbit/",
-      defaultSit: "uh/sprite_0.png",
+      defaultSit: "sit_uh/sprite_0.png",
       blinkFrames: [
-        "uh/sprite_1.png",
-        "uh/sprite_2.png",
-        "uh/sprite_3.png",
-        "uh/sprite_4.png",
-        "uh/sprite_5.png",
+        "sit_uh/sprite_1.png",
+        "sit_uh/sprite_2.png",
+        "sit_uh/sprite_3.png",
+        "sit_uh/sprite_4.png",
+        "sit_uh/sprite_5.png",
       ],
       //I didn't expect rabbit_uh to move but I guess i have to make the one moving.
       walkFrames: [
-        "uh/sprite_1.png",
-        "uh/sprite_2.png",
-        "uh/sprite_3.png",
-        "uh/sprite_4.png",
-        "uh/sprite_5.png",
+        "walk_uh/sprite_1.png",
+        "walk_uh/sprite_2.png",
+        "walk_uh/sprite_3.png",
+        "walk_uh/sprite_4.png",
+        "walk_uh/sprite_5.png",
       ],
 
       interactTexture: "rabbit_sad.png",
