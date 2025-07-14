@@ -101,9 +101,9 @@ function updateVisibleElements() {
 
   // --- Configure and attach listeners for "Next Stage" buttons ---
   const nextStageBtnsConfig = [
-    { id: "next-stage-2", validate: validateAge, fieldName: "age", inputElement: inputAge },
-    { id: "next-stage-3", validate: validateHeight, fieldName: "height", inputElement: inputHeight, ftInputElement: inputFt }, // Special handling for height
-    { id: "next-stage-4", validate: validateWeight, fieldName: "weight", inputElement: inputWeight },
+    { id: "next-stage-10", validate: validateAge, fieldName: "age", inputElement: inputAge },
+    { id: "next-stage-11", validate: validateHeight, fieldName: "height", inputElement: inputHeight, ftInputElement: inputFt }, // Special handling for height
+    { id: "next-stage-12", validate: validateWeight, fieldName: "weight", inputElement: inputWeight },
   ];
 
   nextStageBtnsConfig.forEach(stageConfig => {
@@ -150,17 +150,6 @@ function updateVisibleElements() {
   if (goToGameButton) {
     goToGameButton.removeEventListener("click", handleGoToGame); // Remove old listener
     goToGameButton.addEventListener("click", handleGoToGame); // Add new listener
-  }
-
-  // --- Display Target Calories (if available from localStorage) ---
-  const targetCaloriesDisplay = tutorialFrame.querySelector("#targetCaloriesDisplay");
-  const calculatedTargetCalories = localStorage.getItem("calculatedTargetCalories");
-  if (targetCaloriesDisplay) {
-    if (calculatedTargetCalories) {
-      targetCaloriesDisplay.textContent = parseFloat(calculatedTargetCalories).toFixed(0) + " kcal";
-    } else {
-      targetCaloriesDisplay.textContent = "0 kcal"; // Default display
-    }
   }
 }
 

@@ -76,6 +76,7 @@ function signupsubmit(event) {
           consecutiveDays: 0,
         lastLoginDate: joinDate,
         healthStatus: "Healthy",
+        gender: 1,
         })
         .then(function () {
           window.location.href = "/game.html";
