@@ -12,25 +12,6 @@ document.addEventListener("turbo:frame-load", function () {
         populateUserData(userData);
       });
 
-      db.collection("users")
-      .doc(user.uid)
-      .get()
-      .then(function (doc) {
-        if (doc.exists) {
-          const userData = doc.data();
-          const streak = userData.consecutiveDays || 0; // Default to 0 if not set
-          const petStatus = userData.healthStatus || "Healthy"; // Default to "Healthy" if not set
-
-          // Update the display elements in game.html
-          document.getElementById(
-            "game-streak-display"
-          ).textContent = `Streak: ${streak} days`;
-          document.getElementById(
-            "pet-status-display"
-          ).textContent = `Pet Status: ${petStatus}`;
-  }
-});
-
     document
       .getElementById("edit-profile-button")
       .addEventListener("click", function () {
