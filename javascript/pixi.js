@@ -30,11 +30,13 @@ async function updatePetSprite(isInitialLoad = false, userData) {
   }
 
   let finalPetType = selectedPet;
-  statusBG.classList.remove("bg-green-500", "bg-red-600");
+  statusBG.classList.remove("bg-green-500", "bg-red-500");
   statusBG.classList.add("bg-green-500");
+  statusBG.textContent = `Pet Status: ${healthStatus}`;
   if (healthStatus === "Unhealthy") {
     finalPetType = `${selectedPet}_uh`;
     statusBG.classList.add("bg-red-500");
+    statusBG.textContent = `Pet Status: ${healthStatus}`;
   }
 
   const newPetData = petConfig[finalPetType];
