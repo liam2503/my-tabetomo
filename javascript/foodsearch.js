@@ -442,6 +442,8 @@ document.addEventListener("turbo:frame-load", function() {
           date: localDateString,
         });
     }
+
+    resetAllIcons();
   });
 
   updateTotalNutrients();
