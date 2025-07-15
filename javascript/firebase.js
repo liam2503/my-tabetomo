@@ -77,6 +77,13 @@ function signupsubmit(event) {
         lastLoginDate: joinDate,
         healthStatus: "Healthy",
         gender: 1,
+        age: 0,
+        exerciseLevel: 1,
+        goal: 0,
+        height: 0,
+        targetCalories: 0,
+        tdee: 0,
+        weight: 0,
         })
         .then(function () {
           window.location.href = "/game.html";
