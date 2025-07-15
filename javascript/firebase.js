@@ -51,6 +51,20 @@ function signupsubmit(event) {
       const day = String(today.getDate()).padStart(2, '0');
       const joinDate = `${year}-${month}-${day}`;
 
+      for (let i = 1; i <= 2; i++) {
+        const d = new Date();
+        d.setDate(d.getDate() - i);
+        const pastDateStr = `${d.getFullYear()}-${String(
+          d.getMonth() + 1
+        ).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+
+        db.collection("users")
+          .doc(user.uid)
+          .collection("days")
+          .doc(pastDateStr)
+          .set({ daysStatus: 1 });
+      }
+      
       db.collection("users")
         .doc(user.uid)
         .set({
