@@ -1,7 +1,6 @@
-// MUSIC - Start
 let intro = new Howl({
   src: ["sounds/createintro.mp3"],
-  onend: function () {
+  onend: function() {
     bgm.play();
   },
 });
@@ -16,15 +15,13 @@ let click = new Howl({
 });
 click.volume(0.5);
 
-// MUSIC - End
-
-document.getElementById("click-screen").addEventListener("click", function () {
+document.getElementById("click-screen").addEventListener("click", function() {
   anime({
     targets: document.getElementById("click-screen"),
     opacity: [1, 0],
     duration: 200,
     easing: "easeOutQuad",
-    complete: function () {
+    complete: function() {
       document.getElementById("click-screen").remove();
     },
   });
@@ -34,32 +31,26 @@ document.getElementById("click-screen").addEventListener("click", function () {
   intro.play();
 });
 
-// Login Box Logic - Start
-document.addEventListener("DOMContentLoaded", function () {
+function setupButtonListeners() {
   let createBtn = document.getElementById("create-btn");
-  createBtn.addEventListener("click", function () {
-    Turbo.visit("signup.html", { frame: "page" });
+  createBtn.addEventListener("click", function() {
+    Turbo.visit("signup.html", {
+      frame: "page"
+    });
   });
-});
 
-document.addEventListener("turbo:frame-load", function () {
-  let createBtn = document.getElementById("create-btn");
-  createBtn.addEventListener("click", function () {
-    Turbo.visit("signup.html", { frame: "page" });
+  let loginRtrBtn = document.getElementById("login-rtr-btn");
+  loginRtrBtn.addEventListener("click", function() {
+    Turbo.visit("index.html", {
+      frame: "page"
+    });
   });
-});
+}
 
-document.addEventListener("turbo:frame-load", function () {
-  let createBtn = document.getElementById("login-rtr-btn");
-  createBtn.addEventListener("click", function () {
-    Turbo.visit("index.html", { frame: "page" });
-  });
-});
-// Login Box Logic - End
+document.addEventListener("DOMContentLoaded", setupButtonListeners);
+document.addEventListener("turbo:frame-load", setupButtonListeners);
 
-// ANIMATIONS - Start
-// Page Transitions
-document.addEventListener("turbo:before-fetch-request", function (event) {
+document.addEventListener("turbo:before-fetch-request", function(event) {
   let frame = event.target;
   if (frame.tagName.toLowerCase() == "turbo-frame") {
     frame.style.opacity = 0;
@@ -73,7 +64,7 @@ document.addEventListener("turbo:before-fetch-request", function (event) {
   }
 });
 
-document.addEventListener("turbo:frame-load", function (event) {
+document.addEventListener("turbo:frame-load", function(event) {
   let frame = event.target;
   if (frame.tagName.toLowerCase() == "turbo-frame") {
     frame.style.opacity = 0;
@@ -86,32 +77,45 @@ document.addEventListener("turbo:frame-load", function (event) {
   }
 });
 
-// Logo Animation
 let logo = document.getElementById("logo");
 
-logo.addEventListener("mouseenter", function () {
+logo.addEventListener("mouseenter", function() {
   anime({
     targets: logo,
-    rotate: [
-      { value: -3, duration: 100 },
-      { value: 3, duration: 100 },
-      { value: -1, duration: 100 },
-      { value: 0, duration: 100 },
-    ],
+    rotate: [{
+      value: -3,
+      duration: 100
+    }, {
+      value: 3,
+      duration: 100
+    }, {
+      value: -1,
+      duration: 100
+    }, {
+      value: 0,
+      duration: 100
+    }, ],
     easing: "easeInOutSine",
   });
 });
 
-document.getElementById("click-screen").addEventListener("click", function () {
+document.getElementById("click-screen").addEventListener("click", function() {
   function wiggleLogo() {
     anime({
       targets: logo,
-      rotate: [
-        { value: -3, duration: 100 },
-        { value: 3, duration: 100 },
-        { value: -1, duration: 100 },
-        { value: 0, duration: 100 },
-      ],
+      rotate: [{
+        value: -3,
+        duration: 100
+      }, {
+        value: 3,
+        duration: 100
+      }, {
+        value: -1,
+        duration: 100
+      }, {
+        value: 0,
+        duration: 100
+      }, ],
       easing: "easeInOutSine",
     });
   }
@@ -120,10 +124,9 @@ document.getElementById("click-screen").addEventListener("click", function () {
   setInterval(wiggleLogo, mstiming);
 });
 
-// Login Form Animation
 let initdelay = 167;
 
-document.getElementById("click-screen").addEventListener("click", function () {
+document.getElementById("click-screen").addEventListener("click", function() {
   anime({
     targets: "#login-box, #info",
     translateY: [50, 0],
@@ -165,4 +168,3 @@ document.getElementById("click-screen").addEventListener("click", function () {
     easing: "easeOutExpo",
   });
 });
-// ANIMATIONS - End

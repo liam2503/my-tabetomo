@@ -8,9 +8,8 @@ let petState = "sitting";
 let currentActiveSprite;
 let blinkTimeout, walkTimeout;
 let petSound;
-let userDocUnsubscribe; // To stop listening to Firestore changes when needed
+let userDocUnsubscribe;
 
-// This function updates the pet's sprite based on the latest Firestore data.
 async function updatePetSprite(isInitialLoad = false, userData) {
   if (!pixiApp) return;
 
@@ -41,7 +40,6 @@ async function updatePetSprite(isInitialLoad = false, userData) {
 
   const newPetData = petConfig[finalPetType];
 
-  // If the pet's appearance doesn't need to change, just update position and return.
   if (
     !isInitialLoad &&
     newPetData.basePath === currentPetData.basePath &&
@@ -53,13 +51,11 @@ async function updatePetSprite(isInitialLoad = false, userData) {
     return;
   }
 
-  // Preserve the last position
   let lastX = pixiApp.screen.width / 2;
   if (currentActiveSprite) {
     lastX = currentActiveSprite.x;
   }
 
-  // Stop all current animations before replacing the pet
   if (pet) {
     clearTimeout(walkTimeout);
     clearTimeout(blinkTimeout);
@@ -115,7 +111,7 @@ async function updatePetSprite(isInitialLoad = false, userData) {
 
   const yOffset = backgroundConfig[selectedBackground]?.[finalPetType] ?? 0;
   pet.yOffset = yOffset;
-  pet.x = lastX; // Apply the preserved position
+  pet.x = lastX;
 
   resizeSprite();
   pixiApp.stage.addChild(pet);
@@ -124,15 +120,13 @@ async function updatePetSprite(isInitialLoad = false, userData) {
   setupPetInteraction();
 }
 
-// --- All Original Animation and Interaction Functions ---
-
 function resizeSprite() {
   if (!pet || !currentPetData || !pixiApp) return;
   const windowWidth = window.innerWidth;
   const windowHeight = window.innerHeight;
-  const referenceTexture = currentPetData.isAlwaysAnimated
-    ? allTextures[currentPetData.basePath + currentPetData.animationFrames[0]]
-    : allTextures[currentPetData.basePath + currentPetData.defaultSit];
+  const referenceTexture = currentPetData.isAlwaysAnimated ?
+    allTextures[currentPetData.basePath + currentPetData.animationFrames[0]] :
+    allTextures[currentPetData.basePath + currentPetData.defaultSit];
 
   if (!referenceTexture) return;
 
@@ -159,7 +153,7 @@ function resizeSprite() {
 let messageOn = false;
 
 function handleInteraction() {
-  if (messageOn) return; // Prevent multiple openings if already open
+  if (messageOn) return;
   messageOn = true;
 
   clearTimeout(blinkTimeout);
@@ -175,7 +169,9 @@ function handleInteraction() {
   }
 
   petState = "interacting";
-  Turbo.visit("/overlays/message.html", { frame: "messagebox" });
+  Turbo.visit("/overlays/message.html", {
+    frame: "messagebox"
+  });
 
   if (currentPetData.isAlwaysAnimated) {
     currentActiveSprite.stop();
@@ -203,7 +199,6 @@ document.addEventListener("turbo:frame-load", (event) => {
   const frame = event.target;
 
   if (frame.id === "messagebox") {
-    // Remove Tailwind 'hidden' class to show the message box
     frame.classList.remove("hidden");
 
     const dialogueDiv = frame.querySelector("#pet-text");
@@ -222,9 +217,10 @@ document.addEventListener("turbo:frame-load", (event) => {
         async () => {
           messageOn = false;
           await resetAllIcons();
-          frame.classList.add("hidden"); // Hide after resetAllIcons completes
-        },
-        { once: true }
+          frame.classList.add("hidden");
+        }, {
+          once: true
+        }
       );
     }
   }
@@ -340,7 +336,6 @@ function endWalkAnimation() {
   scheduleNextAction();
 }
 
-// This is the main initialization function. It runs only once.
 async function initializePixiApp() {
   if (pixiApp) return;
 

@@ -1,16 +1,10 @@
-// This function calculates the user's health status based on nutrient intake.
 async function judgeUser(user, db, totalNutrients, targetNutrients) {
-  if (!user || !db || !totalNutrients || !targetNutrients) {
-    console.error("judgeUser function called with incomplete arguments.");
-    return;
-  }
-
   let petStatus = "Healthy";
   const today = new Date();
   const year = today.getFullYear();
   const month = String(today.getMonth() + 1).padStart(2, "0");
   const day = String(today.getDate()).padStart(2, "0");
-  const todayStr = `${year}-${month}-${day}`;
+  const todayStr = year + "-" + month + "-" + day;
 
   const userDocRef = db.collection("users").doc(user.uid);
 
@@ -25,35 +19,65 @@ async function judgeUser(user, db, totalNutrients, targetNutrients) {
 
   let score = 0;
 
-  for (const key of nutrientKeys) {
-    const targetVal = targetNutrients[key] || 0;
-    const actualVal = totalNutrients[key] ? totalNutrients[key].value : 0;
-    const truePercent = targetVal > 0 ? (actualVal / targetVal) * 100 : 0;
+  for (var i = 0; i < nutrientKeys.length; i++) {
+    var key = nutrientKeys[i];
+    var targetVal;
+    if (targetNutrients[key]) {
+      targetVal = targetNutrients[key];
+    } else {
+      targetVal = 0;
+    }
+
+    var actualVal;
+    if (totalNutrients[key]) {
+      actualVal = totalNutrients[key].value;
+    } else {
+      actualVal = 0;
+    }
+
+    var truePercent;
+    if (targetVal > 0) {
+      truePercent = (actualVal / targetVal) * 100;
+    } else {
+      truePercent = 0;
+    }
+
     const isWithinTarget = truePercent >= 90 && truePercent <= 110;
 
     if (key === "Energy") {
-      score += isWithinTarget ? 5 : -5;
+      if (isWithinTarget) {
+        score += 5;
+      } else {
+        score += -5;
+      }
     } else {
-      score += isWithinTarget ? 1 : -1;
+      if (isWithinTarget) {
+        score += 1;
+      } else {
+        score += -1;
+      }
     }
   }
 
-  const daysStatus = score >= 5 ? 1 : -1;
+  var daysStatus;
+  if (score >= 5) {
+    daysStatus = 1;
+  } else {
+    daysStatus = -1;
+  }
+
 
   await db
     .collection("users")
     .doc(user.uid)
     .collection("days")
     .doc(todayStr)
-    .set(
-      {
-        daysStatus,
-        updatedAt: new Date().toISOString(),
-      },
-      {
-        merge: true,
-      }
-    );
+    .set({
+      daysStatus: daysStatus,
+      updatedAt: new Date().toISOString(),
+    }, {
+      merge: true,
+    });
 
   const pastDates = [];
   for (let i = 0; i < 3; i++) {
@@ -62,7 +86,7 @@ async function judgeUser(user, db, totalNutrients, targetNutrients) {
     const y = d.getFullYear();
     const m = String(d.getMonth() + 1).padStart(2, "0");
     const dd = String(d.getDate()).padStart(2, "0");
-    pastDates.push(`${y}-${m}-${dd}`);
+    pastDates.push(y + "-" + m + "-" + dd);
   }
 
   const daysSnapshot = await db
@@ -73,26 +97,30 @@ async function judgeUser(user, db, totalNutrients, targetNutrients) {
     .get();
 
   let healthyCount = 0;
-  daysSnapshot.forEach((doc) => {
+  var docs = daysSnapshot.docs;
+  for (var i = 0; i < docs.length; i++) {
+    var doc = docs[i];
     if (doc.data().daysStatus >= 1) {
       healthyCount++;
     }
+  }
+
+  var newHealthStatus;
+  if (healthyCount >= 2) {
+    newHealthStatus = "Healthy";
+  } else {
+    newHealthStatus = "Unhealthy";
+  }
+
+  await userDocRef.set({
+    healthStatus: newHealthStatus,
+  }, {
+    merge: true,
   });
-
-  const newHealthStatus = healthyCount >= 2 ? "Healthy" : "Unhealthy";
-
-  await userDocRef.set(
-    {
-      healthStatus: newHealthStatus,
-    },
-    {
-      merge: true,
-    }
-  );
 
   document.getElementById(
     "pet-status-display"
-  ).textContent = `Pet Status: ${newHealthStatus}`;
+  ).textContent = "Pet Status: " + newHealthStatus;
 
   return newHealthStatus;
 }
@@ -110,49 +138,58 @@ function getAdjustedRDI(calories) {
 
 async function runHealthCheck() {
   const user = auth.currentUser;
-  if (!user) return;
-
   const userDocRef = db.collection("users").doc(user.uid);
   const userDoc = await userDocRef.get();
-  if (!userDoc.exists) return;
-
   const userData = userDoc.data();
-  const tutorialCompleted = userData.tutorialCompleted || false;
+
+  var tutorialCompleted = userData.tutorialCompleted;
+  if (!tutorialCompleted) {
+    tutorialCompleted = false;
+  }
 
   if (tutorialCompleted) {
-    const caloriesForRDI = userData.targetCalories || userData.tdee || 2000;
+    var caloriesForRDI = userData.targetCalories;
+    if (!caloriesForRDI) {
+      caloriesForRDI = userData.tdee;
+      if (!caloriesForRDI) {
+        caloriesForRDI = 2000;
+      }
+    }
+
     const rdi = getAdjustedRDI(caloriesForRDI);
     const today = new Date();
     const year = today.getFullYear();
     const month = String(today.getMonth() + 1).padStart(2, "0");
     const day = String(today.getDate()).padStart(2, "0");
-    const localDateString = `${year}-${month}-${day}`;
+    const localDateString = year + "-" + month + "-" + day;
+
 
     const querySnapshot = await userDocRef
       .collection("meals")
       .where("date", "==", localDateString)
       .get();
     const summedTotals = {};
-    querySnapshot.forEach(function (doc) {
+
+    var docs = querySnapshot.docs;
+    for (var i = 0; i < docs.length; i++) {
+      var doc = docs[i];
       const nutrients = doc.data().nutrients;
       for (const nutrientName in nutrients) {
-        if (Object.hasOwnProperty.call(nutrients, nutrientName)) {
-          const nutrientData = nutrients[nutrientName];
-          if (!summedTotals[nutrientName]) {
-            summedTotals[nutrientName] = {
-              value: 0,
-              unitName: nutrientData.unitName,
-            };
-          }
-          summedTotals[nutrientName].value += nutrientData.value;
+        const nutrientData = nutrients[nutrientName];
+        if (!summedTotals[nutrientName]) {
+          summedTotals[nutrientName] = {
+            value: 0,
+            unitName: nutrientData.unitName,
+          };
         }
+        summedTotals[nutrientName].value += nutrientData.value;
       }
-    });
+    }
     judgeUser(user, db, summedTotals, rdi);
   }
 }
 
-auth.onAuthStateChanged(async function (user) {
+auth.onAuthStateChanged(async function(user) {
   if (!user) {
     window.location.href = "/index.html";
     return;
@@ -160,47 +197,48 @@ auth.onAuthStateChanged(async function (user) {
 
   const userDocRef = db.collection("users").doc(user.uid);
   const userDoc = await userDocRef.get();
-  if (!userDoc.exists) {
-    console.log("No such user document!");
-    setBackgroundImage("Blue Living Room");
-    return;
-  }
 
   await runHealthCheck();
 
-  // Re-fetch user document AFTER health check
   const updatedUserDoc = await userDocRef.get();
   const updatedUserData = updatedUserDoc.data();
 
-  const streak = updatedUserData.consecutiveDays || 0;
-  petStatus = updatedUserData.healthStatus || "Healthy";
-  const selectedBackground =
-    updatedUserData.selectedBackground || "Blue Living Room";
+  var streak = updatedUserData.consecutiveDays;
+  if (!streak) {
+    streak = 0;
+  }
+  petStatus = updatedUserData.healthStatus;
+  if (!petStatus) {
+    petStatus = "Healthy";
+  }
+  var selectedBackground = updatedUserData.selectedBackground;
+  if (!selectedBackground) {
+    selectedBackground = "Blue Living Room";
+  }
 
   const statusBG = document.getElementById("pet-status-display");
 
-  statusBG.textContent = `Pet Status: ${petStatus}`;
+  statusBG.textContent = "Pet Status: " + petStatus;
 
-  console.log("Current classes:", statusBG.className);
-  statusBG.offsetHeight; // force repaint if needed
+  statusBG.offsetHeight;
 
   document.getElementById(
     "game-streak-display"
-  ).textContent = `Streak: ${streak} days`;
+  ).textContent = "Streak: " + streak + " days";
   document.getElementById(
     "pet-status-display"
-  ).textContent = `Pet Status: ${petStatus}`;
+  ).textContent = "Pet Status: " + petStatus;
   setBackgroundImage(selectedBackground);
 
   document
     .getElementById("click-screen")
-    .addEventListener("click", function () {
+    .addEventListener("click", function() {
       anime({
         targets: document.getElementById("click-screen"),
         opacity: [1, 0],
         duration: 200,
         easing: "easeOutQuad",
-        complete: function () {
+        complete: function() {
           document.getElementById("click-screen").remove();
         },
       });
@@ -228,41 +266,35 @@ function setBackgroundImage(backgroundName) {
     default:
       imageUrl = "Graphics/bg-main.jpeg";
   }
-  document.body.style.backgroundImage = `url('${imageUrl}')`;
+  document.body.style.backgroundImage = "url('" + imageUrl + "')";
   document.body.style.backgroundSize = "cover";
   document.body.style.backgroundPosition = "center";
 }
 
 let logoutBtn = document.getElementById("logout");
-logoutBtn.addEventListener("click", function () {
-  auth.signOut().then(function () {
+logoutBtn.addEventListener("click", function() {
+  auth.signOut().then(function() {
     window.location.href = "/index.html";
   });
 });
 
 let tutorialBtn = document.getElementById("tutorial-btn");
-if (tutorialBtn) {
-  tutorialBtn.addEventListener("click", function () {
-    const user = auth.currentUser;
-    if (user) {
-      db.collection("users")
-        .doc(user.uid)
-        .set(
-          {
-            tutorialCompleted: false,
-          },
-          {
-            merge: true,
-          }
-        )
-        .then(function () {
-          window.location.href = "/game.html";
-        });
-    }
-  });
-}
+tutorialBtn.addEventListener("click", function() {
+  const user = auth.currentUser;
+  db.collection("users")
+    .doc(user.uid)
+    .set({
+      tutorialCompleted: false,
+    }, {
+      merge: true,
+    })
+    .then(function() {
+      window.location.href = "/game.html";
+    });
+});
 
-document.getElementById("click-screen").addEventListener("click", function () {
+
+document.getElementById("click-screen").addEventListener("click", function() {
   document.getElementById("icon-toolbar").classList.remove("hidden");
   document.getElementById("topbar").classList.remove("hidden");
   anime({
@@ -306,7 +338,7 @@ document.getElementById("click-screen").addEventListener("click", function () {
   });
 });
 
-document.addEventListener("turbo:frame-load", function () {
+document.addEventListener("turbo:frame-load", function() {
   anime({
     targets: "#overlay-content",
     opacity: [0, 1],
@@ -317,6 +349,15 @@ document.addEventListener("turbo:frame-load", function () {
   });
   runHealthCheck();
   const statusBG = document.getElementById("pet-status-display");
+  statusBG.classList.remove("bg-green-500", "bg-red-600", "text-white");
+
+  if (petStatus == "Healthy") {
+    statusBG.classList.add("bg-green-500", "text-white");
+    statusBG.textContent = "Pet Status: " + petStatus;
+  } else if (petStatus == "Unhealthy") {
+    statusBG.classList.add("bg-red-500", "text-white");
+    statusBG.textContent = "Pet Status: " + petStatus;
+  }
 });
 
 let datetext = document.getElementById("date-display");
@@ -334,21 +375,20 @@ const muteSound = new Howl({
   volume: 0.5,
 });
 
-if (muteButtonSVG) {
-  muteButtonSVG.addEventListener("click", function () {
-    isMuted = !isMuted;
-    if (isMuted) {
-      Howler.mute(true);
-      muteButtonSVG.innerHTML = muted;
-      muteButtonSVG.querySelector("svg").classList.add("h-[4vh]");
-    } else {
-      Howler.mute(false);
-      muteSound.play();
-      muteButtonSVG.innerHTML = notMuted;
-      muteButtonSVG.querySelector("svg").classList.add("h-[4vh]");
-    }
-  });
-}
+muteButtonSVG.addEventListener("click", function() {
+  isMuted = !isMuted;
+  if (isMuted) {
+    Howler.mute(true);
+    muteButtonSVG.innerHTML = muted;
+    muteButtonSVG.querySelector("svg").classList.add("h-[4vh]");
+  } else {
+    Howler.mute(false);
+    muteSound.play();
+    muteButtonSVG.innerHTML = notMuted;
+    muteButtonSVG.querySelector("svg").classList.add("h-[4vh]");
+  }
+});
+
 
 const popup = new Howl({
   src: ["/sounds/popup.mp3"],
@@ -376,26 +416,21 @@ let settingicon = document.getElementById("setting-icon");
 let settingshell = document.getElementById("icon-shell-s");
 
 function setupToolbarListeners() {
-  if (usershell)
-    usershell.addEventListener("click", () =>
-      handleMenuClick(0, "overlays/user.html")
-    );
-  if (foodshell)
-    foodshell.addEventListener("click", () =>
-      handleMenuClick(1, "overlays/food.html")
-    );
-  if (heartshell)
-    heartshell.addEventListener("click", () =>
-      handleMenuClick(2, "overlays/log.html")
-    );
-  if (logshell)
-    logshell.addEventListener("click", () =>
-      handleMenuClick(3, "overlays/meal.html")
-    );
-  if (settingshell)
-    settingshell.addEventListener("click", () =>
-      handleMenuClick(4, "overlays/settings.html")
-    );
+  usershell.addEventListener("click", function() {
+    handleMenuClick(0, "overlays/user.html");
+  });
+  foodshell.addEventListener("click", function() {
+    handleMenuClick(1, "overlays/food.html");
+  });
+  heartshell.addEventListener("click", function() {
+    handleMenuClick(2, "overlays/log.html");
+  });
+  logshell.addEventListener("click", function() {
+    handleMenuClick(3, "overlays/meal.html");
+  });
+  settingshell.addEventListener("click", function() {
+    handleMenuClick(4, "overlays/settings.html");
+  });
 }
 
 function handleMenuClick(menuIndex, url) {
@@ -414,36 +449,42 @@ function handleMenuClick(menuIndex, url) {
 }
 
 function activateIcon(activeIndex) {
-  const icons = [
-    {
-      shell: usershell,
-      icon: usericon,
-    },
-    {
-      shell: foodshell,
-      icon: foodicon,
-    },
-    {
-      shell: heartshell,
-      icon: hearticon,
-    },
-    {
-      shell: logshell,
-      icon: logicon,
-    },
-    {
-      shell: settingshell,
-      icon: settingicon,
-    },
-  ];
-  icons.forEach((item, index) => {
+  const icons = [{
+    shell: usershell,
+    icon: usericon
+  }, {
+    shell: foodshell,
+    icon: foodicon
+  }, {
+    shell: heartshell,
+    icon: hearticon
+  }, {
+    shell: logshell,
+    icon: logicon
+  }, {
+    shell: settingshell,
+    icon: settingicon
+  }, ];
+
+  for (var index = 0; index < icons.length; index++) {
+    var item = icons[index];
+    var scaleValue;
+    if (activeIndex === index) {
+      if (index === 2) {
+        scaleValue = 1.1;
+      } else {
+        scaleValue = 1.3;
+      }
+    } else {
+      scaleValue = 1;
+    }
     anime({
       targets: item.shell,
-      scale: activeIndex === index ? (index === 2 ? 1.1 : 1.3) : 1,
+      scale: scaleValue,
       duration: 100,
       easing: "easeInExpo",
     });
-  });
+  }
 }
 
 async function resetAllIcons() {

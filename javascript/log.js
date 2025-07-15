@@ -1,49 +1,50 @@
 document.addEventListener("turbo:frame-load", function () {
   auth.onAuthStateChanged(function (user) {
-    if (!user) return;
-
     const userDocRef = db.collection("users").doc(user.uid);
 
-    // 1. First, get the user's document to find their target calories
-    userDocRef.get().then((userDoc) => {
-      if (!userDoc.exists) {
-        console.error("User document not found!");
-        return;
+    userDocRef.get().then(function (userDoc) {
+      var caloriesForRDI;
+      const userData = userDoc.data();
+
+      if (userData.targetCalories) {
+        caloriesForRDI = userData.targetCalories;
+      } else if (userData.tdee) {
+        caloriesForRDI = userData.tdee;
+      } else {
+        caloriesForRDI = 2000;
       }
 
-      // Use targetCalories, but fall back to TDEE or a default of 2000
-      const userData = userDoc.data();
-      const caloriesForRDI = userData.targetCalories || userData.tdee || 2000;
       const rdi = getAdjustedRDI(caloriesForRDI);
 
-      // 2. Now, get today's meals
       const mealsData = userDocRef.collection("meals");
       const today = new Date();
       const year = today.getFullYear();
-      const month = String(today.getMonth() + 1).padStart(2, '0');
-      const day = String(today.getDate()).padStart(2, '0');
-      const localDateString = `${year}-${month}-${day}`;
+      const month = String(today.getMonth() + 1).padStart(2, "0");
+      const day = String(today.getDate()).padStart(2, "0");
+      const localDateString = year + "-" + month + "-" + day;
 
       mealsData
         .where("date", "==", localDateString)
         .get()
         .then(function (querySnapshot) {
           const summedTotals = {};
+          var docs = querySnapshot.docs;
 
-          querySnapshot.forEach(function (doc) {
+          for (var i = 0; i < docs.length; i++) {
+            var doc = docs[i];
             const nutrients = doc.data().nutrients;
             for (const nutrientName in nutrients) {
-              if (Object.hasOwnProperty.call(nutrients, nutrientName)) {
-                const nutrientData = nutrients[nutrientName];
-                if (!summedTotals[nutrientName]) {
-                  summedTotals[nutrientName] = { value: 0, unitName: nutrientData.unitName };
-                }
-                summedTotals[nutrientName].value += nutrientData.value;
+              const nutrientData = nutrients[nutrientName];
+              if (!summedTotals[nutrientName]) {
+                summedTotals[nutrientName] = {
+                  value: 0,
+                  unitName: nutrientData.unitName,
+                };
               }
+              summedTotals[nutrientName].value += nutrientData.value;
             }
-          });
+          }
 
-          // 3. Pass both the summed totals and the calculated RDI to the handler
           window.handleNutrientTotals(summedTotals, rdi);
           window.judgeUser(user, db, summedTotals, rdi);
         });
@@ -55,26 +56,39 @@ document.addEventListener("turbo:frame-load", function () {
     container.innerHTML = "";
 
     if (Object.keys(totals).length === 0) {
-      container.innerHTML = '<p class="text-gray-500 text-sm">No nutrient data for today.</p>';
+      container.innerHTML =
+        '<p class="text-gray-500 text-sm">No nutrient data for today.</p>';
       return;
     }
 
     function createPieChart(label, value, unit, recommended) {
-      const truePercent = recommended > 0 ? (value / recommended) * 100 : 0;
+      var truePercent;
+      if (recommended > 0) {
+        truePercent = (value / recommended) * 100;
+      } else {
+        truePercent = 0;
+      }
+
       const roundedTruePercent = Math.round(truePercent);
       const visualPercent = Math.min(roundedTruePercent, 100);
-      const valueText = `${value.toFixed(1)} / ${recommended.toFixed(0)} ${unit}`;
+      const valueText =
+        value.toFixed(1) + " / " + recommended.toFixed(0) + " " + unit;
 
       let colorClass = "progress-low";
-      if (truePercent >= 150) colorClass = "progress-extreme";
-      else if (truePercent >= 67) colorClass = "progress-high";
-      else if (truePercent >= 34) colorClass = "progress-medium";
+      if (truePercent >= 150) {
+        colorClass = "progress-extreme";
+      } else if (truePercent >= 67) {
+        colorClass = "progress-high";
+      } else if (truePercent >= 34) {
+        colorClass = "progress-medium";
+      }
 
       const wrapper = document.createElement("div");
-      wrapper.style.cssText = "display: inline-block; text-align: center; margin: 0 1rem;";
+      wrapper.style.cssText =
+        "display: inline-block; text-align: center; margin: 0 1rem;";
 
       const pie = document.createElement("div");
-      pie.className = `progress-pie ${colorClass}`;
+      pie.className = "progress-pie " + colorClass;
       pie.setAttribute("data-value", visualPercent.toString());
       pie.setAttribute("data-text-value", roundedTruePercent.toString());
 
@@ -99,28 +113,36 @@ document.addEventListener("turbo:frame-load", function () {
       "Fiber, total dietary",
     ];
 
-    macros.forEach((nutrient) => {
-      const data = totals[nutrient] || { value: 0, unitName: nutrient === "Energy" ? "kcal" : "g" };
+    for (var i = 0; i < macros.length; i++) {
+      var nutrient = macros[i];
+      var data;
+      if (totals[nutrient]) {
+        data = totals[nutrient];
+      } else {
+        var defaultUnit;
+        if (nutrient === "Energy") {
+          defaultUnit = "kcal";
+        } else {
+          defaultUnit = "g";
+        }
+        data = {
+          value: 0,
+          unitName: defaultUnit
+        };
+      }
       container.appendChild(
         createPieChart(nutrient, data.value, data.unitName, rdi[nutrient])
       );
-    });
+    }
   };
 
   function getAdjustedRDI(calories) {
-    // These calculations are based on common dietary recommendations.
     const rdi = {
-      // Energy is the user's direct calorie target.
       Energy: calories,
-      // Protein set to 20% of total calories (4 kcal/gram).
-      Protein: (calories * 0.20) / 4,
-      // Fat set to 25% of total calories (9 kcal/gram).
+      Protein: (calories * 0.2) / 4,
       "Total lipid (fat)": (calories * 0.25) / 9,
-      // Carbs set to 55% of total calories (4 kcal/gram).
       "Carbohydrate, by difference": (calories * 0.55) / 4,
-      // Sugars capped at 10% of total calories.
-      "Sugars, total including NLEA": (calories * 0.10) / 4,
-      // Fiber recommended at 14 grams per 1000 calories.
+      "Sugars, total including NLEA": (calories * 0.1) / 4,
       "Fiber, total dietary": (calories / 1000) * 14,
     };
     return rdi;

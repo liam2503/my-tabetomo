@@ -1,4 +1,4 @@
-document.addEventListener("turbo:frame-load", function () {
+document.addEventListener("turbo:frame-load", function() {
   const apiKey = "uZgIcWOqIXPzqv088K7DATaGeGuG7YYuWfzdFns9";
   var foodCache = [];
   var mealItemsData = [];
@@ -39,10 +39,10 @@ document.addEventListener("turbo:frame-load", function () {
       encodeURIComponent(query);
 
     fetch(searchUrl)
-      .then(function (response) {
+      .then(function(response) {
         return response.json();
       })
-      .then(function (searchData) {
+      .then(function(searchData) {
         var foodItems = searchData.foods.slice(0, 5);
         var detailPromises = [];
 
@@ -54,13 +54,13 @@ document.addEventListener("turbo:frame-load", function () {
             "?api_key=" +
             apiKey;
           detailPromises.push(
-            fetch(detailUrl).then(function (res) {
+            fetch(detailUrl).then(function(res) {
               return res.json();
             })
           );
         }
 
-        Promise.all(detailPromises).then(function (fullFoodDataArray) {
+        Promise.all(detailPromises).then(function(fullFoodDataArray) {
           var html = "";
 
           for (var i = 0; i < fullFoodDataArray.length; i++) {
@@ -70,19 +70,33 @@ document.addEventListener("turbo:frame-load", function () {
             var portionOptionsHtml = "";
             var j = 0;
 
-            if (fullFoodData.foodPortions && fullFoodData.foodPortions.length > 0) {
+            if (fullFoodData.foodPortions.length > 0) {
               var portions = fullFoodData.foodPortions.slice(0, 5);
               for (j = 0; j < portions.length; j++) {
                 var portion = portions[j];
                 if (portion.gramWeight) {
-                  var unitName = portion.measureUnit.name || "";
+                  var unitName = portion.measureUnit.name;
+                  if (!unitName) {
+                    unitName = "";
+                  }
+
                   if (unitName.toLowerCase() == "undetermined") {
-                    unitName =
-                      portion.portionDescription || portion.modifier || "";
+                    unitName = portion.portionDescription;
+                    if (!unitName) {
+                      unitName = portion.modifier;
+                      if (!unitName) {
+                        unitName = "";
+                      }
+                    }
                   }
                   var cleanUnitName = unitName.replace(/^"+|"+$/g, "").trim();
+                  var amount = portion.amount;
+                  if (!amount) {
+                    amount = 1;
+                  }
+
                   var label =
-                    (portion.amount || 1) +
+                    amount +
                     " " +
                     cleanUnitName +
                     " (" +
@@ -101,7 +115,7 @@ document.addEventListener("turbo:frame-load", function () {
                   }
                 }
               }
-            } else if (fullFoodData.servingSize && fullFoodData.servingSizeUnit) {
+            } else if (fullFoodData.servingSize) {
               var label2 =
                 fullFoodData.servingSize +
                 " " +
@@ -119,7 +133,7 @@ document.addEventListener("turbo:frame-load", function () {
               "Carbohydrate, by difference",
               "Energy",
               "Sugars, total including NLEA",
-              "Fiber, total dietary"
+              "Fiber, total dietary",
             ];
             if (fullFoodData.foodNutrients.length > 0) {
               nutrientsHtml += '<ul class="list-none p-0 mt-3">';
@@ -128,12 +142,20 @@ document.addEventListener("turbo:frame-load", function () {
                 if (
                   nutrientsToDisplay.indexOf(nutrient.nutrient.name) !== -1
                 ) {
+                  var nutrientAmount = nutrient.amount;
+                  if (!nutrientAmount) {
+                    nutrientAmount = 0;
+                  }
+                  var nutrientUnit = nutrient.nutrient.unitName;
+                  if (!nutrientUnit) {
+                    nutrientUnit = "";
+                  }
                   nutrientsHtml +=
                     '<li class="mb-1 text-sm"><strong>' +
                     nutrient.nutrient.name +
-                    ':</strong> ' +
-                    (nutrient.amount || 0) +
-                    (nutrient.nutrient.unitName || "") +
+                    ":</strong> " +
+                    nutrientAmount +
+                    nutrientUnit +
                     "</li>";
                 }
               }
@@ -179,8 +201,7 @@ document.addEventListener("turbo:frame-load", function () {
       if (mealItemsData[i].fdcId == food.fdcId) return;
     }
 
-    if (food.portionSize) {
-    } else {
+    if (food.portionSize) {} else {
       food.portionSize = 100;
     }
     food.portionCount = 1;
@@ -188,9 +209,8 @@ document.addEventListener("turbo:frame-load", function () {
     mealItemsData.push(food);
 
     var noMealItemsElem = document.getElementById("noMealItems");
-    if (noMealItemsElem) {
-      noMealItemsElem.parentNode.removeChild(noMealItemsElem);
-    }
+    noMealItemsElem.parentNode.removeChild(noMealItemsElem);
+
 
     var listItem = document.createElement("li");
     listItem.className =
@@ -250,8 +270,16 @@ document.addEventListener("turbo:frame-load", function () {
 
     for (var i = 0; i < mealItemsData.length; i++) {
       var item = mealItemsData[i];
-      var portionFactor =
-        ((item.portionSize || 100) * (item.portionCount || 1)) / 100;
+      var portionSize = item.portionSize;
+      if (!portionSize) {
+        portionSize = 100;
+      }
+      var portionCount = item.portionCount;
+      if (!portionCount) {
+        portionCount = 1;
+      }
+
+      var portionFactor = (portionSize * portionCount) / 100;
 
       for (var j = 0; j < item.foodNutrients.length; j++) {
         var nutrient = item.foodNutrients[j];
@@ -259,12 +287,20 @@ document.addEventListener("turbo:frame-load", function () {
 
         if (essentialNutrients.indexOf(name) !== -1) {
           if (!totals[name]) {
+            var unitName = nutrient.nutrient.unitName;
+            if (!unitName) {
+              unitName = "";
+            }
             totals[name] = {
               value: 0,
-              unitName: nutrient.nutrient.unitName || "",
+              unitName: unitName
             };
           }
-          totals[name].value += (nutrient.amount || 0) * portionFactor;
+          var amount = nutrient.amount;
+          if (!amount) {
+            amount = 0;
+          }
+          totals[name].value += amount * portionFactor;
         }
       }
     }
@@ -275,35 +311,44 @@ document.addEventListener("turbo:frame-load", function () {
 
   document
     .getElementById("foodSearchInput")
-    .addEventListener("keypress", function (event) {
+    .addEventListener("keypress", function(event) {
       if (event.key == "Enter") {
         event.preventDefault();
         searchFood();
       }
     });
 
-  document.getElementById("results").addEventListener("click", function (event) {
+  document.getElementById("results").addEventListener("click", function(event) {
     if (event.target.classList.contains("add-to-meal-btn")) {
       var fdcId = parseInt(event.target.dataset.fdcid, 10);
       var foodData = getFoodFromCache(fdcId);
-      if (foodData) {
-        var container = event.target.closest("div");
-        var portionSelect = container.querySelector(".portion-select");
-        foodData.portionSize = parseFloat(portionSelect.value) || 100;
-        addToMeal(foodData);
+
+      var container = event.target.closest("div");
+      var portionSelect = container.querySelector(".portion-select");
+      var portionValue = parseFloat(portionSelect.value);
+      if (!portionValue) {
+        portionValue = 100;
       }
+      foodData.portionSize = portionValue;
+      addToMeal(foodData);
     }
   });
 
   var currentMealList = document.getElementById("currentMealList");
 
-  currentMealList.addEventListener("click", function (event) {
+  currentMealList.addEventListener("click", function(event) {
     if (event.target.classList.contains("remove-from-meal-btn")) {
       var listItem = event.target.closest("li");
       var fdcIdToRemove = parseInt(listItem.dataset.fdcId, 10);
-      mealItemsData = mealItemsData.filter(function (item) {
-        return item.fdcId !== fdcIdToRemove;
-      });
+
+      var newMealItemsData = [];
+      for (var i = 0; i < mealItemsData.length; i++) {
+        if (mealItemsData[i].fdcId !== fdcIdToRemove) {
+          newMealItemsData.push(mealItemsData[i]);
+        }
+      }
+      mealItemsData = newMealItemsData;
+
       listItem.remove();
 
       if (currentMealList.children.length === 0) {
@@ -326,11 +371,17 @@ document.addEventListener("turbo:frame-load", function () {
 
       for (var i = 0; i < mealItemsData.length; i++) {
         if (mealItemsData[i].fdcId === fdcId) {
-          var currentCount = mealItemsData[i].portionCount || 1;
+          var currentCount = mealItemsData[i].portionCount;
+          if (!currentCount) {
+            currentCount = 1;
+          }
           if (event.target.classList.contains("increment-portion-btn")) {
             currentCount++;
           } else if (event.target.classList.contains("decrement-portion-btn")) {
-            currentCount = Math.max(1, currentCount - 1);
+            currentCount = currentCount - 1;
+            if (currentCount < 1) {
+              currentCount = 1;
+            }
           }
           mealItemsData[i].portionCount = currentCount;
           portionInput.value = currentCount;
@@ -341,15 +392,11 @@ document.addEventListener("turbo:frame-load", function () {
     }
   });
 
-  currentMealList.addEventListener("input", function (event) {
+  currentMealList.addEventListener("input", function(event) {
     if (event.target.classList.contains("portion-count-input")) {
       var listItem = event.target.closest("li");
       var fdcId = parseInt(listItem.dataset.fdcId, 10);
       var newCount = parseInt(event.target.value, 10);
-      if (isNaN(newCount) || newCount < 1) {
-        newCount = 1;
-        event.target.value = 1;
-      }
 
       for (var i = 0; i < mealItemsData.length; i++) {
         if (mealItemsData[i].fdcId === fdcId) {
@@ -361,9 +408,11 @@ document.addEventListener("turbo:frame-load", function () {
     }
   });
 
-  document.getElementById("submitMealButton").addEventListener("click", function () {
+  document.getElementById("submitMealButton").addEventListener("click", function() {
     var nutrientTotals = updateTotalNutrients();
-    if (Object.keys(nutrientTotals).length > 0) {
+    var totalKeys = Object.keys(nutrientTotals);
+
+    if (totalKeys.length > 0) {
       submitSound.play();
       anime({
         targets: "#icon-shell-2",
@@ -371,16 +420,18 @@ document.addEventListener("turbo:frame-load", function () {
         duration: 100,
         easing: "easeOutExpo",
       });
-      resetAllIcons();
-      var mealItemNames = mealItemsData.map(function (item) {
-        return item.description;
-      });
+
+      var mealItemNames = [];
+      for (var i = 0; i < mealItemsData.length; i++) {
+        mealItemNames.push(mealItemsData[i].description);
+      }
 
       const today = new Date();
       const year = today.getFullYear();
-      const month = String(today.getMonth() + 1).padStart(2, '0'); // Months are 0-indexed
+      const month = String(today.getMonth() + 1).padStart(2, '0');
       const day = String(today.getDate()).padStart(2, '0');
-      const localDateString = `${year}-${month}-${day}`;
+      const localDateString = year + "-" + month + "-" + day;
+
 
       db.collection("users")
         .doc(user.uid)
@@ -394,6 +445,4 @@ document.addEventListener("turbo:frame-load", function () {
   });
 
   updateTotalNutrients();
-  const calories = userData.targetCalories || userData.tdee || 2000;
-  getAdjustedRDI(calories)
 });
