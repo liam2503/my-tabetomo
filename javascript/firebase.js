@@ -80,7 +80,13 @@ function signupsubmit(event) {
         });
     })
     .catch(function (error) {
-      su_errorMsg.textContent = error.message;
+      if (error.code === "auth/email-already-in-use") {
+        su_errorMsg.textContent = "This email is already linked to an existing account. Please try logging in instead.";
+      } else if (error.code === "auth/weak-password") {
+        su_errorMsg.textContent = "Your password must be at least 6 characters long. Please choose a longer password.";
+      } else {
+        su_errorMsg.textContent = error.message;
+      }
     });
 }
 
@@ -93,14 +99,20 @@ function loginsubmit(event) {
 
   auth
     .signInWithEmailAndPassword(li_email, li_pass)
-    .then(function(userCredential) {
+    .then((userCredential) => {
       const user = userCredential.user;
       li_errorMsg.textContent = "";
 
       window.location.href = "/game.html";
+    })
+    .catch((error) => {
+      if (error.code === "auth/user-not-found" || error.code === "auth/wrong-password") {
+        li_errorMsg.textContent = "We couldn't find an account with those credentials. Please check your email and password.";
+      } else {
+        li_errorMsg.textContent = error.message;
+      }
     });
 }
-
 window.firebaseAuth = auth;
 window.firebaseDB = db;
 window.user = null;
