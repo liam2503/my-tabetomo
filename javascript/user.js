@@ -1,49 +1,57 @@
 document.addEventListener("turbo:frame-load", function () {
   const auth = window.firebaseAuth;
   const db = window.firebaseDB;
-  const user = auth.currentUser;
+  const user = auth ? auth.currentUser : null;
 
-  db.collection("users")
-    .doc(user.uid)
-    .get()
-    .then(function (doc) {
-      const userData = doc.data();
-      populateUserData(userData);
+  if (user && db) {
+      db.collection("users")
+        .doc(user.uid)
+        .get()
+        .then(function (doc) {
+          const userData = doc.data();
+          populateUserData(userData);
 
-      var streak = userData.consecutiveDays;
-      if (!streak) {
-        streak = 0;
-      }
+          var streak = userData.consecutiveDays;
+          if (!streak) {
+            streak = 0;
+          }
 
-      var petStatus = userData.healthStatus;
-      if (!petStatus) {
-        petStatus = "Healthy";
-      }
+          var petStatus = userData.healthStatus;
+          if (!petStatus) {
+            petStatus = "Healthy";
+          }
 
-      document.getElementById("game-streak-display").textContent =
-        "Streak: " + streak + " days";
-      document.getElementById("pet-status-display").textContent =
-        "Pet Status: " + petStatus;
-    });
+          document.getElementById("game-streak-display").textContent =
+            "Streak: " + streak + " days";
+          document.getElementById("pet-status-display").textContent =
+            "Pet Status: " + petStatus;
+        });
+  }
 
-  document
-    .getElementById("edit-profile-button")
-    .addEventListener("click", function () {
-      anime({
-        targets: "#icon-toolbar",
-        translateY: [0, 50],
-        opacity: [1, 0],
-        delay: 0,
-        duration: 500,
-        easing: "easeOutExpo",
-      });
-      Turbo.visit("overlays/tutorial.html", {
-        frame: "tutorial"
-      });
-      const overlayFrame = document.getElementById("overlay");
-      overlayFrame.innerHTML = "";
-    });
+  const editButton = document.getElementById("edit-profile-button");
+  if (editButton) {
+      editButton.removeEventListener("click", handleEditProfileEvent);
+      editButton.addEventListener("click", handleEditProfileEvent);
+  }
 });
+
+function handleEditProfileEvent() {
+    anime({
+      targets: "#icon-toolbar",
+      translateY: [0, 50],
+      opacity: [1, 0],
+      delay: 0,
+      duration: 500,
+      easing: "easeOutExpo",
+    });
+    Turbo.visit("overlays/tutorial.html", {
+      frame: "tutorial"
+    });
+    const overlayFrame = document.getElementById("overlay");
+    if (overlayFrame) {
+        overlayFrame.innerHTML = "";
+    }
+}
 
 function populateUserData(data) {
   const genderMap = {

@@ -209,8 +209,9 @@ document.addEventListener("turbo:frame-load", function() {
     mealItemsData.push(food);
 
     var noMealItemsElem = document.getElementById("noMealItems");
-    noMealItemsElem.parentNode.removeChild(noMealItemsElem);
-
+    if (noMealItemsElem && noMealItemsElem.parentNode) {
+        noMealItemsElem.parentNode.removeChild(noMealItemsElem);
+    }
 
     var listItem = document.createElement("li");
     listItem.className =
@@ -408,43 +409,55 @@ document.addEventListener("turbo:frame-load", function() {
     }
   });
 
-  document.getElementById("submitMealButton").addEventListener("click", function() {
-    var nutrientTotals = updateTotalNutrients();
-    var totalKeys = Object.keys(nutrientTotals);
+  const submitBtn = document.getElementById("submitMealButton");
+  if (submitBtn) {
+    submitBtn.addEventListener("click", function() {
+      var nutrientTotals = updateTotalNutrients();
+      var totalKeys = Object.keys(nutrientTotals);
 
-    if (totalKeys.length > 0) {
-      submitSound.play();
-      anime({
-        targets: "#icon-shell-2",
-        scale: [1.3, 1],
-        duration: 100,
-        easing: "easeOutExpo",
-      });
+      if (totalKeys.length > 0) {
+        submitSound.play();
+        if (typeof anime !== 'undefined') {
+            anime({
+              targets: "#icon-shell-2",
+              scale: [1.3, 1],
+              duration: 100,
+              easing: "easeOutExpo",
+            });
+        }
 
-      var mealItemNames = [];
-      for (var i = 0; i < mealItemsData.length; i++) {
-        mealItemNames.push(mealItemsData[i].description);
+        var mealItemNames = [];
+        for (var i = 0; i < mealItemsData.length; i++) {
+          mealItemNames.push(mealItemsData[i].description);
+        }
+
+        const today = new Date();
+        const year = today.getFullYear();
+        const month = String(today.getMonth() + 1).padStart(2, '0');
+        const day = String(today.getDate()).padStart(2, '0');
+        const localDateString = year + "-" + month + "-" + day;
+
+        var authObj = window.firebaseAuth;
+        var dbObj = window.firebaseDB;
+        var currentUser = authObj ? authObj.currentUser : null;
+
+        if (currentUser && dbObj) {
+            dbObj.collection("users")
+              .doc(currentUser.uid)
+              .collection("meals")
+              .add({
+                nutrients: nutrientTotals,
+                items: mealItemNames,
+                date: localDateString,
+              });
+        }
       }
 
-      const today = new Date();
-      const year = today.getFullYear();
-      const month = String(today.getMonth() + 1).padStart(2, '0');
-      const day = String(today.getDate()).padStart(2, '0');
-      const localDateString = year + "-" + month + "-" + day;
-
-
-      db.collection("users")
-        .doc(user.uid)
-        .collection("meals")
-        .add({
-          nutrients: nutrientTotals,
-          items: mealItemNames,
-          date: localDateString,
-        });
-    }
-
-    resetAllIcons();
-  });
+      if (typeof resetAllIcons === "function") {
+          resetAllIcons();
+      }
+    });
+  }
 
   updateTotalNutrients();
 });

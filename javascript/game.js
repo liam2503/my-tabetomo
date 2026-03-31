@@ -1,5 +1,6 @@
+let petStatus = "Healthy";
+
 async function judgeUser(user, db, totalNutrients, targetNutrients) {
-  let petStatus = "Healthy";
   const today = new Date();
   const year = today.getFullYear();
   const month = String(today.getMonth() + 1).padStart(2, "0");
@@ -65,7 +66,6 @@ async function judgeUser(user, db, totalNutrients, targetNutrients) {
   } else {
     daysStatus = -1;
   }
-
 
   await db
     .collection("users")
@@ -163,7 +163,6 @@ async function runHealthCheck() {
     const day = String(today.getDate()).padStart(2, "0");
     const localDateString = year + "-" + month + "-" + day;
 
-
     const querySnapshot = await userDocRef
       .collection("meals")
       .where("date", "==", localDateString)
@@ -197,6 +196,47 @@ auth.onAuthStateChanged(async function(user) {
 
   const userDocRef = db.collection("users").doc(user.uid);
   const userDoc = await userDocRef.get();
+  const userData = userDoc.data();
+
+  const today = new Date();
+  const year = today.getFullYear();
+  const month = String(today.getMonth() + 1).padStart(2, "0");
+  const day = String(today.getDate()).padStart(2, "0");
+  const todayDateString = year + "-" + month + "-" + day;
+
+  let lastLogin = userData.lastLoginDate;
+  let currentStreak = userData.consecutiveDays;
+  if (currentStreak === undefined || currentStreak === null) {
+      currentStreak = 0;
+  }
+  let needsUpdate = false;
+
+  if (lastLogin) {
+    if (lastLogin !== todayDateString) {
+      const lastDateObj = new Date(lastLogin + "T00:00:00");
+      const todayObj = new Date(todayDateString + "T00:00:00");
+      const diffTime = todayObj - lastDateObj;
+      const diffDays = Math.round(diffTime / (1000 * 60 * 60 * 24));
+
+      if (diffDays === 1) {
+        currentStreak += 1;
+      } else if (diffDays > 1) {
+        currentStreak = 0;
+      }
+      lastLogin = todayDateString;
+      needsUpdate = true;
+    }
+  } else {
+    lastLogin = todayDateString;
+    needsUpdate = true;
+  }
+
+  if (needsUpdate) {
+    await userDocRef.set({
+      consecutiveDays: currentStreak,
+      lastLoginDate: lastLogin
+    }, { merge: true });
+  }
 
   await runHealthCheck();
 
@@ -207,6 +247,7 @@ auth.onAuthStateChanged(async function(user) {
   if (!streak) {
     streak = 0;
   }
+  
   petStatus = updatedUserData.healthStatus;
   if (!petStatus) {
     petStatus = "Healthy";
@@ -219,12 +260,12 @@ auth.onAuthStateChanged(async function(user) {
   const statusBG = document.getElementById("pet-status-display");
 
   statusBG.textContent = "Pet Status: " + petStatus;
-
   statusBG.offsetHeight;
 
   document.getElementById(
     "game-streak-display"
   ).textContent = "Streak: " + streak + " days";
+  
   document.getElementById(
     "pet-status-display"
   ).textContent = "Pet Status: " + petStatus;
@@ -293,7 +334,6 @@ tutorialBtn.addEventListener("click", function() {
     });
 });
 
-
 document.getElementById("click-screen").addEventListener("click", function() {
   document.getElementById("icon-toolbar").classList.remove("hidden");
   document.getElementById("topbar").classList.remove("hidden");
@@ -347,16 +387,22 @@ document.addEventListener("turbo:frame-load", function() {
     duration: 500,
     easing: "easeOutExpo",
   });
-  runHealthCheck();
+  
+  if (typeof auth !== "undefined" && auth.currentUser) {
+     runHealthCheck();
+  }
+  
   const statusBG = document.getElementById("pet-status-display");
-  statusBG.classList.remove("bg-green-500", "bg-red-600", "text-white");
-
-  if (petStatus == "Healthy") {
-    statusBG.classList.add("bg-green-500", "text-white");
-    statusBG.textContent = "Pet Status: " + petStatus;
-  } else if (petStatus == "Unhealthy") {
-    statusBG.classList.add("bg-red-500", "text-white");
-    statusBG.textContent = "Pet Status: " + petStatus;
+  if (statusBG) {
+      statusBG.classList.remove("bg-green-500", "bg-red-600", "bg-red-500", "text-white");
+    
+      if (petStatus == "Healthy") {
+        statusBG.classList.add("bg-green-500", "text-white");
+        statusBG.textContent = "Pet Status: " + petStatus;
+      } else if (petStatus == "Unhealthy") {
+        statusBG.classList.add("bg-red-500", "text-white");
+        statusBG.textContent = "Pet Status: " + petStatus;
+      }
   }
 });
 
@@ -388,7 +434,6 @@ muteButtonSVG.addEventListener("click", function() {
     muteButtonSVG.querySelector("svg").classList.add("h-[4vh]");
   }
 });
-
 
 const popup = new Howl({
   src: ["/sounds/popup.mp3"],

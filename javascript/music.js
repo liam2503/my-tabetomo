@@ -30,25 +30,37 @@ function playBackgroundMusic(selectedMusic) {
   }
 }
 
-auth.onAuthStateChanged(function (user) {
-  db.collection("users")
-    .doc(user.uid)
-    .get()
-    .then(function (doc) {
-      var selectedMusic = doc.data().music;
-      if (!selectedMusic) {
-        selectedMusic = "Default";
-      }
+document.addEventListener("DOMContentLoaded", function() {
+    const auth = window.firebaseAuth;
+    const db = window.firebaseDB;
+    
+    if (auth && db) {
+        auth.onAuthStateChanged(function (user) {
+          if (!user) return;
 
-      document
-        .getElementById("click-screen")
-        .addEventListener("click", function () {
-          gamestart.play();
-          if (doc.data().tutorialCompleted !== true) {
-            tutorial.play();
-          } else {
-            playBackgroundMusic(selectedMusic);
-          }
+          db.collection("users")
+            .doc(user.uid)
+            .get()
+            .then(function (doc) {
+              if (!doc.exists) return;
+              
+              var selectedMusic = doc.data().music;
+              if (!selectedMusic) {
+                selectedMusic = "Default";
+              }
+
+              const clickScreen = document.getElementById("click-screen");
+              if (clickScreen) {
+                  clickScreen.addEventListener("click", function () {
+                    gamestart.play();
+                    if (doc.data().tutorialCompleted !== true) {
+                      tutorial.play();
+                    } else {
+                      playBackgroundMusic(selectedMusic);
+                    }
+                  }, { once: true });
+              }
+            });
         });
-    });
+    }
 });

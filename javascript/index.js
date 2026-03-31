@@ -10,123 +10,64 @@ let bgm = new Howl({
   loop: true,
 });
 
-let click = new Howl({
+let clickSound = new Howl({
   src: ["sounds/click.mp3"],
 });
-click.volume(0.5);
+clickSound.volume(0.5);
 
-document.getElementById("click-screen").addEventListener("click", function() {
-  anime({
-    targets: document.getElementById("click-screen"),
-    opacity: [1, 0],
-    duration: 200,
-    easing: "easeOutQuad",
-    complete: function() {
-      document.getElementById("click-screen").remove();
-    },
-  });
+let clickScreenHandled = false;
+
+function handleClickScreen() {
+  if (clickScreenHandled) return;
+  clickScreenHandled = true;
+
+  const clickScreenElem = document.getElementById("click-screen");
+  
+  if (clickScreenElem) {
+      anime({
+        targets: clickScreenElem,
+        opacity: [1, 0],
+        duration: 200,
+        easing: "easeOutQuad",
+        complete: function() {
+          clickScreenElem.remove();
+        },
+      });
+  }
+
   document.getElementById("page").classList.remove("hidden");
   document.getElementById("main-header").classList.remove("hidden");
   document.getElementById("main-footer").classList.remove("hidden");
   intro.play();
-});
 
-function setupButtonListeners() {
-  let createBtn = document.getElementById("create-btn");
-  createBtn.addEventListener("click", function() {
-    Turbo.visit("signup.html", {
-      frame: "page"
-    });
-  });
-
-  let loginRtrBtn = document.getElementById("login-rtr-btn");
-  loginRtrBtn.addEventListener("click", function() {
-    Turbo.visit("index.html", {
-      frame: "page"
-    });
-  });
-}
-
-document.addEventListener("DOMContentLoaded", setupButtonListeners);
-document.addEventListener("turbo:frame-load", setupButtonListeners);
-
-document.addEventListener("turbo:before-fetch-request", function(event) {
-  let frame = event.target;
-  if (frame.tagName.toLowerCase() == "turbo-frame") {
-    frame.style.opacity = 0;
-    anime({
-      targets: frame,
-      opacity: 0,
-      duration: 300,
-      easing: "easeInOutQuad",
-    });
-    click.play();
-  }
-});
-
-document.addEventListener("turbo:frame-load", function(event) {
-  let frame = event.target;
-  if (frame.tagName.toLowerCase() == "turbo-frame") {
-    frame.style.opacity = 0;
-    anime({
-      targets: frame,
-      opacity: [0, 1],
-      duration: 300,
-      easing: "easeInOutQuad",
-    });
-  }
-});
-
-let logo = document.getElementById("logo");
-
-logo.addEventListener("mouseenter", function() {
-  anime({
-    targets: logo,
-    rotate: [{
-      value: -3,
-      duration: 100
-    }, {
-      value: 3,
-      duration: 100
-    }, {
-      value: -1,
-      duration: 100
-    }, {
-      value: 0,
-      duration: 100
-    }, ],
-    easing: "easeInOutSine",
-  });
-});
-
-document.getElementById("click-screen").addEventListener("click", function() {
   function wiggleLogo() {
-    anime({
-      targets: logo,
-      rotate: [{
-        value: -3,
-        duration: 100
-      }, {
-        value: 3,
-        duration: 100
-      }, {
-        value: -1,
-        duration: 100
-      }, {
-        value: 0,
-        duration: 100
-      }, ],
-      easing: "easeInOutSine",
-    });
+    let logo = document.getElementById("logo");
+    if (logo) {
+        anime({
+          targets: logo,
+          rotate: [{
+            value: -3,
+            duration: 100
+          }, {
+            value: 3,
+            duration: 100
+          }, {
+            value: -1,
+            duration: 100
+          }, {
+            value: 0,
+            duration: 100
+          }, ],
+          easing: "easeInOutSine",
+        });
+    }
   }
 
   let mstiming = (60000 / 90) * 4;
   setInterval(wiggleLogo, mstiming);
-});
 
-let initdelay = 167;
+  let initdelay = 167;
 
-document.getElementById("click-screen").addEventListener("click", function() {
   anime({
     targets: "#login-box, #info",
     translateY: [50, 0],
@@ -167,4 +108,82 @@ document.getElementById("click-screen").addEventListener("click", function() {
     duration: 800,
     easing: "easeOutExpo",
   });
+}
+
+function setupButtonListeners() {
+  let createBtn = document.getElementById("create-btn");
+  if (createBtn) {
+      createBtn.addEventListener("click", function() {
+        if (typeof Turbo !== 'undefined') {
+            Turbo.visit("signup.html", { frame: "page" });
+        }
+      });
+  }
+
+  let loginRtrBtn = document.getElementById("login-rtr-btn");
+  if (loginRtrBtn) {
+      loginRtrBtn.addEventListener("click", function() {
+        if (typeof Turbo !== 'undefined') {
+            Turbo.visit("index.html", { frame: "page" });
+        }
+      });
+  }
+
+  let clickScreen = document.getElementById("click-screen");
+  if (clickScreen) {
+      clickScreen.addEventListener("click", handleClickScreen);
+  }
+
+  let logo = document.getElementById("logo");
+  if (logo) {
+      logo.addEventListener("mouseenter", function() {
+        anime({
+          targets: logo,
+          rotate: [{
+            value: -3,
+            duration: 100
+          }, {
+            value: 3,
+            duration: 100
+          }, {
+            value: -1,
+            duration: 100
+          }, {
+            value: 0,
+            duration: 100
+          }, ],
+          easing: "easeInOutSine",
+        });
+      });
+  }
+}
+
+document.addEventListener("DOMContentLoaded", setupButtonListeners);
+
+document.addEventListener("turbo:before-fetch-request", function(event) {
+  let frame = event.target;
+  if (frame.tagName && frame.tagName.toLowerCase() == "turbo-frame") {
+    frame.style.opacity = 0;
+    anime({
+      targets: frame,
+      opacity: 0,
+      duration: 300,
+      easing: "easeInOutQuad",
+    });
+    clickSound.play();
+  }
+});
+
+document.addEventListener("turbo:frame-load", function(event) {
+  let frame = event.target;
+  if (frame.tagName && frame.tagName.toLowerCase() == "turbo-frame") {
+    frame.style.opacity = 0;
+    anime({
+      targets: frame,
+      opacity: [0, 1],
+      duration: 300,
+      easing: "easeInOutQuad",
+    });
+  }
+  setupButtonListeners();
 });

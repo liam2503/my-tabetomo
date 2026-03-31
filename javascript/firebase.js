@@ -14,15 +14,24 @@ const db = firebase.firestore();
 
 document.addEventListener("DOMContentLoaded", function() {
   let liform = document.getElementById("login-form");
-  liform.addEventListener("submit", loginsubmit);
+  if (liform) {
+    liform.removeEventListener("submit", loginsubmit);
+    liform.addEventListener("submit", loginsubmit);
+  }
 });
 
 document.addEventListener("turbo:frame-load", function() {
   const suform = document.getElementById("signup-form");
-  suform.addEventListener("submit", signupsubmit);
+  if (suform) {
+    suform.removeEventListener("submit", signupsubmit);
+    suform.addEventListener("submit", signupsubmit);
+  }
 
-  liform = document.getElementById("login-form");
-  liform.addEventListener("submit", loginsubmit);
+  let liform = document.getElementById("login-form");
+  if (liform) {
+    liform.removeEventListener("submit", loginsubmit);
+    liform.addEventListener("submit", loginsubmit);
+  }
 });
 
 function signupsubmit(event) {
@@ -75,16 +84,16 @@ function signupsubmit(event) {
           selectedPet: "cat",
           music: "Default",
           consecutiveDays: 0,
-        lastLoginDate: joinDate,
-        healthStatus: "Healthy",
-        gender: 1,
-        age: 0,
-        exerciseLevel: 1,
-        goal: 0,
-        height: 0,
-        targetCalories: 0,
-        tdee: 0,
-        weight: 0,
+          lastLoginDate: joinDate,
+          healthStatus: "Healthy",
+          gender: 1,
+          age: 0,
+          exerciseLevel: 1,
+          goal: 0,
+          height: 0,
+          targetCalories: 0,
+          tdee: 0,
+          weight: 0,
         })
         .then(function () {
           window.location.href = "/game.html";
