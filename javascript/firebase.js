@@ -1,5 +1,5 @@
 const firebaseConfig = {
-  apiKey: "AIzaSyCPDgySQE3Oqu3IXgxbWXLQhjZPhbCNvQY",
+  apiKey: "__FIREBASE_API_KEY__",
   authDomain: "my-tabetomo.firebaseapp.com",
   projectId: "my-tabetomo",
   storageBucket: "my-tabetomo.firebasestorage.app",
