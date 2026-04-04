@@ -1,5 +1,5 @@
 document.addEventListener("turbo:frame-load", function() {
-  const apiKey = "uZgIcWOqIXPzqv088K7DATaGeGuG7YYuWfzdFns9";
+  const apiKey = "__USDA_API_KEY__";
   var foodCache = [];
   var mealItemsData = [];
 
