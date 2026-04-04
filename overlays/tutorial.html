@@ -1,16 +1,212 @@
 <turbo-frame id="tutorial">
   <link rel="stylesheet" href="index.css" />
   <div id="tutorial-content-container" class="tutorial-message z-20 flex-col">
+    <!-- New Stage 1 (Blank) -->
     <div
       id="stage-1"
-      class="w-auto h-auto bg-white flex flex-col items-center justify-center px-[3rem] py-[1rem] shadow-md rounded-3xl"
+      class="hidden w-auto h-auto bg-white flex flex-col items-center justify-center px-[3rem] py-[1rem] shadow-md rounded-3xl"
+    >
+      <p class="text-[2rem] font-semibold mb-2">Welcome to my Tabetomo!</p>
+      <p class="text-[1.5rem] mb-2 animated-text">
+        Let's get you setup for your new health journey!
+      </p>
+      <button
+        class="launch bg-blue-500 text-white text-[1.5rem] font-bold rounded-xl px-6 my-3 mx-4 py-2 mt-5 hover:brightness-110 transition"
+      >
+        Next
+      </button>
+    </div>
+
+    <!-- New Stage 2 (Pet Selection) -->
+    <div
+      id="stage-2"
+      class="hidden w-auto h-auto bg-white flex flex-col items-center justify-center px-[3rem] py-[1rem] shadow-md rounded-3xl"
+    >
+      <p class="text-[2rem] font-semibold mb-2">Choose your Tabetomo:</p>
+      <p class="text-[1.5rem] mb-2 animated-text">
+        Which pet is your favorite?
+      </p>
+      <div
+        id="pet-selection"
+        class="flex justify-center items-center gap-x-4 my-4"
+      >
+        <button
+          type="button"
+          data-pet="cat"
+          class="pet-choice p-2 bg-gray-200 rounded-2xl border-4 border-transparent transition-all duration-300"
+        >
+          <img
+            src="graphics/cat/cat_heart.png"
+            id="catbtn"
+            alt="A cute cat"
+            class="rounded-xl w-36 h-36 object-cover"
+          />
+        </button>
+        <button
+          type="button"
+          data-pet="bunny"
+          class="pet-choice p-2 bg-gray-200 rounded-2xl border-4 border-transparent transition-all duration-300"
+        >
+          <img
+            src="graphics/rabbit/rabbit_heart.png"
+            id="bunnybtn"
+            alt="A fluffy bunny"
+            class="rounded-xl w-36 h-36 object-cover"
+          />
+        </button>
+        <button
+          type="button"
+          data-pet="slime"
+          class="pet-choice p-2 bg-gray-200 rounded-2xl border-4 border-transparent transition-all duration-300"
+        >
+          <img
+            src="graphics/slime/slime_heart.png"
+            id="slimebtn"
+            alt="A happy slime"
+            class="rounded-xl w-36 h-36 object-cover"
+          />
+        </button>
+      </div>
+      <button
+        id="next-stage-2"
+        class="launch bg-blue-500 text-white text-[1.5rem] font-bold rounded-xl px-6 my-3 mx-4 py-2 mt-5 hover:brightness-110 transition"
+      >
+        Next
+      </button>
+    </div>
+
+    <!-- New Stage 3 (Blank) -->
+    <div
+      id="stage-3"
+      class="hidden w-auto h-auto bg-white flex flex-col items-center justify-center px-[3rem] py-[1rem] shadow-md rounded-3xl"
+    >
+      <p class="text-[2rem] font-semibold mb-2">Logging Your Meals</p>
+      <p class="text-[1.5rem] mb-2 animated-text">
+        Cute! Now, the first step to using My Tabetomo, is to record your daily
+        meals.
+      </p>
+      <p class="text-[1.5rem] mb-2 animated-text">
+        You can select the "knife & fork" icon to add a meal!
+      </p>
+      <img src="graphics/food.png" alt="" class="w-[5rem]" />
+      <button
+        class="launch bg-blue-500 text-white text-[1.5rem] font-bold rounded-xl px-6 my-3 mx-4 py-2 mt-5 hover:brightness-110 transition"
+      >
+        Next
+      </button>
+    </div>
+
+    <!-- New Stage 4 (Blank) -->
+    <div
+      id="stage-4"
+      class="hidden w-auto h-auto bg-white flex flex-col items-center justify-center px-[3rem] py-[1rem] shadow-md rounded-3xl"
+    >
+      <p class="text-[2rem] font-semibold mb-2">Reviewing your Meals</p>
+      <p class="text-[1.5rem] mb-2 animated-text">
+        Want to check what you've eaten so far for the day?
+      </p>
+      <p class="text-[1.5rem] mb-2 animated-text">
+        You can select the "log" icon to view your meal history!
+      </p>
+      <img src="graphics/log.png" alt="" class="w-[5rem]" />
+      <button
+        class="launch bg-blue-500 text-white text-[1.5rem] font-bold rounded-xl px-6 my-3 mx-4 py-2 mt-5 hover:brightness-110 transition"
+      >
+        Next
+      </button>
+    </div>
+
+    <!-- New Stage 5 (Blank) -->
+    <div
+      id="stage-5"
+      class="hidden w-auto h-auto bg-white flex flex-col items-center justify-center px-[3rem] py-[1rem] shadow-md rounded-3xl"
+    >
+      <p class="text-[2rem] font-semibold mb-2">
+        Checking your Nutrient Progress
+      </p>
+      <p class="text-[1.5rem] mb-2 animated-text">
+        You can also check how you're doing on completing your nutrient goals!
+      </p>
+      <p class="text-[1.5rem] mb-2 animated-text">
+        You can select the "heart" icon to check your progress!
+      </p>
+      <img src="graphics/heart.png" alt="" class="w-[5rem]" />
+      <button
+        class="launch bg-blue-500 text-white text-[1.5rem] font-bold rounded-xl px-6 my-3 mx-4 py-2 mt-5 hover:brightness-110 transition"
+      >
+        Next
+      </button>
+    </div>
+
+    <!-- New Stage 6 (Blank) -->
+    <div
+      id="stage-6"
+      class="hidden w-auto h-auto bg-white flex flex-col items-center justify-center px-[3rem] py-[1rem] shadow-md rounded-3xl"
+    >
+      <p class="text-[2rem] font-semibold mb-2">Change your Settings</p>
+      <p class="text-[1.5rem] mb-2 animated-text">
+        Want to customize your experience?
+      </p>
+      <p class="text-[1.5rem] mb-2 animated-text">
+        You can select the "settings" icon to adjust your room settings!
+      </p>
+      <img src="graphics/settings.png" alt="" class="w-[5rem]" />
+      <button
+        class="launch bg-blue-500 text-white text-[1.5rem] font-bold rounded-xl px-6 my-3 mx-4 py-2 mt-5 hover:brightness-110 transition"
+      >
+        Next
+      </button>
+    </div>
+
+    <!-- New Stage 7 (Blank) -->
+    <div
+      id="stage-7"
+      class="hidden w-auto h-auto bg-white flex flex-col items-center justify-center px-[3rem] py-[1rem] shadow-md rounded-3xl"
+    >
+      <p class="text-[2rem] font-semibold mb-2">Personalizing your Goals</p>
+      <p class="text-[1.5rem] mb-2 animated-text">
+        Now we're going to calculate your personalized nutrient goals.
+      </p>
+      <p class="text-[1.5rem] mb-2 animated-text">
+        Please answer the following questions!
+      </p>
+      <button
+        class="launch bg-blue-500 text-white text-[1.5rem] font-bold rounded-xl px-6 my-3 mx-4 py-2 mt-5 hover:brightness-110 transition"
+      >
+        Next
+      </button>
+    </div>
+
+    <!-- New Stage 8 (Blank) -->
+    <div
+      id="stage-8"
+      class="hidden w-auto h-auto bg-white flex flex-col items-center justify-center px-[3rem] py-[1rem] shadow-md rounded-3xl"
+    >
+      <p class="text-[2rem] font-semibold mb-2">Need to change your data?</p>
+      <p class="text-[1.5rem] mb-2 animated-text">
+        Dont worry, if you made a mistake or want to see this tutorial again,
+      </p>
+      <p class="text-[1.5rem] mb-2 animated-text">
+        just select the "user" icon to re-do the setup!
+      </p>
+      <img src="graphics/user.png" alt="" class="w-[5rem]" />
+      <button
+        class="launch bg-blue-500 text-white text-[1.5rem] font-bold rounded-xl px-6 my-3 mx-4 py-2 mt-5 hover:brightness-110 transition"
+      >
+        Begin Questions
+      </button>
+    </div>
+
+    <!-- Old Stage 1, now Stage 9 -->
+    <div
+      id="stage-9"
+      class="hidden w-auto h-auto bg-white flex flex-col items-center justify-center px-[3rem] py-[1rem] shadow-md rounded-3xl"
     >
       <div class="flex justify-center items-center gap-x-3 relative">
         <p class="text-[2rem] font-semibold mb-2 animated-text">
           Select your biological sex:
         </p>
       </div>
-
       <div id="gender">
         <button
           type="button"
@@ -28,15 +224,16 @@
         </button>
       </div>
       <button
-        id="next-stage-1"
+        id="next-stage-9"
         class="launch bg-blue-500 text-white text-[1.5rem] font-bold rounded-xl px-6 my-3 mx-4 text-[1.5rem] py-2 mt-5 hover:brightness-110 transition"
       >
         Next
       </button>
     </div>
 
+    <!-- Old Stage 2, now Stage 10 -->
     <div
-      id="stage-2"
+      id="stage-10"
       class="hidden w-auto h-auto bg-white flex flex-col items-center justify-center px-[3rem] py-[1rem] shadow-md rounded-3xl"
     >
       <label
@@ -50,15 +247,16 @@
         class="border p-2 rounded-md w-full max-w-sm focus:ring-blue-500 focus:border-blue-500"
       />
       <button
-        id="next-stage-2"
+        id="next-stage-10"
         class="launch bg-blue-500 text-white text-[1.5rem] font-bold rounded-xl px-6 my-3 mx-4 text-[1.5rem] py-2 mt-5 hover:brightness-110 transition"
       >
         Next
       </button>
     </div>
 
+    <!-- Old Stage 3, now Stage 11 -->
     <div
-      id="stage-3"
+      id="stage-11"
       class="hidden w-auto h-auto bg-white flex flex-col items-center justify-center px-[3rem] py-[1rem] shadow-md rounded-3xl"
     >
       <p class="block text-[2rem] mb-2 font-semibold animated-text">
@@ -106,15 +304,16 @@
         />
       </div>
       <button
-        id="next-stage-3"
+        id="next-stage-11"
         class="launch bg-blue-500 text-white text-[1.5rem] font-bold rounded-xl px-6 my-3 mx-4 text-[1.5rem] py-2 mt-5 hover:brightness-110 transition"
       >
         Next
       </button>
     </div>
 
+    <!-- Old Stage 4, now Stage 12 -->
     <div
-      id="stage-4"
+      id="stage-12"
       class="hidden w-auto h-auto bg-white flex flex-col items-center justify-center px-[3rem] py-[1rem] shadow-md rounded-3xl"
     >
       <label
@@ -128,15 +327,16 @@
         class="border p-2 rounded-md w-full max-w-sm focus:ring-blue-500 focus:border-blue-500"
       />
       <button
-        id="next-stage-4"
+        id="next-stage-12"
         class="launch bg-blue-500 text-white text-[1.5rem] font-bold rounded-xl px-6 my-3 mx-4 text-[1.5rem] py-2 mt-5 hover:brightness-110 transition"
       >
         Next
       </button>
     </div>
 
+    <!-- Old Stage 5, now Stage 13 -->
     <div
-      id="stage-5"
+      id="stage-13"
       class="hidden w-auto h-auto bg-white flex flex-col items-center justify-center px-[3rem] py-[1rem] shadow-md rounded-3xl text-center"
     >
       <p class="text-[2rem] font-semibold mb-2 animated-text">
@@ -166,36 +366,16 @@
         </button>
       </div>
       <button
-        id="next-stage-5"
+        id="next-stage-13"
         class="launch bg-blue-500 text-white text-[1.5rem] font-bold rounded-xl px-6 my-3 mx-4 text-[1.5rem] py-2 mt-5 hover:brightness-110 transition"
       >
         Next
       </button>
     </div>
 
+    <!-- Old Stage 6, now Stage 14 -->
     <div
-      id="stage-7"
-      class="hidden w-auto h-auto bg-white flex flex-col items-center justify-center px-[3rem] py-[1rem] shadow-md rounded-3xl text-center"
-    >
-      <div id="results">
-        <h2 class="text-2xl font-bold mb-4 animated-text">
-          Your Daily Calorie Goals
-        </h2>
-        <p class="text-[2rem] animated-text">
-          Target Intake:
-          <span id="targetCaloriesDisplay" class="font-semibold">-- kcal</span>
-        </p>
-      </div>
-      <button
-        id="go-to-game"
-        class="launch bg-green-500 text-white text-[1.5rem] font-bold rounded-xl px-8 py-3 mt-6 hover:bg-green-600 shadow-lg text-[2rem] transition"
-      >
-        Go to Game with Calories
-      </button>
-    </div>
-
-    <div
-      id="stage-6"
+      id="stage-14"
       class="hidden w-auto h-auto bg-white flex flex-col items-center justify-center px-[3rem] py-[1rem] shadow-md rounded-3xl text-center"
     >
       <p class="text-[2rem] font-semibold mb-2 animated-text">
@@ -225,10 +405,32 @@
         </button>
       </div>
       <button
-        id="next-stage-5"
+        id="next-stage-14"
         class="launch bg-blue-500 text-white text-[1.5rem] font-bold rounded-xl px-6 my-3 mx-4 text-[1.5rem] py-2 mt-5 hover:brightness-110 transition"
       >
         Next
+      </button>
+    </div>
+
+    <!-- Old Stage 7, now Stage 15 -->
+    <div
+      id="stage-15"
+      class="hidden w-auto h-auto bg-white flex flex-col items-center justify-center px-[3rem] py-[1rem] shadow-md rounded-3xl text-center"
+    >
+      <div id="results">
+        <h2 class="text-[2rem] font-bold mb-4">Setup Complete!</h2>
+        <p class="text-[1.5rem] animated-text">
+          Check the "user" icon to see your Calorie goals!
+        </p>
+        <p class="text-[1.5rem] animated-text">
+          Click on your Tabetomo to see what they have to say! Have fun!
+        </p>
+      </div>
+      <button
+        id="go-to-game"
+        class="launch bg-green-500 text-white text-[1.5rem] font-bold rounded-xl px-8 py-3 mt-6 hover:bg-green-600 shadow-lg text-[2rem] transition"
+      >
+        Start Game!
       </button>
     </div>
   </div>

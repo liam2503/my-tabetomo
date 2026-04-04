@@ -3,8 +3,8 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>My Tabetomo! - Login</title>
-    <link rel="icon" type="image/png" href="graphics/icon.png">
+    <title>My Tabetomo! - Game</title>
+    <link rel="icon" type="image/x-icon" href="icon.ico" />
 
     <link rel="stylesheet" href="index.css" />
     <link rel="stylesheet" href="progress_pie_compiled.css" />
@@ -54,15 +54,15 @@
 
     <!-- Main Page Header START -->
     <div
-      class="w-[90%] sm:w-3/4 h-25 bg-white flex items-center justify-between px-5 shadow-md fixed top-5 rounded-xl py-2"
+      id="topbar" class="w-[90%] sm:w-3/4 h-25 bg-white flex items-center justify-between px-5 shadow-md fixed top-5 rounded-full py-2"
     >
-      <span class="text-gray-600 text-sm">Version v0.7</span>
+      <span class="text-gray-600 text-sm">Version v1.0</span>
       <div class="flex items-center space-x-4">
         <span id="game-streak-display" class="text-2xl font-bold text-white rounded-full px-5 py-2 bg-[#ff6f00] inline-block">Streak: -- days</span>
-        <span id="pet-status-display" class="text-2xl font-bold text-white rounded-full px-5 py-2 bg-[#31ce78] inline-block">Status: Loading...</span>
+        <span id="pet-status-display" class="text-2xl font-bold text-white rounded-full px-5 py-2 inline-block">Status: Loading...</span>
       </div>
       <div class="flex items-center space-x-4">
-        <button id="tutorial-btn" class="bg-[#3b82f6] text-white font-bold text-sm sm:text-lg rounded-xl px-4 py-1 hover:brightness-110 transition duration-150">Test Tutorial</button>
+        <button id="tutorial-btn" class="bg-[#3b82f6] text-white font-bold text-sm sm:text-lg rounded-xl px-4 py-1 hover:brightness-110 transition duration-150 hidden">Test Tutorial</button>
         <button id="logout" class="bg-[#3b82f6] text-white font-bold text-sm sm:text-lg rounded-xl px-4 py-1 hover:brightness-110 transition duration-150">Log Out</button>
       </div>
     </div>
@@ -70,6 +70,7 @@
 
     <div id="pixi-container"></div>
     <turbo-frame id="tutorial"></turbo-frame>
+    <turbo-frame id="messagebox"></turbo-frame>
 
     <!-- Bottom Icons Toolbar START -->
     <div
@@ -184,7 +185,7 @@
         <!-- Mute Icon -->
         <div
           id="volume-icon"
-          class="w-[4vh] h-[4vh] mx-2 flex items-center justify-center select-none hidden sm:block"
+          class="w-[4vh] h-[4vh] mx-5 flex items-center justify-center select-none hidden sm:block"
         >
           <svg xmlns="http://www.w3.org/2000/svg"
           width="48"
@@ -233,14 +234,15 @@
     <!-- Local JavaScript -->
     <script  src="javascript/firebase.js"></script>
     <script  src="javascript/game.js"></script>
+    <script  src="javascript/petStatus.js"></script>
     <script  src="javascript/settings.js"></script>
     <script  src="javascript/tutorial.js"></script>
     <script  src="javascript/pixi.js"></script>
-    <script  src="javascript/healthfeedback.js"></script>
     <script  src="javascript/music.js"></script>
     <script  src="javascript/foodsearch.js"></script>
     <script  src="javascript/log.js"></script>
     <script  src="javascript/calculation.js"></script>
     <script  src="javascript/user.js"></script>
+    <script  src="javascript/meal.js"></script>
   </body>
 </html>

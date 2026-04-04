@@ -1,6 +1,5 @@
-// Firebase Initialzation
 const firebaseConfig = {
-  apiKey: "AIzaSyCPDgySQE3Oqu3IXgxbWXLQhjZPhbCNvQY",
+  apiKey: "__FIREBASE_API_KEY__",
   authDomain: "my-tabetomo.firebaseapp.com",
   projectId: "my-tabetomo",
   storageBucket: "my-tabetomo.firebasestorage.app",
@@ -9,34 +8,32 @@ const firebaseConfig = {
   measurementId: "G-NSGBD8ZKQ0",
 };
 
-//Firebase Auth
 const app = firebase.initializeApp(firebaseConfig);
 const auth = firebase.auth();
-
-//Firestore
 const db = firebase.firestore();
 
-// Sign Up Form / Login Form Finders
-document.addEventListener("DOMContentLoaded", function () {
+document.addEventListener("DOMContentLoaded", function() {
   let liform = document.getElementById("login-form");
   if (liform) {
+    liform.removeEventListener("submit", loginsubmit);
     liform.addEventListener("submit", loginsubmit);
   }
 });
 
-document.addEventListener("turbo:frame-load", function () {
+document.addEventListener("turbo:frame-load", function() {
   const suform = document.getElementById("signup-form");
   if (suform) {
+    suform.removeEventListener("submit", signupsubmit);
     suform.addEventListener("submit", signupsubmit);
   }
 
-  liform = document.getElementById("login-form");
+  let liform = document.getElementById("login-form");
   if (liform) {
+    liform.removeEventListener("submit", loginsubmit);
     liform.addEventListener("submit", loginsubmit);
   }
 });
 
-// Firebase Sign Up Processing
 function signupsubmit(event) {
   event.preventDefault();
 
@@ -53,24 +50,50 @@ function signupsubmit(event) {
 
   auth
     .createUserWithEmailAndPassword(su_email, su_pass)
-    .then(function (userCredential) {
+    .then(function(userCredential) {
       const user = userCredential.user;
       su_errorMsg.textContent = "";
 
-      // Get current date in YYYY-MM-DD format
       const today = new Date();
       const year = today.getFullYear();
-      const month = String(today.getMonth() + 1).padStart(2, '0'); // Months are 0-indexed
+      const month = String(today.getMonth() + 1).padStart(2, '0'); 
       const day = String(today.getDate()).padStart(2, '0');
       const joinDate = `${year}-${month}-${day}`;
 
+      for (let i = 1; i <= 2; i++) {
+        const d = new Date();
+        d.setDate(d.getDate() - i);
+        const pastDateStr = `${d.getFullYear()}-${String(
+          d.getMonth() + 1
+        ).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+
+        db.collection("users")
+          .doc(user.uid)
+          .collection("days")
+          .doc(pastDateStr)
+          .set({ daysStatus: 1 });
+      }
+      
       db.collection("users")
         .doc(user.uid)
         .set({
           tutorialCompleted: false,
-          'join-date': joinDate, // Add the join-date here
-          // You might also want to add nickname if it's part of the user profile
-          // nickname: su_nickname,
+          'join-date': joinDate, 
+          name: su_nickname,
+          selectedBackground: "default",
+          selectedPet: "cat",
+          music: "Default",
+          consecutiveDays: 0,
+          lastLoginDate: joinDate,
+          healthStatus: "Healthy",
+          gender: 1,
+          age: 0,
+          exerciseLevel: 1,
+          goal: 0,
+          height: 0,
+          targetCalories: 0,
+          tdee: 0,
+          weight: 0,
         })
         .then(function () {
           window.location.href = "/game.html";
@@ -80,11 +103,16 @@ function signupsubmit(event) {
         });
     })
     .catch(function (error) {
-      su_errorMsg.textContent = error.message;
+      if (error.code === "auth/email-already-in-use") {
+        su_errorMsg.textContent = "This email is already linked to an existing account. Please try logging in instead.";
+      } else if (error.code === "auth/weak-password") {
+        su_errorMsg.textContent = "Your password must be at least 6 characters long. Please choose a longer password.";
+      } else {
+        su_errorMsg.textContent = error.message;
+      }
     });
 }
 
-// Firebase Log In Processing
 function loginsubmit(event) {
   event.preventDefault();
 
@@ -101,17 +129,17 @@ function loginsubmit(event) {
       window.location.href = "/game.html";
     })
     .catch((error) => {
-      const errorMessage = error.message;
-      li_errorMsg.textContent = errorMessage;
-      console.log(errorMessage);
+      if (error.code === "auth/user-not-found" || error.code === "auth/wrong-password") {
+        li_errorMsg.textContent = "We couldn't find an account with those credentials. Please check your email and password.";
+      } else {
+        li_errorMsg.textContent = error.message;
+      }
     });
 }
-
-// Globally Available Firebase
 window.firebaseAuth = auth;
 window.firebaseDB = db;
 window.user = null;
 
-auth.onAuthStateChanged(function (u) {
+auth.onAuthStateChanged(function(u) {
   window.user = u;
 });

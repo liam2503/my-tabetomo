@@ -1,99 +1,120 @@
 document.addEventListener("turbo:frame-load", function () {
-  auth.onAuthStateChanged(function (user) {
-    var mealsData = db.collection("users").doc(user.uid).collection("meals");
-    var todayDate = new Date().toISOString().split("T")[0];
+  const container = document.getElementById("progressBars");
+  if (!container) return;
+
+  const auth = window.firebaseAuth;
+  const db = window.firebaseDB;
+  const user = auth ? auth.currentUser : null;
+
+  if (!user || !db) return;
+
+  const userDocRef = db.collection("users").doc(user.uid);
+
+  userDocRef.get().then(function (userDoc) {
+    if (!userDoc.exists) return;
+
+    var caloriesForRDI;
+    const userData = userDoc.data();
+
+    if (userData.targetCalories) {
+      caloriesForRDI = userData.targetCalories;
+    } else if (userData.tdee) {
+      caloriesForRDI = userData.tdee;
+    } else {
+      caloriesForRDI = 2000;
+    }
+
+    const rdi = getAdjustedRDI(caloriesForRDI);
+
+    const mealsData = userDocRef.collection("meals");
+    const today = new Date();
+    const year = today.getFullYear();
+    const month = String(today.getMonth() + 1).padStart(2, "0");
+    const day = String(today.getDate()).padStart(2, "0");
+    const localDateString = year + "-" + month + "-" + day;
 
     mealsData
-      .where("date", "==", todayDate)
+      .where("date", "==", localDateString)
       .get()
       .then(function (querySnapshot) {
-        var summedTotals = {};
+        const summedTotals = {};
+        var docs = querySnapshot.docs;
 
-        querySnapshot.forEach(function (doc) {
-          var nutrients = doc.data().nutrients;
-          var keys = Object.keys(nutrients);
-          for (var i = 0; i < keys.length; i++) {
-            var nutrient = keys[i];
-            var value = nutrients[nutrient].value;
-            var unitName = nutrients[nutrient].unitName;
-            if (!summedTotals[nutrient]) {
-              summedTotals[nutrient] = { value: 0, unitName: unitName };
+        for (var i = 0; i < docs.length; i++) {
+          var doc = docs[i];
+          const nutrients = doc.data().nutrients;
+          for (const nutrientName in nutrients) {
+            const nutrientData = nutrients[nutrientName];
+            if (!summedTotals[nutrientName]) {
+              summedTotals[nutrientName] = {
+                value: 0,
+                unitName: nutrientData.unitName,
+              };
             }
-            summedTotals[nutrient].value += value;
+            summedTotals[nutrientName].value += nutrientData.value;
           }
-        });
+        }
 
-        window.handleNutrientTotals(summedTotals);
+        window.handleNutrientTotals(summedTotals, rdi);
+        if (typeof window.judgeUser === "function") {
+          window.judgeUser(user, db, summedTotals, rdi);
+        }
       });
   });
 
-  var globalAge = 30;
-  var globalGender = 1;
-  var globalWeight = 70;
-  var globalTDEE = 2000;
-
-  window.handleNutrientTotals = function (totals) {
-    var rdi = getAdjustedRDI();
-    var container = document.getElementById("progressBars");
+  window.handleNutrientTotals = function (totals, rdi) {
     container.innerHTML = "";
 
-    var nutrientKeys = Object.keys(totals);
-    if (nutrientKeys.length === 0) {
+    if (Object.keys(totals).length === 0) {
       container.innerHTML =
-        '<p class="text-gray-500 text-sm">No foods added. No nutrient data.</p>';
+        '<p class="text-gray-500 text-sm">No nutrient data for today.</p>';
       return;
     }
 
     function createPieChart(label, value, unit, recommended) {
-      var truePercent = (value / recommended) * 100;
-      var roundedTruePercent = Math.round(truePercent);
-      var visualPercent = 0;
-      if (roundedTruePercent < 100) {
-        visualPercent = roundedTruePercent;
+      var truePercent;
+      if (recommended > 0) {
+        truePercent = (value / recommended) * 100;
       } else {
-        visualPercent = 100;
+        truePercent = 0;
       }
 
-      var valueText =
-        value.toFixed(1) + " " + unit + " / " + recommended + " " + unit;
+      const roundedTruePercent = Math.round(truePercent);
+      const visualPercent = Math.min(roundedTruePercent, 100);
+      const valueText =
+        value.toFixed(1) + " / " + recommended.toFixed(0) + " " + unit;
 
-      var colorClass = "";
+      let colorClass = "progress-low";
       if (truePercent >= 150) {
         colorClass = "progress-extreme";
       } else if (truePercent >= 67) {
         colorClass = "progress-high";
       } else if (truePercent >= 34) {
         colorClass = "progress-medium";
-      } else {
-        colorClass = "progress-low";
       }
 
-      var wrapper = document.createElement("div");
-      wrapper.style.display = "inline-block";
-      wrapper.style.textAlign = "center";
-      wrapper.style.margin = "0 1rem";
+      const wrapper = document.createElement("div");
+      wrapper.style.cssText =
+        "display: inline-block; text-align: center; margin: 0 1rem;";
 
-      var pie = document.createElement("div");
+      const pie = document.createElement("div");
       pie.className = "progress-pie " + colorClass;
       pie.setAttribute("data-value", visualPercent.toString());
       pie.setAttribute("data-text-value", roundedTruePercent.toString());
 
-      var labelDiv = document.createElement("div");
+      const labelDiv = document.createElement("div");
       labelDiv.className = "text-xs mt-2 font-bold text-black";
       labelDiv.textContent = label;
 
-      var valueDiv = document.createElement("div");
+      const valueDiv = document.createElement("div");
       valueDiv.className = "text-xs text-gray-600";
       valueDiv.textContent = valueText;
 
-      wrapper.appendChild(pie);
-      wrapper.appendChild(labelDiv);
-      wrapper.appendChild(valueDiv);
-
+      wrapper.append(pie, labelDiv, valueDiv);
       return wrapper;
     }
 
-    var macros = [
+    const macros = [
       "Energy",
       "Protein",
       "Total lipid (fat)",
@@ -104,30 +125,36 @@ document.addEventListener("turbo:frame-load", function () {
 
     for (var i = 0; i < macros.length; i++) {
       var nutrient = macros[i];
-      var data = totals[nutrient];
-      var val = 0;
-      var unit = "";
-      if (data) {
-        val = data.value;
-        unit = data.unitName;
+      var data;
+      if (totals[nutrient]) {
+        data = totals[nutrient];
+      } else {
+        var defaultUnit;
+        if (nutrient === "Energy") {
+          defaultUnit = "kcal";
+        } else {
+          defaultUnit = "g";
+        }
+        data = {
+          value: 0,
+          unitName: defaultUnit
+        };
       }
-      container.appendChild(createPieChart(nutrient, val, unit, rdi[nutrient]));
+      container.appendChild(
+        createPieChart(nutrient, data.value, data.unitName, rdi[nutrient])
+      );
     }
   };
 
-  function getAdjustedRDI() {
-    var rdi = {
-      Energy: 2000,
-      Protein: 50,
-      "Total lipid (fat)": 70,
-      "Carbohydrate, by difference": 275,
-      "Sugars, total including NLEA": 50,
-      "Fiber, total dietary": 28,
+  function getAdjustedRDI(calories) {
+    const rdi = {
+      Energy: calories,
+      Protein: (calories * 0.2) / 4,
+      "Total lipid (fat)": (calories * 0.25) / 9,
+      "Carbohydrate, by difference": (calories * 0.55) / 4,
+      "Sugars, total including NLEA": (calories * 0.1) / 4,
+      "Fiber, total dietary": (calories / 1000) * 14,
     };
-
-    rdi["Energy"] = globalTDEE;
-    rdi["Protein"] = globalWeight * 0.8;
-
     return rdi;
   }
 });
