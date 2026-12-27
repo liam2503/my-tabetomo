@@ -330,7 +330,7 @@ tutorialBtn.addEventListener("click", function() {
       merge: true,
     })
     .then(function() {
-      window.location.href = "/game.html";
+      window.location.href = "./game.html";
     });
 });
 
