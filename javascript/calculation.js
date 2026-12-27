@@ -30,7 +30,7 @@ function updateProfileField(fieldName, fieldValue) {
 
 function updateVisibleElements() {
   var tutorialFrame = document.getElementById("tutorial");
-  if (!tutorialFrame) {
+  if (!tutorialFrame || !tutorialFrame.querySelector("#gender")) {
     return;
   }
 
@@ -405,165 +405,11 @@ document.addEventListener("click", function(event) {
 });
 
 document.addEventListener("turbo:frame-load", function(event) {
-  if (document.getElementById("user-gender-display")) {
-    var auth = window.firebaseAuth;
-    var db = window.firebaseDB;
-    var user = auth.currentUser;
-
-    db.collection("users")
-      .doc(user.uid)
-      .get()
-      .then(function(doc) {
-        if (doc.exists) {
-          populateUserData(doc.data());
-        }
-      });
-
-    var editProfileButton = document.getElementById("edit-profile-button");
-    if (editProfileButton) {
-      editProfileButton.removeEventListener("click", handleEditProfileClick);
-      editProfileButton.addEventListener("click", handleEditProfileClick);
-    }
-  }
-
   if (event.target && event.target.id === "tutorial") {
     updateVisibleElements();
     setupTooltip();
   }
 });
-
-function handleEditProfileClick(e) {
-  e.preventDefault();
-
-  anime({
-    targets: "#icon-toolbar",
-    translateY: [0, 50],
-    opacity: [1, 0],
-    delay: 0,
-    duration: 500,
-    easing: "easeOutExpo",
-    complete: function() {
-      Turbo.visit("overlays/tutorial.html", { frame: "tutorial" });
-
-      var overlayFrame = document.getElementById("overlay");
-      if (overlayFrame) {
-        overlayFrame.innerHTML = "";
-      }
-    }
-  });
-}
-
-function populateUserData(data) {
-  var genderMap = {};
-  genderMap[1] = "Male";
-  genderMap[2] = "Female";
-
-  var activityMap = {};
-  activityMap[1] = "Rarely";
-  activityMap[2] = "Occasionally";
-  activityMap[3] = "Frequently";
-
-  var goalMap = {};
-  goalMap[1] = "Lose Weight";
-  goalMap[2] = "Maintain Weight";
-  goalMap[3] = "Gain Weight";
-
-  var profileTitle = document.getElementById("profile-title");
-  if (profileTitle) {
-    profileTitle.textContent = data.name;
-    if (!profileTitle.textContent) {
-      profileTitle.textContent = "Your";
-    }
-    profileTitle.textContent += "'s Profile";
-  }
-
-  var genderDisplay = document.getElementById("user-gender-display");
-  if (genderDisplay) {
-    if (genderMap[data.gender]) {
-      genderDisplay.textContent = genderMap[data.gender];
-    } else {
-      genderDisplay.textContent = "N/A";
-    }
-  }
-
-  var ageDisplay = document.getElementById("user-age-display");
-  if (ageDisplay) {
-    if (data.age) {
-      ageDisplay.textContent = data.age + " years";
-    } else {
-      ageDisplay.textContent = "N/A";
-    }
-  }
-
-  var displayHeight = "N/A";
-  if (data.heightUnit === "ft") {
-    if (data.heightFt) {
-      displayHeight = data.heightFt + " ft";
-    }
-  } else {
-    if (data.height) {
-      displayHeight = Math.round(data.height) + " cm";
-    }
-  }
-  var heightDisplay = document.getElementById("user-height-display");
-  if (heightDisplay) {
-    heightDisplay.textContent = displayHeight;
-  }
-
-  var weightDisplay = document.getElementById("user-weight-display");
-  if (weightDisplay) {
-    if (data.weight) {
-      weightDisplay.textContent = data.weight + " kg";
-    } else {
-      weightDisplay.textContent = "N/A";
-    }
-  }
-
-  var activityDisplay = document.getElementById("user-activity-display");
-  if (activityDisplay) {
-    if (activityMap[data.exerciseLevel]) {
-      activityDisplay.textContent = activityMap[data.exerciseLevel];
-    } else {
-      activityDisplay.textContent = "N/A";
-    }
-  }
-
-  var goalDisplay = document.getElementById("user-goal-display");
-  if (goalDisplay) {
-    if (goalMap[data.goal]) {
-      goalDisplay.textContent = goalMap[data.goal];
-    } else {
-      goalDisplay.textContent = "N/A";
-    }
-  }
-
-  var caloriesDisplay = document.getElementById("user-calories-display");
-  if (caloriesDisplay) {
-    if (data.targetCalories) {
-      caloriesDisplay.textContent = Math.round(data.targetCalories) + " kcal";
-    } else {
-      caloriesDisplay.textContent = "-- kcal";
-    }
-  }
-
-  var streakDisplay = document.getElementById("user-streak-display");
-  if (streakDisplay) {
-    if (data.streak) {
-      streakDisplay.textContent = data.streak + " days";
-    } else {
-      streakDisplay.textContent = "-- days";
-    }
-  }
-
-  var joinDateDisplay = document.getElementById("user-join-date-display");
-  if (joinDateDisplay) {
-    if (data['join-date']) {
-      joinDateDisplay.textContent = data['join-date'];
-    } else {
-      joinDateDisplay.textContent = "N/A";
-    }
-  }
-}
 
 document.addEventListener("DOMContentLoaded", function() {
   if (!document.documentElement.hasAttribute("data-turbo-preview")) {

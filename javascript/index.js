@@ -158,7 +158,10 @@ function setupButtonListeners() {
   }
 }
 
-document.addEventListener("DOMContentLoaded", setupButtonListeners);
+document.addEventListener("DOMContentLoaded", () => {
+  setupButtonListeners();
+  if (location.hash === "#signup") Turbo.visit("signup.html", { frame: "page" });
+});
 
 document.addEventListener("turbo:before-fetch-request", function(event) {
   let frame = event.target;

@@ -1,4 +1,5 @@
-document.addEventListener("turbo:frame-load", function () {
+document.addEventListener("turbo:frame-load", function (event) {
+  if (!event.target.querySelector("#user-gender-display")) return;
   const auth = window.firebaseAuth;
   const db = window.firebaseDB;
   const user = auth ? auth.currentUser : null;
@@ -8,6 +9,7 @@ document.addEventListener("turbo:frame-load", function () {
         .doc(user.uid)
         .get()
         .then(function (doc) {
+          if (!doc.exists || !document.getElementById("user-gender-display")) return;
           const userData = doc.data();
           populateUserData(userData);
 

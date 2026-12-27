@@ -1,8 +1,12 @@
+<script>
+  // Direct visits need the login page's Firebase and Turbo scripts.
+  if (!document.getElementById("page")) location.replace("index.html#signup");
+</script>
 <turbo-frame id="page">
   <div class="flex items-center justify-center mb-40">
     <div id="login-box" class="login-box">
       <!-- Sign-Up Form -->
-      <form id="signup-form">
+      <form data-turbo="false" id="signup-form">
         <h2 class="text-center mb-4 text-white text-2xl">
           Create your Tabetomo Account!
         </h2>

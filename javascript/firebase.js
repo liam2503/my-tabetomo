@@ -12,27 +12,15 @@ const app = firebase.initializeApp(firebaseConfig);
 const auth = firebase.auth();
 const db = firebase.firestore();
 
-document.addEventListener("DOMContentLoaded", function() {
-  let liform = document.getElementById("login-form");
-  if (liform) {
-    liform.removeEventListener("submit", loginsubmit);
-    liform.addEventListener("submit", loginsubmit);
-  }
-});
+let creatingAccount = false;
 
-document.addEventListener("turbo:frame-load", function() {
-  const suform = document.getElementById("signup-form");
-  if (suform) {
-    suform.removeEventListener("submit", signupsubmit);
-    suform.addEventListener("submit", signupsubmit);
-  }
+function bindAuthForms() {
+  document.getElementById("login-form")?.addEventListener("submit", loginsubmit);
+  document.getElementById("signup-form")?.addEventListener("submit", signupsubmit);
+}
 
-  let liform = document.getElementById("login-form");
-  if (liform) {
-    liform.removeEventListener("submit", loginsubmit);
-    liform.addEventListener("submit", loginsubmit);
-  }
-});
+document.addEventListener("DOMContentLoaded", bindAuthForms);
+document.addEventListener("turbo:frame-load", bindAuthForms);
 
 function signupsubmit(event) {
   event.preventDefault();
@@ -48,6 +36,8 @@ function signupsubmit(event) {
     return;
   }
 
+  if (creatingAccount) return;
+  creatingAccount = true;
   auth
     .createUserWithEmailAndPassword(su_email, su_pass)
     .then(function(userCredential) {
@@ -60,6 +50,8 @@ function signupsubmit(event) {
       const day = String(today.getDate()).padStart(2, '0');
       const joinDate = `${year}-${month}-${day}`;
 
+      const batch = db.batch();
+      const profile = db.collection("users").doc(user.uid);
       for (let i = 1; i <= 2; i++) {
         const d = new Date();
         d.setDate(d.getDate() - i);
@@ -67,39 +59,35 @@ function signupsubmit(event) {
           d.getMonth() + 1
         ).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 
-        db.collection("users")
-          .doc(user.uid)
-          .collection("days")
-          .doc(pastDateStr)
-          .set({ daysStatus: 1 });
+        batch.set(profile.collection("days").doc(pastDateStr), { daysStatus: 1 });
       }
-      
-      db.collection("users")
-        .doc(user.uid)
-        .set({
-          tutorialCompleted: false,
-          'join-date': joinDate, 
-          name: su_nickname,
-          selectedBackground: "default",
-          selectedPet: "cat",
-          music: "Default",
-          consecutiveDays: 0,
-          lastLoginDate: joinDate,
-          healthStatus: "Healthy",
-          gender: 1,
-          age: 0,
-          exerciseLevel: 1,
-          goal: 0,
-          height: 0,
-          targetCalories: 0,
-          tdee: 0,
-          weight: 0,
-        })
+
+      batch.set(profile, {
+        tutorialCompleted: false,
+        'join-date': joinDate,
+        name: su_nickname,
+        selectedBackground: "default",
+        selectedPet: "cat",
+        music: "Default",
+        consecutiveDays: 0,
+        lastLoginDate: joinDate,
+        healthStatus: "Healthy",
+        gender: 1,
+        age: 0,
+        exerciseLevel: 1,
+        goal: 0,
+        height: 0,
+        targetCalories: 0,
+        tdee: 0,
+        weight: 0,
+      });
+      return batch.commit()
         .then(function () {
-          window.location.href = "/game.html";
+          window.location.replace("game.html");
         })
-        .catch(function (error) {
-          su_errorMsg.textContent = error.message;
+        .catch(async function () {
+          su_errorMsg.textContent = "Account created, but profile setup failed. Please contact support.";
+          await auth.signOut();
         });
     })
     .catch(function (error) {
@@ -110,7 +98,8 @@ function signupsubmit(event) {
       } else {
         su_errorMsg.textContent = error.message;
       }
-    });
+    })
+    .finally(() => { creatingAccount = false; });
 }
 
 function loginsubmit(event) {
@@ -122,11 +111,8 @@ function loginsubmit(event) {
 
   auth
     .signInWithEmailAndPassword(li_email, li_pass)
-    .then((userCredential) => {
-      const user = userCredential.user;
+    .then(() => {
       li_errorMsg.textContent = "";
-
-      window.location.href = "/game.html";
     })
     .catch((error) => {
       if (error.code === "auth/user-not-found" || error.code === "auth/wrong-password") {
@@ -142,4 +128,8 @@ window.user = null;
 
 auth.onAuthStateChanged(function(u) {
   window.user = u;
+  // Signup signs in before its Firestore batch has finished.
+  if (u && !creatingAccount && document.getElementById("page")) {
+    window.location.replace("game.html");
+  }
 });

@@ -29,38 +29,3 @@ function playBackgroundMusic(selectedMusic) {
     bgm2.play();
   }
 }
-
-document.addEventListener("DOMContentLoaded", function() {
-    const auth = window.firebaseAuth;
-    const db = window.firebaseDB;
-    
-    if (auth && db) {
-        auth.onAuthStateChanged(function (user) {
-          if (!user) return;
-
-          db.collection("users")
-            .doc(user.uid)
-            .get()
-            .then(function (doc) {
-              if (!doc.exists) return;
-              
-              var selectedMusic = doc.data().music;
-              if (!selectedMusic) {
-                selectedMusic = "Default";
-              }
-
-              const clickScreen = document.getElementById("click-screen");
-              if (clickScreen) {
-                  clickScreen.addEventListener("click", function () {
-                    gamestart.play();
-                    if (doc.data().tutorialCompleted !== true) {
-                      tutorial.play();
-                    } else {
-                      playBackgroundMusic(selectedMusic);
-                    }
-                  }, { once: true });
-              }
-            });
-        });
-    }
-});

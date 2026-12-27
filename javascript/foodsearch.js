@@ -1,4 +1,5 @@
-document.addEventListener("turbo:frame-load", function() {
+document.addEventListener("turbo:frame-load", function(event) {
+  if (!event.target.querySelector("#searchButton")) return;
   const apiKey = "__USDA_API_KEY__";
   var foodCache = [];
   var mealItemsData = [];
@@ -15,6 +16,12 @@ document.addEventListener("turbo:frame-load", function() {
       }
     }
     return null;
+  }
+
+  function escapeText(value) {
+    const span = document.createElement("span");
+    span.textContent = value;
+    return span.innerHTML;
   }
 
   function searchFood() {
@@ -60,7 +67,7 @@ document.addEventListener("turbo:frame-load", function() {
           );
         }
 
-        Promise.all(detailPromises).then(function(fullFoodDataArray) {
+        return Promise.all(detailPromises).then(function(fullFoodDataArray) {
           var html = "";
 
           for (var i = 0; i < fullFoodDataArray.length; i++) {
@@ -70,12 +77,12 @@ document.addEventListener("turbo:frame-load", function() {
             var portionOptionsHtml = "";
             var j = 0;
 
-            if (fullFoodData.foodPortions.length > 0) {
+            if (fullFoodData.foodPortions?.length > 0) {
               var portions = fullFoodData.foodPortions.slice(0, 5);
               for (j = 0; j < portions.length; j++) {
                 var portion = portions[j];
                 if (portion.gramWeight) {
-                  var unitName = portion.measureUnit.name;
+                  var unitName = portion.measureUnit?.name;
                   if (!unitName) {
                     unitName = "";
                   }
@@ -107,11 +114,11 @@ document.addEventListener("turbo:frame-load", function() {
                       '<option value="' +
                       portion.gramWeight +
                       '" selected>' +
-                      label +
+                      escapeText(label) +
                       "</option>";
                   } else {
                     portionOptionsHtml +=
-                      '<option value="' + portion.gramWeight + '">' + label + "</option>";
+                      '<option value="' + portion.gramWeight + '">' + escapeText(label) + "</option>";
                   }
                 }
               }
@@ -121,7 +128,7 @@ document.addEventListener("turbo:frame-load", function() {
                 " " +
                 fullFoodData.servingSizeUnit.toLowerCase();
               portionOptionsHtml +=
-                '<option value="' + fullFoodData.servingSize * 1 + '">' + label2 + "</option>";
+                '<option value="' + fullFoodData.servingSize * 1 + '">' + escapeText(label2) + "</option>";
             } else {
               portionOptionsHtml += '<option value="100">100 g (default)</option>';
             }
@@ -154,8 +161,8 @@ document.addEventListener("turbo:frame-load", function() {
                     '<li class="mb-1 text-sm"><strong>' +
                     nutrient.nutrient.name +
                     ":</strong> " +
-                    nutrientAmount +
-                    nutrientUnit +
+                    escapeText(nutrientAmount) +
+                    escapeText(nutrientUnit) +
                     "</li>";
                 }
               }
@@ -166,12 +173,12 @@ document.addEventListener("turbo:frame-load", function() {
               '<div class="bg-gray-50 border border-gray-200 p-4 mb-4 rounded-md text-left">';
             html +=
               '<h2 class="mt-0 text-xl font-semibold text-gray-800">' +
-              fullFoodData.description;
+              escapeText(fullFoodData.description);
             if (fullFoodData.brandOwner) {
-              html += " - " + fullFoodData.brandOwner;
+              html += " - " + escapeText(fullFoodData.brandOwner);
             }
             if (fullFoodData.dataType) {
-              html += " (" + fullFoodData.dataType + ")";
+              html += " (" + escapeText(fullFoodData.dataType) + ")";
             }
             html += "</h2>";
             html += nutrientsHtml;
@@ -192,6 +199,9 @@ document.addEventListener("turbo:frame-load", function() {
 
           resultsDiv.innerHTML = html;
         });
+      })
+      .catch(() => {
+        resultsDiv.textContent = "Food search failed. Please try again.";
       });
   }
 
@@ -219,7 +229,7 @@ document.addEventListener("turbo:frame-load", function() {
     listItem.dataset.fdcId = food.fdcId;
     listItem.innerHTML =
       '<span>' +
-      food.description +
+      escapeText(food.description) +
       "</span>" +
       '<div class="portion-controls flex items-center space-x-1 ml-2">' +
       '<button class="decrement-portion-btn bg-gray-300 rounded px-2 py-0.5 text-sm select-none">-</button>' +

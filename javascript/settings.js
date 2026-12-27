@@ -1,4 +1,5 @@
-document.addEventListener("turbo:frame-load", function () {
+document.addEventListener("turbo:frame-load", function (event) {
+  if (!event.target.querySelector("#pet-select")) return;
   const petSelect = document.getElementById("pet-select");
   const musicSelect = document.getElementById("music-select");
   const backgroundSelect = document.getElementById("background-select");
@@ -11,42 +12,38 @@ document.addEventListener("turbo:frame-load", function () {
   const auth = window.firebaseAuth;
   const db = window.firebaseDB;
 
-  auth.onAuthStateChanged(function(user) {
-    if (!user) return;
-
+  const user = auth.currentUser;
+  if (!user) return;
+  db.collection("users")
+    .doc(user.uid)
+    .get()
+    .then(function (doc) {
+      if (doc.exists) {
+        const userData = doc.data();
+        if (userData.selectedPet) {
+          petSelect.value = userData.selectedPet;
+        }
+        if (userData.music) {
+          musicSelect.value = userData.music;
+        }
+        if (userData.selectedBackground) {
+          backgroundSelect.value = userData.selectedBackground;
+        }
+      }
+    });
+  function handleApplySettings() {
     db.collection("users")
       .doc(user.uid)
-      .get()
-      .then(function (doc) {
-        if (doc.exists) {
-          const userData = doc.data();
-          if (userData.selectedPet) {
-            petSelect.value = userData.selectedPet;
-          }
-          if (userData.music) {
-            musicSelect.value = userData.music;
-          }
-          if (userData.selectedBackground) {
-            backgroundSelect.value = userData.selectedBackground;
-          }
-        }
+      .set({
+        selectedPet: petSelect.value,
+        music: musicSelect.value,
+        selectedBackground: backgroundSelect.value,
+      }, {
+        merge: true
+      }).then(function() {
+        window.location.href = "game.html";
       });
-
-    function handleApplySettings() {
-      db.collection("users")
-        .doc(user.uid)
-        .set({
-          selectedPet: petSelect.value,
-          music: musicSelect.value,
-          selectedBackground: backgroundSelect.value,
-        }, {
-          merge: true
-        }).then(function() {
-          window.location.href = "/game.html";
-        });
-    }
-
-    applyButton.removeEventListener("click", handleApplySettings);
-    applyButton.addEventListener("click", handleApplySettings);
-  });
+  }
+  applyButton.removeEventListener("click", handleApplySettings);
+  applyButton.addEventListener("click", handleApplySettings);
 });

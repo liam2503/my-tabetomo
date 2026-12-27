@@ -1,19 +1,19 @@
 const click = new Howl({
-  src: ["/sounds/start.mp3"],
+  src: ["sounds/start.mp3"],
 });
 click.volume(0.5);
 
 const petSounds = {
   cat: new Howl({
-    src: ["/sounds/meow.mp3"],
+    src: ["sounds/meow.mp3"],
     volume: 1.0
   }),
   bunny: new Howl({
-    src: ["/sounds/squeak.mp3"],
+    src: ["sounds/squeak.mp3"],
     volume: 2.0
   }),
   slime: new Howl({
-    src: ["/sounds/squish.mp3"],
+    src: ["sounds/squish.mp3"],
     volume: 0.7
   }),
 };
@@ -65,17 +65,17 @@ const tutorialStages = [{
 }, ];
 
 const typing = new Howl({
-  src: ["/sounds/pop.mp3"],
+  src: ["sounds/pop.mp3"],
 });
 typing.volume(0.15);
 
 const typing2 = new Howl({
-  src: ["/sounds/press.mp3"],
+  src: ["sounds/press.mp3"],
 });
 typing2.volume(0.2);
 
 const buttonSound = new Howl({
-  src: ["/sounds/bloop.mp3"],
+  src: ["sounds/bloop.mp3"],
 });
 buttonSound.volume(0.8);
 
@@ -190,7 +190,7 @@ async function validateInputOrFirestore(fieldName) {
   let hasValidInput = false;
 
   if (fieldName === "height") {
-    const heightInput = document.getElementById("height");
+    const heightInput = document.getElementById(selectedHeightUnit === "ft" ? "ft" : "height");
     if (heightInput && heightInput.value && parseFloat(heightInput.value) > 0) {
       hasValidInput = true;
     }
@@ -201,9 +201,7 @@ async function validateInputOrFirestore(fieldName) {
     }
   }
 
-  if (hasValidInput) {
-    return true;
-  }
+  if (fieldName !== "selectedPet") return hasValidInput;
 
   const auth = window.firebaseAuth;
   const db = window.firebaseDB;
@@ -218,41 +216,6 @@ async function validateInputOrFirestore(fieldName) {
 
   return false;
 }
-
-document.addEventListener("DOMContentLoaded", function() {
-  const auth = window.firebaseAuth;
-  const db = window.firebaseDB;
-  
-  if (auth && db) {
-    auth.onAuthStateChanged(function (user) {
-      if (!user) return;
-      
-      const toolbar = document.getElementById("icon-toolbar");
-      const topbar = document.getElementById("topbar");
-      
-      if (toolbar) toolbar.classList.add("hidden");
-      if (topbar) topbar.classList.add("hidden");
-
-      db.collection("users")
-        .doc(user.uid)
-        .get()
-        .then(function (doc) {
-          if (doc.exists && doc.data().tutorialCompleted !== true) {
-            const clickScreen = document.getElementById("click-screen");
-            if (clickScreen) {
-              clickScreen.addEventListener("click", function () {
-                if (toolbar) toolbar.classList.add("hidden");
-                if (topbar) topbar.classList.add("hidden");
-                if (typeof Turbo !== "undefined") {
-                    Turbo.visit("overlays/tutorial.html", { frame: "tutorial" });
-                }
-              }, { once: true });
-            }
-          }
-        });
-    });
-  }
-});
 
 async function handleContainerClick(event) {
   if (event.target.classList.contains("launch")) {
@@ -303,7 +266,8 @@ async function handleContainerClick(event) {
   }
 }
 
-document.addEventListener("turbo:frame-load", function () {
+document.addEventListener("turbo:frame-load", function (event) {
+  if (event.target.id !== "tutorial") return;
   const container = document.getElementById("tutorial-content-container");
   if (container) {
       showStage(tutorialStages[tutorialstage].contentId);

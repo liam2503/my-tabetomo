@@ -291,18 +291,3 @@ async function judgeUser(user, db, totalNutrients, targetNutrients) {
 
   return newHealthStatus;
 }
-
-window.judgeUser = judgeUser;
-window.petDialogueMessage = window.petDialogueMessage;
-
-document.addEventListener("turbo:frame-load", async function (event) {
-  const frame = event.target;
-  const user = window.firebaseAuth.currentUser;
-  const totalNutrients = window.latestTotalNutrients;
-  const targetNutrients = window.targetNutrients;
-
-  await judgeUser(user, window.firebaseDB, totalNutrients, targetNutrients);
-
-  const dialogueDiv = frame.querySelector("#pet-text");
-  dialogueDiv.textContent = window.petDialogueMessage;
-});

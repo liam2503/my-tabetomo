@@ -21,19 +21,19 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Inject Secrets
+      - name: Test navigation and static build with dummy credentials
         run: |
-          sed -i "s/__USDA_API_KEY__/${{ secrets.USDA_API_KEY }}/g" javascript/foodsearch.js
-          sed -i "s/__FIREBASE_API_KEY__/${{ secrets.FIREBASE_API_KEY }}/g" javascript/firebase.js
+          node tests/auth.mjs
+          python3 tests/deploy.py
 
       - name: Setup Pages
         uses: actions/configure-pages@v5
 
-      - name: Build with Jekyll
-        uses: actions/jekyll-build-pages@v1
-        with:
-          source: ./
-          destination: ./_site
+      - name: Build and validate static site
+        env:
+          FIREBASE_API_KEY: ${{ secrets.FIREBASE_API_KEY }}
+          USDA_API_KEY: ${{ secrets.USDA_API_KEY }}
+        run: python3 scripts/build.py
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3

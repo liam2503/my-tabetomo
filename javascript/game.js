@@ -1,130 +1,5 @@
 let petStatus = "Healthy";
 
-async function judgeUser(user, db, totalNutrients, targetNutrients) {
-  const today = new Date();
-  const year = today.getFullYear();
-  const month = String(today.getMonth() + 1).padStart(2, "0");
-  const day = String(today.getDate()).padStart(2, "0");
-  const todayStr = year + "-" + month + "-" + day;
-
-  const userDocRef = db.collection("users").doc(user.uid);
-
-  const nutrientKeys = [
-    "Protein",
-    "Total lipid (fat)",
-    "Carbohydrate, by difference",
-    "Energy",
-    "Sugars, total including NLEA",
-    "Fiber, total dietary",
-  ];
-
-  let score = 0;
-
-  for (var i = 0; i < nutrientKeys.length; i++) {
-    var key = nutrientKeys[i];
-    var targetVal;
-    if (targetNutrients[key]) {
-      targetVal = targetNutrients[key];
-    } else {
-      targetVal = 0;
-    }
-
-    var actualVal;
-    if (totalNutrients[key]) {
-      actualVal = totalNutrients[key].value;
-    } else {
-      actualVal = 0;
-    }
-
-    var truePercent;
-    if (targetVal > 0) {
-      truePercent = (actualVal / targetVal) * 100;
-    } else {
-      truePercent = 0;
-    }
-
-    const isWithinTarget = truePercent >= 90 && truePercent <= 110;
-
-    if (key === "Energy") {
-      if (isWithinTarget) {
-        score += 5;
-      } else {
-        score += -5;
-      }
-    } else {
-      if (isWithinTarget) {
-        score += 1;
-      } else {
-        score += -1;
-      }
-    }
-  }
-
-  var daysStatus;
-  if (score >= 5) {
-    daysStatus = 1;
-  } else {
-    daysStatus = -1;
-  }
-
-  await db
-    .collection("users")
-    .doc(user.uid)
-    .collection("days")
-    .doc(todayStr)
-    .set({
-      daysStatus: daysStatus,
-      updatedAt: new Date().toISOString(),
-    }, {
-      merge: true,
-    });
-
-  const pastDates = [];
-  for (let i = 0; i < 3; i++) {
-    const d = new Date();
-    d.setDate(d.getDate() - i);
-    const y = d.getFullYear();
-    const m = String(d.getMonth() + 1).padStart(2, "0");
-    const dd = String(d.getDate()).padStart(2, "0");
-    pastDates.push(y + "-" + m + "-" + dd);
-  }
-
-  const daysSnapshot = await db
-    .collection("users")
-    .doc(user.uid)
-    .collection("days")
-    .where(firebase.firestore.FieldPath.documentId(), "in", pastDates)
-    .get();
-
-  let healthyCount = 0;
-  var docs = daysSnapshot.docs;
-  for (var i = 0; i < docs.length; i++) {
-    var doc = docs[i];
-    if (doc.data().daysStatus >= 1) {
-      healthyCount++;
-    }
-  }
-
-  var newHealthStatus;
-  if (healthyCount >= 2) {
-    newHealthStatus = "Healthy";
-  } else {
-    newHealthStatus = "Unhealthy";
-  }
-
-  await userDocRef.set({
-    healthStatus: newHealthStatus,
-  }, {
-    merge: true,
-  });
-
-  document.getElementById(
-    "pet-status-display"
-  ).textContent = "Pet Status: " + newHealthStatus;
-
-  return newHealthStatus;
-}
-
 function getAdjustedRDI(calories) {
   return {
     Energy: calories,
@@ -184,18 +59,27 @@ async function runHealthCheck() {
         summedTotals[nutrientName].value += nutrientData.value;
       }
     }
-    judgeUser(user, db, summedTotals, rdi);
+    await judgeUser(user, db, summedTotals, rdi);
   }
 }
 
-auth.onAuthStateChanged(async function(user) {
+auth.onAuthStateChanged(user => {
+  startGame(user).catch(() => {
+    const screen = document.getElementById("click-screen");
+    screen.textContent = "Could not load your profile. Click to sign out and try again.";
+    screen.onclick = () => auth.signOut();
+  });
+});
+
+async function startGame(user) {
   if (!user) {
-    window.location.href = "/index.html";
+    window.location.replace("index.html");
     return;
   }
 
   const userDocRef = db.collection("users").doc(user.uid);
   const userDoc = await userDocRef.get();
+  if (!userDoc.exists) throw new Error("Missing profile");
   const userData = userDoc.data();
 
   const today = new Date();
@@ -271,20 +155,27 @@ auth.onAuthStateChanged(async function(user) {
   ).textContent = "Pet Status: " + petStatus;
   setBackgroundImage(selectedBackground);
 
-  document
-    .getElementById("click-screen")
-    .addEventListener("click", function() {
-      anime({
-        targets: document.getElementById("click-screen"),
-        opacity: [1, 0],
-        duration: 200,
-        easing: "easeOutQuad",
-        complete: function() {
-          document.getElementById("click-screen").remove();
-        },
-      });
+  const screen = document.getElementById("click-screen");
+  screen.addEventListener("click", function() {
+    gamestart.play();
+    if (updatedUserData.tutorialCompleted === true) {
+      playBackgroundMusic(updatedUserData.music || "Default");
+      showToolbar();
+    } else {
+      tutorial.play();
+      Turbo.visit("overlays/tutorial.html", { frame: "tutorial" });
+    }
+    anime({
+      targets: document.getElementById("click-screen"),
+      opacity: [1, 0],
+      duration: 200,
+      easing: "easeOutQuad",
+      complete: function() {
+        document.getElementById("click-screen").remove();
+      },
     });
-});
+  }, { once: true });
+}
 
 function setBackgroundImage(backgroundName) {
   let imageUrl = "";
@@ -314,8 +205,8 @@ function setBackgroundImage(backgroundName) {
 
 let logoutBtn = document.getElementById("logout");
 logoutBtn.addEventListener("click", function() {
-  auth.signOut().then(function() {
-    window.location.href = "/index.html";
+  auth.signOut().catch(function() {
+    alert("Unable to log out. Please try again.");
   });
 });
 
@@ -330,11 +221,11 @@ tutorialBtn.addEventListener("click", function() {
       merge: true,
     })
     .then(function() {
-      window.location.href = "./game.html";
+      window.location.href = "game.html";
     });
 });
 
-document.getElementById("click-screen").addEventListener("click", function() {
+function showToolbar() {
   document.getElementById("icon-toolbar").classList.remove("hidden");
   document.getElementById("topbar").classList.remove("hidden");
   anime({
@@ -376,7 +267,7 @@ document.getElementById("click-screen").addEventListener("click", function() {
     duration: 150,
     easing: "easeOutExpo",
   });
-});
+}
 
 document.addEventListener("turbo:frame-load", function() {
   anime({
@@ -417,7 +308,7 @@ let notMuted =
 let muted =
   '<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-volume-off-icon lucide-volume-off"><path d="M16 9a5 5 0 0 1 .95 2.293"/><path d="m2 2 20 20"/><path d="m7 7-.587.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298V11"/><path d="M9.828 4.172A.686.686 0 0 1 11 4.657v.686"/></svg>';
 const muteSound = new Howl({
-  src: ["/sounds/mute.mp3"],
+  src: ["sounds/mute.mp3"],
   volume: 0.5,
 });
 
@@ -436,15 +327,15 @@ muteButtonSVG.addEventListener("click", function() {
 });
 
 const popup = new Howl({
-  src: ["/sounds/popup.mp3"],
+  src: ["sounds/popup.mp3"],
   volume: 0.5,
 });
 const page = new Howl({
-  src: ["/sounds/paper.mp3"],
+  src: ["sounds/paper.mp3"],
   volume: 0.5,
 });
 const popdown = new Howl({
-  src: ["/sounds/popdown.mp3"],
+  src: ["sounds/popdown.mp3"],
   volume: 0.5,
 });
 

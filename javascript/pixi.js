@@ -41,7 +41,7 @@ async function updatePetSprite(isInitialLoad = false, userData) {
   const newPetData = petConfig[finalPetType];
 
   if (
-    !isInitialLoad &&
+    !isInitialLoad && currentPetData &&
     newPetData.basePath === currentPetData.basePath &&
     newPetData.defaultSit === currentPetData.defaultSit
   ) {
@@ -70,7 +70,6 @@ async function updatePetSprite(isInitialLoad = false, userData) {
   const assetsToLoad = [
     currentPetData.basePath + currentPetData.defaultSit,
     currentPetData.basePath + currentPetData.interactTexture,
-    currentPetData.sound,
   ];
   if (currentPetData.isAlwaysAnimated) {
     assetsToLoad.push(
@@ -117,7 +116,6 @@ async function updatePetSprite(isInitialLoad = false, userData) {
   pixiApp.stage.addChild(pet);
   petState = "sitting";
   scheduleNextAction();
-  setupPetInteraction();
 }
 
 function resizeSprite() {
@@ -169,7 +167,7 @@ function handleInteraction() {
   }
 
   petState = "interacting";
-  Turbo.visit("/overlays/message.html", {
+  Turbo.visit("overlays/message.html", {
     frame: "messagebox"
   });
 
@@ -240,7 +238,7 @@ function scheduleNextAction() {
       const delay = Math.random() * 2000 + 2000;
       blinkTimeout = setTimeout(startBlinkAnimation, delay);
     } else {
-      setTimeout(scheduleNextAction, 5000);
+      walkTimeout = setTimeout(scheduleNextAction, 5000);
     }
   }
 }
@@ -277,7 +275,8 @@ function startWalkAnimation() {
   if (petState !== "sitting") return;
   petState = "walking";
 
-  const walkTextures = currentPetData.walkFrames.map(
+  const frames = currentPetData.isAlwaysAnimated ? currentPetData.animationFrames : currentPetData.walkFrames;
+  const walkTextures = frames.map(
     (f) => allTextures[currentPetData.basePath + f]
   );
   const walkSprite = new PIXI.AnimatedSprite(walkTextures);
@@ -286,6 +285,7 @@ function startWalkAnimation() {
   walkSprite.anchor.copyFrom(pet.anchor);
   walkSprite.x = pet.x;
   walkSprite.y = pet.y;
+  walkSprite.eventMode = "static";
   walkSprite.on("pointerdown", handleInteraction);
 
   const walkDirection = Math.random() < 0.5 ? 1 : -1;
@@ -353,7 +353,7 @@ async function initializePixiApp() {
 
   petConfig = {
     cat: {
-      basePath: "graphics/cat/",
+      basePath: "Graphics/cat/",
       defaultSit: "sit/sprite_0.png",
       blinkFrames: ["sit/sprite_1.png", "sit/sprite_2.png", "sit/sprite_3.png"],
       walkFrames: [
@@ -375,7 +375,7 @@ async function initializePixiApp() {
       isAlwaysAnimated: false,
     },
     cat_uh: {
-      basePath: "graphics/cat/",
+      basePath: "Graphics/cat/",
       defaultSit: "sit_uh/sprite_0.png",
       blinkFrames: [
         "sit_uh/sprite_1.png",
@@ -401,7 +401,7 @@ async function initializePixiApp() {
       isAlwaysAnimated: false,
     },
     bunny: {
-      basePath: "graphics/rabbit/",
+      basePath: "Graphics/rabbit/",
       defaultSit: "sit/sprite_1.png",
       blinkFrames: [
         "sit/sprite_2.png",
@@ -430,7 +430,7 @@ async function initializePixiApp() {
       isAlwaysAnimated: false,
     },
     bunny_uh: {
-      basePath: "graphics/rabbit/",
+      basePath: "Graphics/rabbit/",
       defaultSit: "sit_uh/sprite_0.png",
       blinkFrames: [
         "sit_uh/sprite_1.png",
@@ -456,7 +456,7 @@ async function initializePixiApp() {
       isAlwaysAnimated: false,
     },
     slime: {
-      basePath: "graphics/slime/",
+      basePath: "Graphics/slime/",
       animationFrames: [
         "h/sprite_0.png",
         "h/sprite_1.png",
@@ -479,7 +479,7 @@ async function initializePixiApp() {
       animationSpeed: 0.08,
     },
     slime_uh: {
-      basePath: "graphics/slime/",
+      basePath: "Graphics/slime/",
       animationFrames: [
         "uh/sprite_0.png",
         "uh/sprite_1.png",
@@ -548,36 +548,13 @@ async function initializePixiApp() {
   window.addEventListener("resize", resizeSprite);
 
   const user = window.firebaseAuth.currentUser;
-  if (user) {
-    const userDocRef = window.firebaseDB.collection("users").doc(user.uid);
-    if (userDocUnsubscribe) userDocUnsubscribe();
-    userDocUnsubscribe = userDocRef.onSnapshot((doc) => {
-      if (doc.exists) {
-        updatePetSprite(false, doc.data());
-      }
-    });
-  }
-
-  document.addEventListener("turbo:frame-load", () => {
-    const user = window.firebaseAuth.currentUser;
-    if (user) {
-      window.firebaseDB
-        .collection("users")
-        .doc(user.uid)
-        .get()
-        .then((doc) => {
-          if (doc.exists) updatePetSprite(false, doc.data());
-        });
-    }
+  if (!user) return;
+  const userDocRef = window.firebaseDB.collection("users").doc(user.uid);
+  if (userDocUnsubscribe) userDocUnsubscribe();
+  // The first snapshot also supplies the initial sprite.
+  userDocUnsubscribe = userDocRef.onSnapshot((doc) => {
+    if (doc.exists) updatePetSprite(!currentPetData, doc.data());
   });
-
-  const initialDoc = await window.firebaseDB
-    .collection("users")
-    .doc(user.uid)
-    .get();
-  if (initialDoc.exists) {
-    await updatePetSprite(true, initialDoc.data());
-  }
 }
 
 window.firebaseAuth.onAuthStateChanged(async (user) => {
